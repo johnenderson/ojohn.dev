@@ -62,6 +62,10 @@ export async function MDXServer({ source }: MDXServerProps) {
     components,
     options: {
       mdxOptions: {
+        // rehype-slug (github-slugger) is the single source of heading ids.
+        // TOC, heading anchors and section reactions read them from the DOM,
+        // and the reactions whitelist (getArticleSectionSlugs) recomputes
+        // them with the same slugger — don't override ids elsewhere.
         rehypePlugins: [rehypeSlug, [rehypeShiki, rehypeShikiOptions]],
         remarkPlugins: [remarkGfm],
       },
