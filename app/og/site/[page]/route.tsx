@@ -40,6 +40,12 @@ const pages = {
     description: 'Máquinas, periféricos e ferramentas do meu dia a dia.',
     badge: SITE_NAME,
   },
+  colophon: {
+    eyebrow: 'Colofão',
+    title: 'Como este site é feito',
+    description: 'A pilha, as partes vivas, as fontes e as licenças.',
+    badge: SITE_NAME,
+  },
 } as const;
 
 export async function GET(

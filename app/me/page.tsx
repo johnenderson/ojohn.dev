@@ -84,6 +84,7 @@ const studyTopics = [
 const exploreLinks = [
   ...(SECTION_FLAGS.uses ? [{ href: '/uses', label: 'O que eu uso' }] : []),
   { href: '/now', label: 'O que ando fazendo agora' },
+  { href: '/colophon', label: 'Como este site é feito' },
 ];
 
 // Seed fixa: sempre a mesma foto, mesma rotação de hover em toda renderização.

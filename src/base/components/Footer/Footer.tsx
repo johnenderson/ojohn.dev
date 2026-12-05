@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { FC, useEffect, useState } from 'react';
 
 import { LiveStatus } from '@/base/components/LiveStatus/LiveStatus';
@@ -85,6 +86,19 @@ const ScrollToTop: FC = () => {
   );
 };
 
+const ColophonLink: FC = () => (
+  <p className="m-0">
+    Licenças e bastidores no{' '}
+    <Link
+      href="/colophon"
+      className="underline decoration-site-border-muted underline-offset-4 transition-colors hover:text-site-foreground hover:decoration-site-primary"
+    >
+      colofão
+    </Link>
+    .
+  </p>
+);
+
 export const Footer: FC = () => (
   <>
     <footer className="mt-12 mb-6 border-t border-site-border pt-6 mx-auto max-w-5xl px-6 lg:px-0">
@@ -96,7 +110,7 @@ export const Footer: FC = () => (
           <p className="m-0">
             &copy; {new Date().getFullYear()} {AUTHOR_NAME}
           </p>
-          <p className="m-0">Website licenciado sob a MIT.</p>
+          <ColophonLink />
         </div>
       </div>
 
@@ -107,7 +121,7 @@ export const Footer: FC = () => (
             <p className="m-0">
               &copy; {new Date().getFullYear()} {AUTHOR_NAME}
             </p>
-            <p className="m-0">Website licenciado sob a MIT.</p>
+            <ColophonLink />
           </div>
         </div>
 

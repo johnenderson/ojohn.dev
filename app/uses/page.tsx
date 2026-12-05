@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { CSSProperties, ReactNode } from 'react';
 
@@ -5,26 +6,20 @@ import { PageWrapper } from '../components/PageWrapper';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
   faClaude,
-  faCloudflare,
   faGitAlt,
   faGolang,
   faJava,
   faObsidian,
   faOpenai,
-  faReact,
   faSpotify,
-  faTailwindCss,
-  faTypescript,
   faUbuntu,
 } from '@fortawesome/free-brands-svg-icons';
 import {
   faBriefcase,
   faCode,
   faDesktop,
-  faFileLines,
   faKeyboard,
   faLaptopCode,
-  faMagnifyingGlassChart,
   faScrewdriverWrench,
   faShieldHalved,
   faTerminal,
@@ -180,13 +175,6 @@ const workPc: Spec[] = [
   },
 ];
 
-// O Font Awesome não traz a Vercel; o logo é um triângulo, nas proporções 76×65.
-const vercelLogo = {
-  prefix: 'fab',
-  iconName: 'vercel',
-  icon: [76, 65, [], '', 'M38 0L76 65H0Z'],
-} as unknown as IconDefinition;
-
 // Logo oficial do Bruno, via Simple Icons (CC0), num quadro de 24×24.
 const brunoLogo = {
   prefix: 'fab',
@@ -251,35 +239,6 @@ const toolGroups: { title: string; tools: Tool[] }[] = [
         ),
         use: 'Versionamento e pull requests',
         icon: faGitAlt,
-      },
-    ],
-  },
-  {
-    title: 'Este site',
-    tools: [
-      {
-        name: 'Next.js e React',
-        label: (
-          <>
-            <Brand>Next.js</Brand> e <Brand>React</Brand>
-          </>
-        ),
-        use: 'Base do site',
-        icon: faReact,
-      },
-      { name: 'TypeScript', use: 'Linguagem do projeto', icon: faTypescript },
-      { name: 'Tailwind CSS', use: 'Estilos', icon: faTailwindCss },
-      { name: 'Vercel', use: 'Hospedagem e deploy', icon: vercelLogo },
-      { name: 'Cloudflare', use: 'DNS do domínio', icon: faCloudflare },
-      {
-        name: 'SonarCloud',
-        use: 'Análise de qualidade do código',
-        icon: faMagnifyingGlassChart,
-      },
-      {
-        name: 'OpenSpec',
-        use: 'Especificação das mudanças',
-        icon: faFileLines,
       },
     ],
   },
@@ -430,7 +389,7 @@ const WorkSetup = () => (
 
 const Toolbox = () => (
   <div
-    className={`${CELL_GRID} overflow-hidden rounded-md border border-site-border-muted md:grid-cols-3`}
+    className={`${CELL_GRID} overflow-hidden rounded-md border border-site-border-muted md:grid-cols-2`}
   >
     {toolGroups.map((group) => (
       <div key={group.title} className={`${CELL} flex flex-col gap-4`}>
@@ -511,6 +470,16 @@ export default function UsesPage() {
               delay={240}
             >
               <Toolbox />
+              <p className="mt-4 mb-0 text-sm text-site-body-muted">
+                As peças que fazem este site funcionar estão no{' '}
+                <Link
+                  href="/colophon"
+                  className="text-site-foreground underline decoration-site-border-muted underline-offset-4 transition-colors hover:text-site-primary-hover hover:decoration-site-primary"
+                >
+                  colofão
+                </Link>
+                .
+              </p>
             </UsesSection>
           </div>
         </div>
