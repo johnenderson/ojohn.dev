@@ -25,12 +25,14 @@ import type { MusicArtist, MusicStats, MusicTrack } from '@/types/Music';
 // Cota do modo desenvolvimento é limitada: visitantes simultâneos
 // compartilham a mesma resposta por alguns segundos.
 export const PLAYER_REVALIDATE_SECONDS = 30;
-// Dados que mudam devagar (top artistas, biblioteca). O cache do `fetch` inclui
-// o header Authorization na chave e o token gira a cada 50min, então o TTL
-// longo de verdade vem do Redis (`cacheGetOrLoad`), quando configurado.
-export const LIBRARY_REVALIDATE_SECONDS = 60 * 60;
+// Dados que mudam devagar (top artistas, biblioteca de podcasts). O cache do
+// `fetch` inclui o header Authorization na chave e o token gira a cada 50min,
+// então o TTL longo de verdade vem do Redis (`cacheGetOrLoad`), quando
+// configurado.
+export const SLOW_DATA_TTL_SECONDS = 60 * 60;
 
-const TOP_ARTISTS_CACHE_KEY = 'spotify:top-artists';
+// Versão na chave (como steam.ts e lol.ts): mude ao alterar o formato salvo.
+const TOP_ARTISTS_CACHE_KEY = 'spotify:top-artists:v1';
 
 /**
  * URL única do "tocando agora": pede também episódios para que a lista de
@@ -184,7 +186,7 @@ const loadTopArtists = async (): Promise<MusicArtist[]> => {
   // short_term ≈ últimas 4 semanas — equivale ao "mês" do Last.fm.
   const data = await fetchSpotifyUser<TopArtistsResponse>(
     '/me/top/artists?time_range=short_term&limit=9',
-    LIBRARY_REVALIDATE_SECONDS,
+    SLOW_DATA_TTL_SECONDS,
   );
 
   return (data?.items ?? []).map((artist) => {
@@ -203,9 +205,6 @@ const loadTopArtists = async (): Promise<MusicArtist[]> => {
 };
 
 export const getSpotifyTopArtists = (): Promise<MusicArtist[]> =>
-  cacheGetOrLoad(
-    TOP_ARTISTS_CACHE_KEY,
-    LIBRARY_REVALIDATE_SECONDS,
-    loadTopArtists,
-    (artists) => artists.length > 0,
+  cacheGetOrLoad(TOP_ARTISTS_CACHE_KEY, loadTopArtists, (artists) =>
+    artists.length > 0 ? SLOW_DATA_TTL_SECONDS : null,
   );

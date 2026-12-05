@@ -178,20 +178,23 @@ export const cacheSet = async <T>(
 };
 
 /**
- * Lê do cache ou carrega e guarda. `shouldCache` evita guardar respostas
- * vazias (ex.: credencial ausente), que esconderiam dados por um TTL inteiro.
+ * Lê do cache ou carrega e guarda. O TTL sai do próprio valor:
+ * `getTtlSeconds` devolve `null` para não guardar (ex.: resposta vazia por
+ * credencial ausente, que esconderia dados por um TTL inteiro) ou um TTL
+ * menor para resultado parcial. `null` vindo de `load` nunca é guardado,
+ * porque `cacheGet` usa `null` para "não está no cache".
  */
 export const cacheGetOrLoad = async <T>(
   key: string,
-  ttlSeconds: number,
   load: () => Promise<T>,
-  shouldCache: (value: T) => boolean = () => true,
+  getTtlSeconds: (value: T) => number | null,
 ): Promise<T> => {
   const cached = await cacheGet<T>(key);
   if (cached !== null) return cached;
 
   const value = await load();
-  if (shouldCache(value)) await cacheSet(key, value, ttlSeconds);
+  const ttlSeconds = value === null ? null : getTtlSeconds(value);
+  if (ttlSeconds !== null) await cacheSet(key, value, ttlSeconds);
 
   return value;
 };

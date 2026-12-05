@@ -25,17 +25,21 @@ const fetchJson = async <T>(url: string): Promise<T> => {
 
 type NowListeningResponse = { nowListening: SpotifyNowListening | null };
 
-/** Música, podcast ou audiolivro tocando agora (Spotify). */
+/**
+ * Música, podcast ou audiolivro tocando agora (Spotify). Com `enabled`
+ * falso não consulta nada (chave `null` no SWR) e devolve `null`.
+ */
 export const useNowListening = (
   initial: SpotifyNowListening | null,
+  enabled = true,
 ): SpotifyNowListening | null => {
   const { data } = useSWR<NowListeningResponse>(
-    '/api/spotify/now-listening',
+    enabled ? '/api/spotify/now-listening' : null,
     fetchJson,
     { ...LIVE_OPTIONS, fallbackData: { nowListening: initial } },
   );
 
-  return data?.nowListening ?? null;
+  return enabled ? data?.nowListening ?? null : null;
 };
 
 /** Faixas recentes da fonte de música ativa (Spotify ou Last.fm). */

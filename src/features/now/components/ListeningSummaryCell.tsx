@@ -41,15 +41,21 @@ const getListeningSummaryItem = (
  * Célula de música do resumo da /now, ao vivo no cliente: usa as mesmas
  * consultas do card "Ouvindo agora" e da lista de faixas (sem requisições a
  * mais), para o resumo não afirmar algo que parou há até 1h (ISR).
+ *
+ * Podcast/audiolivro só entram com `hasListeningSection`: sem a seção "Nos
+ * fones" na página, o link `#nos-fones` não teria destino (e a consulta do
+ * card, que não está montado, seria uma requisição extra).
  */
 export const ListeningSummaryCell = ({
   initialStats,
   initialListening,
+  hasListeningSection,
 }: {
   initialStats: MusicStats;
   initialListening: SpotifyNowListening | null;
+  hasListeningSection: boolean;
 }) => {
-  const nowListening = useNowListening(initialListening);
+  const nowListening = useNowListening(initialListening, hasListeningSection);
   const stats = useRecentStats(initialStats);
   const item = getListeningSummaryItem(nowListening, stats);
 

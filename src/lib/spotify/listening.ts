@@ -9,7 +9,7 @@ import {
 import {
   CURRENTLY_PLAYING_PATH,
   type CurrentlyPlayingResponse,
-  LIBRARY_REVALIDATE_SECONDS,
+  SLOW_DATA_TTL_SECONDS,
   PLAYER_REVALIDATE_SECONDS,
   fetchSpotifyUser,
   fetchSpotifyUserStatus,
@@ -34,7 +34,11 @@ import type {
  * user-read-currently-playing para o "ouvindo agora").
  */
 
-const LIBRARY_CACHE_KEY = 'spotify:listening-library';
+// Versão nas chaves (como steam.ts e lol.ts): mude ao alterar o formato salvo.
+const LIBRARY_CACHE_KEY = 'spotify:listening-library:v1';
+// Se algum endpoint falhou, o resultado parcial vale pouco tempo (como o
+// `CACHE_TTL_CHAMPIONS_PARTIAL` de lol.ts) para não congelar a falha por 1h.
+const PARTIAL_LIBRARY_TTL_SECONDS = 5 * 60;
 // Programas consultados atrás de episódios começados (1 chamada cada).
 const MAX_SHOWS_FOR_PROGRESS = 10;
 // Episódios recentes lidos por programa.
@@ -45,7 +49,7 @@ const MAX_SHOWS = 9;
 const MAX_AUDIOBOOKS = 9;
 // Um programa não vira audiolivro (nem o contrário): checagem de longo prazo.
 const AUDIOBOOK_CHECK_TTL_SECONDS = 24 * 60 * 60;
-const AUDIOBOOK_CHECK_CACHE_PREFIX = 'spotify:is-audiobook:';
+const AUDIOBOOK_CHECK_CACHE_PREFIX = 'spotify:is-audiobook:v1:';
 
 type SpotifyApiShow = {
   id?: string;
@@ -139,10 +143,9 @@ const checkAudiobookId = async (
 const isAudiobookId = async (id: string): Promise<boolean> => {
   const { isAudiobook } = await cacheGetOrLoad(
     `${AUDIOBOOK_CHECK_CACHE_PREFIX}${id}`,
-    AUDIOBOOK_CHECK_TTL_SECONDS,
     () => checkAudiobookId(id),
     // 429/5xx não são resposta: tenta de novo na próxima vez.
-    (result) => result.conclusive,
+    (result) => (result.conclusive ? AUDIOBOOK_CHECK_TTL_SECONDS : null),
   );
 
   return isAudiobook;
@@ -236,7 +239,7 @@ const isUnstarted = (episode: SpotifyApiEpisode) =>
 const getFollowedShows = async () => {
   const data = await fetchSpotifyUser<Paging<{ show?: SpotifyApiShow }>>(
     '/me/shows?limit=50',
-    LIBRARY_REVALIDATE_SECONDS,
+    SLOW_DATA_TTL_SECONDS,
   );
 
   return (data?.items ?? []).map((item) => item?.show).filter(isPresent);
@@ -245,7 +248,7 @@ const getFollowedShows = async () => {
 const getSavedEpisodesProgress = async () => {
   const data = await fetchSpotifyUser<Paging<{ episode?: SpotifyApiEpisode }>>(
     '/me/episodes?limit=50',
-    LIBRARY_REVALIDATE_SECONDS,
+    SLOW_DATA_TTL_SECONDS,
   );
 
   return (data?.items ?? [])
@@ -262,7 +265,7 @@ const getShowEpisodes = async (show: SpotifyApiShow) => {
   // `market=from_token` faz o Spotify devolver o resume_point do usuário.
   const data = await fetchSpotifyUser<Paging<SpotifyApiEpisode>>(
     `/shows/${show.id}/episodes?limit=${EPISODES_PER_SHOW}&market=from_token`,
-    LIBRARY_REVALIDATE_SECONDS,
+    SLOW_DATA_TTL_SECONDS,
   );
 
   return (data?.items ?? []).filter(isPresent);
@@ -271,7 +274,7 @@ const getShowEpisodes = async (show: SpotifyApiShow) => {
 const getSavedAudiobooks = async () => {
   const data = await fetchSpotifyUser<
     Paging<SpotifyApiAudiobook & { audiobook?: SpotifyApiAudiobook }>
-  >('/me/audiobooks?limit=50', LIBRARY_REVALIDATE_SECONDS);
+  >('/me/audiobooks?limit=50', SLOW_DATA_TTL_SECONDS);
 
   return (data?.items ?? [])
     .filter(isPresent)
@@ -293,16 +296,29 @@ const byReleaseDateDesc = (a: SpotifyEpisode, b: SpotifyEpisode) =>
  * falha sozinha: um endpoint fora do ar (o de episódios é beta) não derruba
  * o resto da seção.
  */
-const loadListeningLibrary = async (): Promise<SpotifyListeningLibrary> => {
+type LoadedLibrary = {
+  library: SpotifyListeningLibrary;
+  /** `false` se algum endpoint falhou e a parte dele veio vazia. */
+  complete: boolean;
+};
+
+const loadListeningLibrary = async (): Promise<LoadedLibrary> => {
+  let complete = true;
+  const orEmpty = <T>(promise: Promise<T[]>) =>
+    promise.catch((): T[] => {
+      complete = false;
+      return [];
+    });
+
   const [shows, savedEpisodes, audiobooks] = await Promise.all([
-    getFollowedShows().catch(() => []),
-    getSavedEpisodesProgress().catch(() => []),
-    getSavedAudiobooks().catch(() => []),
+    orEmpty(getFollowedShows()),
+    orEmpty(getSavedEpisodesProgress()),
+    orEmpty(getSavedAudiobooks()),
   ]);
 
   const showsToScan = shows.slice(0, MAX_SHOWS_FOR_PROGRESS);
   const showEpisodes = await Promise.all(
-    showsToScan.map((show) => getShowEpisodes(show).catch(() => [])),
+    showsToScan.map((show) => orEmpty(getShowEpisodes(show))),
   );
 
   const showProgress = showEpisodes.flatMap((episodes, index) =>
@@ -339,28 +355,40 @@ const loadListeningLibrary = async (): Promise<SpotifyListeningLibrary> => {
     .slice(0, MAX_QUEUE);
 
   return {
-    inProgress,
-    queue,
-    shows: shows
-      .map((show) => mapLibraryItem(show, show.publisher || null))
-      .filter(isPresent)
-      .slice(0, MAX_SHOWS),
-    audiobooks: audiobooks.slice(0, MAX_AUDIOBOOKS),
+    library: {
+      inProgress,
+      queue,
+      shows: shows
+        .map((show) => mapLibraryItem(show, show.publisher || null))
+        .filter(isPresent)
+        .slice(0, MAX_SHOWS),
+      audiobooks: audiobooks.slice(0, MAX_AUDIOBOOKS),
+    },
+    complete,
   };
 };
 
-const isEmptyLibrary = (library: SpotifyListeningLibrary) =>
-  library.inProgress.length === 0 &&
-  library.queue.length === 0 &&
-  library.shows.length === 0 &&
-  library.audiobooks.length === 0;
+/** Há algo da biblioteca para mostrar (em andamento, fila ou capas)? */
+export const hasListeningContent = (library: SpotifyListeningLibrary) =>
+  library.inProgress.length > 0 ||
+  library.queue.length > 0 ||
+  library.shows.length > 0 ||
+  library.audiobooks.length > 0;
 
-/** Biblioteca com cache de 1h (Redis quando configurado). */
+/**
+ * Biblioteca com cache de 1h (Redis, quando configurado); 5min se algum
+ * endpoint falhou; nada se veio vazia.
+ */
 export const getSpotifyListeningLibrary =
-  (): Promise<SpotifyListeningLibrary> =>
-    cacheGetOrLoad(
+  async (): Promise<SpotifyListeningLibrary> => {
+    const { library } = await cacheGetOrLoad(
       LIBRARY_CACHE_KEY,
-      LIBRARY_REVALIDATE_SECONDS,
       loadListeningLibrary,
-      (library) => !isEmptyLibrary(library),
+      ({ library: loaded, complete }) => {
+        if (!hasListeningContent(loaded)) return null;
+        return complete ? SLOW_DATA_TTL_SECONDS : PARTIAL_LIBRARY_TTL_SECONDS;
+      },
     );
+
+    return library;
+  };

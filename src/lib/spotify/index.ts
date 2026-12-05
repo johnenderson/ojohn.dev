@@ -7,6 +7,7 @@ export {
 export {
   getSpotifyListeningLibrary,
   getSpotifyNowListening,
+  hasListeningContent,
 } from './listening';
 export {
   getSpotifyNowPlaying,

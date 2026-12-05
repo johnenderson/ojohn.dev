@@ -53,6 +53,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/site';
 import {
   getSpotifyListeningLibrary,
   getSpotifyNowListening,
+  hasListeningContent,
 } from '@/lib/spotify';
 import { getSteamGames } from '@/lib/steam';
 
@@ -185,9 +186,7 @@ export default async function NowPage() {
     listeningLibrary.shows.length > 0 ||
     listeningLibrary.audiobooks.length > 0;
   const hasListeningSection =
-    hasListeningSidebar ||
-    listeningLibrary.inProgress.length > 0 ||
-    Boolean(nowListening);
+    hasListeningContent(listeningLibrary) || Boolean(nowListening);
   const busiestWeekday = getBusiestWeekday(dev?.rhythm);
   const topGame = steam.games[0];
 
@@ -242,6 +241,7 @@ export default async function NowPage() {
               <ListeningSummaryCell
                 initialStats={musicStats}
                 initialListening={nowListening}
+                hasListeningSection={hasListeningSection}
               />
               {gameSummary ? <NowSummaryCell item={gameSummary} /> : null}
             </NowSummary>
