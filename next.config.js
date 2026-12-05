@@ -27,6 +27,12 @@ module.exports = {
     remotePatterns: [
       { protocol: 'https', hostname: 'lastfm.freetls.fastly.net' },
       { protocol: 'https', hostname: 'i.scdn.co' },
+      // Badges do Credly no /me; o parser só aceita imagens deste caminho.
+      {
+        protocol: 'https',
+        hostname: 'images.credly.com',
+        pathname: '/images/**',
+      },
     ],
   },
   async headers() {

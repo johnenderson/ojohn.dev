@@ -16,6 +16,7 @@ import {
   faTypescript,
 } from '@fortawesome/free-brands-svg-icons';
 import {
+  faAward,
   faCode,
   faCodeBranch,
   faDog,
@@ -273,6 +274,18 @@ const apis: Item[] = [
     href: 'https://docs.github.com/rest',
     icon: faGithub,
     desc: 'commits, repositórios e atividade de dev.',
+  },
+  {
+    name: 'Credly',
+    href: 'https://www.credly.com',
+    // O logo do Credly no Simple Icons é a palavra escrita e não se lê no
+    // tamanho de ícone; o prêmio representa a função.
+    icon: faAward,
+    desc: (
+      <>
+        os badges da página <A href="/me">Sobre mim</A>.
+      </>
+    ),
   },
 ];
 

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { PageWrapper } from '../components/PageWrapper';
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
+  faAward,
   faBriefcase,
   faCheck,
   faFaceSmile,
@@ -22,6 +23,7 @@ import {
 } from '@/base/card-animation';
 import { PageTitle } from '@/base/components/PageTitle';
 import { SectionHeader } from '@/base/components/SectionHeader';
+import { type CredlyBadge, getCredlyBadges } from '@/lib/credly';
 import { SECTION_FLAGS } from '@/lib/section-flags';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 
@@ -78,6 +80,31 @@ const studyTopics = [
   'Observabilidade',
   'Confiabilidade',
   'SRE',
+];
+
+type Goal = {
+  name: string;
+  issuer: string;
+  /** Imagem do template do badge no Credly; precisa estar em remotePatterns. */
+  imageUrl: string;
+};
+
+// O Credly não conhece metas. Quando o badge de uma delas aparecer na seção,
+// tire a linha daqui à mão. A imagem vem da página do badge no Credly
+// (og:image) e aparece em cinza, para não parecer conquista.
+const goals: Goal[] = [
+  {
+    name: 'AWS Certified Solutions Architect – Associate',
+    issuer: 'Amazon Web Services',
+    imageUrl:
+      'https://images.credly.com/images/0e284c3f-5164-4b21-8660-0d84737941bc/image.png',
+  },
+  {
+    name: 'Datadog Fundamentals',
+    issuer: 'Datadog',
+    imageUrl:
+      'https://images.credly.com/images/77d92dec-5c60-447b-8326-c592812f2483/blob',
+  },
 ];
 
 // A rota /uses só é oferecida quando a seção está ativa em SECTION_FLAGS.
@@ -191,7 +218,178 @@ const InlineLink = ({ href, children }: { href: string; children: string }) => (
   </Link>
 );
 
-export default function Page() {
+// Mês e ano em UTC: as datas do Credly são dias (`YYYY-MM-DD`), e no fuso de
+// São Paulo a meia-noite UTC cairia no dia anterior.
+const MONTH_YEAR = new Intl.DateTimeFormat('pt-BR', {
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const formatMonthYear = (isoDate: string) =>
+  MONTH_YEAR.format(new Date(`${isoDate}T00:00:00Z`));
+
+const BadgeCard = ({
+  badge,
+  today,
+  featured,
+}: {
+  badge: CredlyBadge;
+  /** `YYYY-MM-DD` (UTC) do momento em que a página foi gerada. */
+  today: string;
+  /** Certificações ganham destaque sobre os treinamentos. */
+  featured: boolean;
+}) => {
+  const expired = badge.expiresAt !== null && badge.expiresAt < today;
+  const imageSize = featured ? 80 : 64;
+
+  return (
+    <li className="flex">
+      <Link
+        href={badge.verifyUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`flex w-full items-center gap-4 rounded-md border bg-site-card p-4 no-underline transition-colors hover:border-site-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-primary ${
+          featured ? 'border-site-primary' : 'border-site-border-muted'
+        } ${expired ? 'opacity-60' : ''}`}
+      >
+        {/* A imagem só repete o nome, que já está no texto do link. */}
+        <Image
+          src={badge.imageUrl}
+          alt=""
+          width={imageSize}
+          height={imageSize}
+          className="shrink-0 object-contain"
+        />
+        <span className="flex min-w-0 flex-col gap-0.5">
+          <span className="font-semibold leading-snug text-site-foreground">
+            {badge.name}
+          </span>
+          <span className="text-sm text-site-body-muted">{badge.issuer}</span>
+          <span className="text-sm text-site-body-muted">
+            <time dateTime={badge.issuedAt}>
+              {formatMonthYear(badge.issuedAt)}
+            </time>
+            {badge.expiresAt ? (
+              <>
+                {' · '}
+                {expired ? 'expirou em ' : 'válido até '}
+                <time dateTime={badge.expiresAt}>
+                  {formatMonthYear(badge.expiresAt)}
+                </time>
+              </>
+            ) : null}
+          </span>
+          <span className="sr-only">(verificar no Credly)</span>
+        </span>
+      </Link>
+    </li>
+  );
+};
+
+const CredentialGroup = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) => (
+  <div className="flex flex-col gap-3">
+    <h3 className={`m-0 font-normal ${MONO_LABEL}`}>{title}</h3>
+    <ul className="m-0 grid list-none gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
+      {children}
+    </ul>
+  </div>
+);
+
+/**
+ * Badges do Credly e metas. Certificações de verdade ficam num grupo à parte,
+ * em destaque; o resto do Credly entra como treinamento. Se o Credly falhar
+ * (`badges` null), só as metas aparecem; sem nada para mostrar, a seção some.
+ */
+const Credentials = ({
+  badges,
+  goals: goalList,
+  today,
+}: {
+  badges: CredlyBadge[] | null;
+  goals: Goal[];
+  today: string;
+}) => {
+  const certifications =
+    badges?.filter((badge) => badge.kind === 'certification') ?? [];
+  const trainings = badges?.filter((badge) => badge.kind === 'training') ?? [];
+
+  if (!certifications.length && !trainings.length && !goalList.length) {
+    return null;
+  }
+
+  return (
+    <section aria-labelledby="credentials-title" className="w-full">
+      <SectionHeader
+        icon={icon(faAward)}
+        id="credentials-title"
+        title="Badges e certificações"
+      />
+      <div className="flex flex-col gap-8">
+        {certifications.length > 0 ? (
+          <CredentialGroup title="Certificações">
+            {certifications.map((badge) => (
+              <BadgeCard key={badge.id} badge={badge} today={today} featured />
+            ))}
+          </CredentialGroup>
+        ) : null}
+
+        {trainings.length > 0 ? (
+          <CredentialGroup title="Treinamentos">
+            {trainings.map((badge) => (
+              <BadgeCard
+                key={badge.id}
+                badge={badge}
+                today={today}
+                featured={false}
+              />
+            ))}
+          </CredentialGroup>
+        ) : null}
+
+        {goalList.length > 0 ? (
+          <CredentialGroup title="Próximas metas">
+            {goalList.map((goal) => (
+              <li
+                key={goal.name}
+                className="flex items-center gap-4 rounded-md border border-dashed border-site-border-muted p-4"
+              >
+                {/* Em cinza e apagada: é meta, não conquista. */}
+                <Image
+                  src={goal.imageUrl}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="shrink-0 object-contain opacity-50 grayscale"
+                />
+                <span className="flex min-w-0 flex-col gap-0.5">
+                  <span className="font-semibold leading-snug text-site-foreground">
+                    {goal.name}
+                  </span>
+                  <span className="text-sm text-site-body-muted">
+                    {goal.issuer}
+                  </span>
+                </span>
+              </li>
+            ))}
+          </CredentialGroup>
+        ) : null}
+      </div>
+    </section>
+  );
+};
+
+export default async function Page() {
+  const badges = await getCredlyBadges();
+  // Data UTC em que a página foi gerada (ISR): decide se um badge expirou.
+  const today = new Date().toISOString().slice(0, 10);
+
   return (
     <PageWrapper>
       <main id="main">
@@ -328,6 +526,8 @@ export default function Page() {
                 </aside>
               </div>
             </section>
+
+            <Credentials badges={badges} goals={goals} today={today} />
 
             <section aria-labelledby="preferences-title" className="w-full">
               <SectionHeader
