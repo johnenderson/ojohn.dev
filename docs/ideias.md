@@ -1,101 +1,143 @@
 # Ideias de inovação para o site
 
 Brainstorm de funcionalidades que aproveitam a infra já existente (Upstash Redis,
-integrações Last.fm/Spotify/Steam/Riot/GitHub, MDX server-side, OG images) ou
-expandem a identidade do site. Organizado por esforço estimado.
+integrações Spotify/Steam/Riot/GitHub, MDX server-side, OG images) ou expandem a
+identidade do site. Organizado por prioridade.
 
-## Aproveitando o que já existe (esforço baixo)
+Revisado em dez/2026, depois da troca do Last.fm pelo Spotify e da criação do
+colofão. Uma ideia daqui não é aprovação para implementar: cada uma passa pelo
+fluxo do EGM descrito no [CLAUDE.md](../CLAUDE.md).
 
-### 1. Trilha sonora do artigo ⭐
+## Restrições que valem para todas
 
-Ao publicar um artigo, salvar as faixas mais scrobbladas no Last.fm durante o
-período de escrita e exibir no rodapé: _"escrito ao som de..."_.
+- **Histórico de música:** o Spotify só devolve as últimas 50 faixas
+  (`recently-played`) e não aceita período de datas. Qualquer ideia que precise
+  de histórico tem que guardá-lo por conta própria.
+- **Privacidade:** o colofão promete "sem analytics, anúncios ou cookies".
+  Ideias que guardam dados de quem visita precisam caber nessa promessa ou
+  mudá-la explicitamente, e atualizar o colofão no mesmo PR.
+- **Volume de conteúdo:** são 3 artigos, todos em pt-BR. Ideias que dependem de
+  muito conteúdo (busca, RAG, grafo) rendem pouco por enquanto.
 
-- Conecta as duas identidades do site (dev + músico enferrujado).
-- Implementação: chamada ao Last.fm no build (`user.getrecenttracks` com
-  `from`/`to`) + campo opcional no frontmatter (`writingPeriod` ou as faixas
-  já resolvidas).
-- Ninguém tem isso.
+## Prioridade
 
-### 2. Histórico do status ao vivo
+### 1. Diário de escuta ⭐
 
-O `/api/status` já detecta jogando/ouvindo/codando, mas só mostra o instante.
-Gravar snapshots no Redis (sorted set por dia) e renderizar uma timeline
-tipo heatmap na `/now`: "minha semana real", com as sequências de LoL às 23h.
+Um job agendado grava no Redis as faixas recentes do Spotify e o status ao vivo
+(`/api/status`) de tempos em tempos. Sozinho não aparece no site; vale pelo que
+destrava:
 
-- Infra: mesmo padrão de `cacheSet`, com chave `status:history:<data>`.
-- Cuidado com cardinalidade/cota do Upstash — agregar por hora basta.
+- **Trilha sonora do artigo:** campo `writingPeriod` no frontmatter; no build,
+  as faixas mais tocadas no período viram um _"escrito ao som de..."_ no rodapé.
+  Conecta as duas identidades do site (dev + músico enferrujado).
+- **Histórico do status:** timeline tipo heatmap na `/now`, "minha semana real",
+  com as sequências de LoL às 23h. Agregar por hora basta.
+- **"No repeat do mês" de verdade:** o mês inteiro, não só as últimas 50 faixas.
+- **Conteúdo:** continuação natural do artigo "RIP Last.fm" (reconstruir o
+  scrobble por conta própria).
 
-### 3. Reações por parágrafo
+Cuidados:
 
-Estender a infra de likes (Redis + rate limit + whitelist de ids) para reações
-ancoradas em headings (`👍 🔥 🤯` por seção do artigo).
+- **Frequência:** o cron da Vercel no plano Hobby roda uma vez por dia, e 50
+  faixas não cobrem um dia de escuta pesada. Alternativas: workflow agendado do
+  GitHub Actions ou schedule do QStash (Upstash) chamando uma rota protegida a
+  cada 15–30 min. Gravar de carona quando alguém abre a `/now` complementa, mas
+  sozinho deixa buracos.
+- **Deduplicação:** usar o `played_at` da faixa como score num sorted set, por
+  mês (`listening:log:<yyyy-mm>`), para que execuções sobrepostas não dupliquem.
+- **Cota do Upstash:** gravar só o que mudou desde a última execução.
+- **Colofão:** é um dado novo guardado (do dono do site, não de visitantes), mas
+  muda a seção de integrações.
 
-- Descobre _qual parte_ do artigo ressoa, não só se o artigo agradou.
-- Implementação: chave `reactions:<likesId>:<headingSlug>:<emoji>`, whitelist
-  gerada a partir dos slugs do rehype-slug no build.
+### 2. Paleta de comandos (⌘K) com modo terminal
 
-### 4. Stats públicos do site
+Uma paleta que navega pelas seções, abre artigos, troca tema/paleta e mostra o
+status ao vivo. Como easter egg, `~` abre um modo terminal fake onde `ls blog/`,
+`cat uses`, `whoami` e `cd now` funcionam e navegam o site.
 
-Página `/stats` estilo "open startup": views por artigo (contador no Redis,
-mesmo padrão dos likes), likes totais, status das integrações.
+- Útil no dia a dia e memorável; o público de blog de backend é exatamente quem
+  curte.
+- Com poucos artigos substitui uma busca completa, e cresce junto com o blog.
+- Respeitar `prefers-reduced-motion`, foco preso no diálogo e atalhos que não
+  conflitem com os do navegador.
 
-- Transparência combina com site de dev.
-- Contador de views: `INCR` no Redis por rota, com dedupe simples por IP+dia.
+### 3. Artigos em inglês
 
-## Diferenciais de conteúdo (esforço médio)
+A estrutura `content/<topic>/<locale>/` e os loaders já suportam vários
+idiomas, mas não há nenhum artigo em `en/`. Falta:
 
-### 5. Grafo de conhecimento entre artigos ⭐
+- Seletor de idioma no artigo quando existe tradução.
+- `hreflang` e `alternates` no metadata, e sitemap com as duas versões.
+- RSS por idioma (ou um feed só, com o idioma em cada item).
+- Um fluxo de tradução documentado (quem revisa, como manter as duas versões
+  em dia).
 
-Wiki-links `[[assim]]` no MDX, resolvidos no build (o registry de conteúdo
-gerado por script já existe), com um grafo navegável em `/blog`.
+É o que mais amplia o alcance com o conteúdo que já existe.
 
-- Já houve um `links-graph` na base (removido como código morto em jul/2026) —
-  a ideia claramente já rondava. A versão boa começa pelos dados (links entre
-  artigos), não pelo componente visual.
-- Com poucos artigos o grafo é simples, e cresce junto com o site.
+### 4. Diagramas interativos nos artigos de infra
 
-### 6. Diagramas interativos nos artigos de infra
+Componente MDX de diagrama AWS/K8s onde hover explica cada peça, ou um
+"simulador" (ex.: NodePool do Karpenter provisionando nós conforme você adiciona
+pods).
 
-Componente MDX de diagrama AWS/K8s onde hover explica cada peça — ou um
-"simulador" (ex.: NodePool do Karpenter provisionando nós conforme você
-adiciona pods).
+- Os artigos são de infra (Karpenter, Datadog): é onde diagrama interativo mais
+  agrega, e é o que faz um artigo técnico ser compartilhado.
+- O pipeline de componentes MDX customizados já está montado (Venn, Admonition
+  etc. como referência).
 
-- Os artigos são de infra (Karpenter, Datadog): é onde diagrama interativo
-  mais agrega.
-- O pipeline de componentes MDX customizados já está montado (Venn,
-  Admonition etc. como referência).
+## Para depois
 
-### 7. Modo terminal (easter egg)
+### Grafo de conhecimento entre artigos
 
-Apertar `~` abre um terminal fake onde `ls blog/`, `cat uses`, `whoami`,
-`cd now` funcionam e navegam o site.
+Wiki-links `[[assim]]` no MDX, resolvidos no build pelo registry de conteúdo, com
+um grafo navegável em `/blog`.
 
-- Barato, memorável, e o público de blog de backend é exatamente quem curte.
+- Já houve um `links-graph` na base (removido como código morto em jul/2026). A
+  versão boa começa pelos dados (links entre artigos), não pelo componente
+  visual.
+- Com 3 artigos não há grafo para mostrar; os wiki-links podem vir antes e o
+  grafo quando houver uns 10 artigos.
 
-## Mais ousado (esforço alto)
-
-### 8. "Pergunte ao meu blog" ⭐
+### "Pergunte ao meu blog"
 
 Busca semântica + Q&A sobre os artigos com a Claude API: embeddings dos MDX
-gerados no build, endpoint com rate limit (infra pronta) e resposta em
-streaming citando o artigo-fonte.
+gerados no build, endpoint com rate limit (infra pronta) e resposta em streaming
+citando o artigo-fonte.
 
 - Rende um artigo por si só ("como construí um RAG do meu blog").
-- Atenção a custo: cache agressivo de respostas no Redis + rate limit por IP.
+- Com 3 artigos a resposta seria pobre e o custo não se paga; revisitar com uns
+  10–15 artigos.
+- Atenção a custo: cache agressivo de respostas no Redis + rate limit por IP. As
+  perguntas são dados de visitantes: colofão.
 
-### 9. Guestbook com GitHub OAuth
+### Stats públicos do site
 
-Assinaturas de visitantes autenticados via GitHub (avatar + username), tudo
-no Redis.
+Página `/stats` estilo "open startup": views por artigo, likes e reações totais,
+status das integrações.
+
+- Esbarra na promessa de "sem analytics" do colofão. Só faz sentido com
+  contadores agregados que não guardam IP nem identificador (nem hash por dia),
+  e decidindo explicitamente se a promessa muda.
+- A parte que não envolve visitantes (likes, reações, status das integrações)
+  pode sair antes, sem essa discussão.
+
+### Guestbook com GitHub OAuth
+
+Assinaturas de visitantes autenticados via GitHub (avatar + username), tudo no
+Redis.
 
 - Autenticação controla spam de graça.
-- NextAuth/Auth.js com provider GitHub resolve o OAuth.
+- Traz login e dados pessoais de visitantes para um site que hoje não tem
+  nenhum dos dois; colofão e política de remoção precisam vir junto.
 
-## Recomendação
+## Já feito
 
-Top 3 pela relação impacto/custo e identidade do site:
+- **Reações por seção** (`src/base/article/SectionReactions`, `src/lib/reactions.ts`):
+  👍 🔥 🤯 por heading, sobre a mesma infra de likes (Redis + rate limit +
+  whitelist de ids).
 
-1. **Trilha sonora do artigo** (#1) — único, custo mínimo.
-2. **Grafo de conhecimento** (#5) — efeito composto conforme o blog cresce.
-3. **Pergunte ao meu blog** (#8) — o mais "inovador" e ainda vira conteúdo.
+## Descartado
+
+- **Trilha sonora via Last.fm:** a ideia original buscava as faixas com
+  `user.getrecenttracks` (`from`/`to`), mas o Last.fm foi trocado pelo Spotify.
+  Volta como parte do diário de escuta (#1).
