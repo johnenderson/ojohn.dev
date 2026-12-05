@@ -52,3 +52,6 @@ src/features/articles/lib/article-content.generated.ts
 /.claude/skills/accessibility
 /.claude/skills/next-best-practices
 /.claude/skills/web-perf
+
+# Rascunhos e relatórios do Elephant-Goldfish Model (ver CLAUDE.md)
+/.dev/egm
