@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 
-import { getSpotifyNowListening } from '@/lib/spotify/listening';
+import { getSpotifyNowListening } from '@/lib/spotify';
 
 export const dynamic = 'force-dynamic';
 

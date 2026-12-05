@@ -1,15 +1,20 @@
 import {
-  CURRENTLY_PLAYING_PATH,
-  type CurrentlyPlayingResponse,
   DEFAULT_PROFILE_URL,
-  PLAYER_REVALIDATE_SECONDS,
+  type SpotifyApiTrack,
   type SpotifyImage,
-  TOP_REVALIDATE_SECONDS,
-  fetchSpotifyUser,
-  fetchSpotifyUserStatus,
   getCoverImage,
   getLargestImage,
+  joinNames,
+} from './shared';
+import {
+  CURRENTLY_PLAYING_PATH,
+  type CurrentlyPlayingResponse,
+  LIBRARY_REVALIDATE_SECONDS,
+  PLAYER_REVALIDATE_SECONDS,
+  fetchSpotifyUser,
+  fetchSpotifyUserStatus,
 } from './user';
+import { cacheGetOrLoad } from '@/lib/redis';
 import type {
   SpotifyEpisode,
   SpotifyEpisodeProgress,
@@ -29,8 +34,7 @@ import type {
  * user-read-currently-playing para o "ouvindo agora").
  */
 
-// Biblioteca muda devagar: mesma janela dos top artistas.
-const LIBRARY_REVALIDATE_SECONDS = TOP_REVALIDATE_SECONDS;
+const LIBRARY_CACHE_KEY = 'spotify:listening-library';
 // Programas consultados atrás de episódios começados (1 chamada cada).
 const MAX_SHOWS_FOR_PROGRESS = 10;
 // Episódios recentes lidos por programa.
@@ -40,7 +44,8 @@ const MAX_QUEUE = 4;
 const MAX_SHOWS = 9;
 const MAX_AUDIOBOOKS = 9;
 // Um programa não vira audiolivro (nem o contrário): checagem de longo prazo.
-const AUDIOBOOK_CHECK_REVALIDATE_SECONDS = 24 * 60 * 60;
+const AUDIOBOOK_CHECK_TTL_SECONDS = 24 * 60 * 60;
+const AUDIOBOOK_CHECK_CACHE_PREFIX = 'spotify:is-audiobook:';
 
 type SpotifyApiShow = {
   id?: string;
@@ -64,14 +69,6 @@ type SpotifyApiEpisode = {
   audiobook?: SpotifyApiShow;
 };
 
-type SpotifyApiTrack = {
-  name?: string;
-  duration_ms?: number;
-  external_urls?: { spotify?: string };
-  album?: { images?: SpotifyImage[] };
-  artists?: { name?: string }[];
-};
-
 type SpotifyApiAudiobook = SpotifyApiShow & { authors?: { name?: string }[] };
 
 type Paging<T> = { items?: (T | null)[] };
@@ -90,11 +87,7 @@ const mapNowListening = (
     return {
       type: 'track',
       name: track.name ?? 'Faixa desconhecida',
-      subtitle:
-        (track.artists ?? [])
-          .map((artist) => artist.name)
-          .filter(Boolean)
-          .join(', ') || 'Artista desconhecido',
+      subtitle: joinNames(track.artists) ?? 'Artista desconhecido',
       url: track.external_urls?.spotify ?? DEFAULT_PROFILE_URL,
       imageUrl: getCoverImage(track.album?.images),
       progressMs: data.progress_ms ?? null,
@@ -124,29 +117,35 @@ const mapNowListening = (
   return null;
 };
 
-const audiobookIdCache = new Map<string, boolean>();
-
 /**
  * O currently-playing entrega capítulo de audiolivro como `episode`, com o
  * livro no lugar do programa (o id do livro também responde em `/shows`).
  * A diferença aparece em `/audiobooks/{id}`: 200 para livro, 404 para podcast.
  */
-const isAudiobookId = async (id: string): Promise<boolean> => {
-  const cached = audiobookIdCache.get(id);
-
-  if (cached !== undefined) return cached;
-
+const checkAudiobookId = async (
+  id: string,
+): Promise<{ isAudiobook: boolean; conclusive: boolean }> => {
   const status = await fetchSpotifyUserStatus(
     `/audiobooks/${encodeURIComponent(id)}?market=from_token`,
-    AUDIOBOOK_CHECK_REVALIDATE_SECONDS,
+    AUDIOBOOK_CHECK_TTL_SECONDS,
   );
 
-  // Só respostas conclusivas entram no cache; 429/5xx tentam de novo depois.
-  if (status === 200 || status === 404) {
-    audiobookIdCache.set(id, status === 200);
-  }
+  return {
+    isAudiobook: status === 200,
+    conclusive: status === 200 || status === 404,
+  };
+};
 
-  return status === 200;
+const isAudiobookId = async (id: string): Promise<boolean> => {
+  const { isAudiobook } = await cacheGetOrLoad(
+    `${AUDIOBOOK_CHECK_CACHE_PREFIX}${id}`,
+    AUDIOBOOK_CHECK_TTL_SECONDS,
+    () => checkAudiobookId(id),
+    // 429/5xx não são resposta: tenta de novo na próxima vez.
+    (result) => result.conclusive,
+  );
+
+  return isAudiobook;
 };
 
 const isAudiobookChapter = async (episode: SpotifyApiEpisode) => {
@@ -279,12 +278,8 @@ const getSavedAudiobooks = async () => {
     .map((item) => {
       // A resposta já trouxe o livro direto ou embrulhado em `audiobook`.
       const book = item.audiobook ?? item;
-      const authors = (book.authors ?? [])
-        .map((author) => author.name)
-        .filter(Boolean)
-        .join(', ');
 
-      return mapLibraryItem(book, authors || null);
+      return mapLibraryItem(book, joinNames(book.authors));
     })
     .filter(isPresent);
 };
@@ -298,7 +293,7 @@ const byReleaseDateDesc = (a: SpotifyEpisode, b: SpotifyEpisode) =>
  * falha sozinha: um endpoint fora do ar (o de episódios é beta) não derruba
  * o resto da seção.
  */
-export async function getSpotifyListeningLibrary(): Promise<SpotifyListeningLibrary> {
+const loadListeningLibrary = async (): Promise<SpotifyListeningLibrary> => {
   const [shows, savedEpisodes, audiobooks] = await Promise.all([
     getFollowedShows().catch(() => []),
     getSavedEpisodesProgress().catch(() => []),
@@ -352,4 +347,20 @@ export async function getSpotifyListeningLibrary(): Promise<SpotifyListeningLibr
       .slice(0, MAX_SHOWS),
     audiobooks: audiobooks.slice(0, MAX_AUDIOBOOKS),
   };
-}
+};
+
+const isEmptyLibrary = (library: SpotifyListeningLibrary) =>
+  library.inProgress.length === 0 &&
+  library.queue.length === 0 &&
+  library.shows.length === 0 &&
+  library.audiobooks.length === 0;
+
+/** Biblioteca com cache de 1h (Redis quando configurado). */
+export const getSpotifyListeningLibrary =
+  (): Promise<SpotifyListeningLibrary> =>
+    cacheGetOrLoad(
+      LIBRARY_CACHE_KEY,
+      LIBRARY_REVALIDATE_SECONDS,
+      loadListeningLibrary,
+      (library) => !isEmptyLibrary(library),
+    );

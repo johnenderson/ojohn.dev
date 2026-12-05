@@ -176,3 +176,22 @@ export const cacheSet = async <T>(
     // Cache miss silencioso — a aplicação continua sem cache.
   }
 };
+
+/**
+ * Lê do cache ou carrega e guarda. `shouldCache` evita guardar respostas
+ * vazias (ex.: credencial ausente), que esconderiam dados por um TTL inteiro.
+ */
+export const cacheGetOrLoad = async <T>(
+  key: string,
+  ttlSeconds: number,
+  load: () => Promise<T>,
+  shouldCache: (value: T) => boolean = () => true,
+): Promise<T> => {
+  const cached = await cacheGet<T>(key);
+  if (cached !== null) return cached;
+
+  const value = await load();
+  if (shouldCache(value)) await cacheSet(key, value, ttlSeconds);
+
+  return value;
+};

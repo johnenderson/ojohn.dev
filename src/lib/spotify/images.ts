@@ -1,15 +1,13 @@
 import { getSpotifyAccessToken } from './auth';
-
-const SPOTIFY_API_URL = 'https://api.spotify.com/v1';
+import {
+  SPOTIFY_API_URL,
+  type SpotifyApiTrack,
+  type SpotifyImage,
+  getLargestImage,
+} from './shared';
 
 // As buscas são determinísticas e mudam pouco; cacheamos a resposta por 24h.
 const SEARCH_REVALIDATE_SECONDS = 60 * 60 * 24;
-
-type SpotifyImage = {
-  url?: string;
-  width?: number;
-  height?: number;
-};
 
 type SpotifyArtist = {
   external_urls?: {
@@ -20,19 +18,6 @@ type SpotifyArtist = {
   images?: SpotifyImage[];
 };
 
-type SpotifyTrack = {
-  external_urls?: {
-    spotify?: string;
-  };
-  album?: {
-    images?: SpotifyImage[];
-  };
-  artists?: {
-    name?: string;
-  }[];
-  name?: string;
-};
-
 type SpotifyArtistSearchResponse = {
   artists?: {
     items?: SpotifyArtist[];
@@ -41,21 +26,13 @@ type SpotifyArtistSearchResponse = {
 
 type SpotifyTrackSearchResponse = {
   tracks?: {
-    items?: SpotifyTrack[];
+    items?: SpotifyApiTrack[];
   };
 };
 
 export type SpotifyMatch = {
   imageUrl: string;
   spotifyUrl: string | null;
-};
-
-const getLargestImage = (images: SpotifyImage[] | undefined) => {
-  const image = [...(images ?? [])].sort(
-    (a, b) => (b.width ?? 0) - (a.width ?? 0),
-  )[0];
-
-  return image?.url ?? null;
 };
 
 // Normaliza para comparação: minúsculas, sem acentos (NFD + remoção de marcas
@@ -70,7 +47,7 @@ const normalizeSearchText = (value: string) =>
     .trim();
 
 const getSpotifyTrackScore = (
-  track: SpotifyTrack,
+  track: SpotifyApiTrack,
   trackName: string,
   artistName: string,
 ) => {
@@ -187,7 +164,7 @@ export const getSpotifyArtistImage = async (
 };
 
 const pickBestMatch = (
-  tracks: SpotifyTrack[],
+  tracks: SpotifyApiTrack[],
   trackName: string,
   artistName: string,
 ): SpotifyMatch | null => {

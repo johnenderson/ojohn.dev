@@ -1,4 +1,15 @@
-import type { LastfmArtist, LastfmStats, LastfmTrack } from '@/types/Lastfm';
+import {
+  DEFAULT_PROFILE_URL,
+  SPOTIFY_API_URL,
+  type SpotifyApiTrack,
+  type SpotifyImage,
+  createTokenReader,
+  getCoverImage,
+  getLargestImage,
+  joinNames,
+} from './shared';
+import { cacheGetOrLoad } from '@/lib/redis';
+import type { MusicArtist, MusicStats, MusicTrack } from '@/types/Music';
 
 /**
  * Dados do PRÓPRIO usuário no Spotify (tocando agora, recentes, top artistas).
@@ -11,16 +22,15 @@ import type { LastfmArtist, LastfmStats, LastfmTrack } from '@/types/Lastfm';
  * audiolivros salvos) e user-read-playback-position (progresso).
  */
 
-const SPOTIFY_TOKEN_URL = 'https://accounts.spotify.com/api/token';
-const SPOTIFY_API_URL = 'https://api.spotify.com/v1';
-export const DEFAULT_PROFILE_URL = 'https://open.spotify.com';
-
-// Tokens de acesso duram 1h; renovamos com folga.
-const TOKEN_TTL_MS = 50 * 60 * 1000;
 // Cota do modo desenvolvimento é limitada: visitantes simultâneos
 // compartilham a mesma resposta por alguns segundos.
 export const PLAYER_REVALIDATE_SECONDS = 30;
-export const TOP_REVALIDATE_SECONDS = 60 * 60;
+// Dados que mudam devagar (top artistas, biblioteca). O cache do `fetch` inclui
+// o header Authorization na chave e o token gira a cada 50min, então o TTL
+// longo de verdade vem do Redis (`cacheGetOrLoad`), quando configurado.
+export const LIBRARY_REVALIDATE_SECONDS = 60 * 60;
+
+const TOP_ARTISTS_CACHE_KEY = 'spotify:top-artists';
 
 /**
  * URL única do "tocando agora": pede também episódios para que a lista de
@@ -28,15 +38,6 @@ export const TOP_REVALIDATE_SECONDS = 60 * 60;
  */
 export const CURRENTLY_PLAYING_PATH =
   '/me/player/currently-playing?additional_types=track,episode';
-
-export type SpotifyImage = { url?: string; width?: number; height?: number };
-
-type SpotifyApiTrack = {
-  name?: string;
-  external_urls?: { spotify?: string };
-  album?: { name?: string; images?: SpotifyImage[] };
-  artists?: { name?: string }[];
-};
 
 type SpotifyApiArtist = {
   name?: string;
@@ -57,70 +58,28 @@ type RecentlyPlayedResponse = {
 
 type TopArtistsResponse = { items?: SpotifyApiArtist[] };
 
-let tokenCache: { token: string; expiresAt: number } | null = null;
-let inFlightRequest: Promise<string | null> | null = null;
-
-const requestUserAccessToken = async (
-  clientId: string,
-  clientSecret: string,
-  refreshToken: string,
-): Promise<string | null> => {
-  try {
-    const response = await fetch(SPOTIFY_TOKEN_URL, {
-      method: 'POST',
-      cache: 'no-store',
-      headers: {
-        Authorization: `Basic ${Buffer.from(
-          `${clientId}:${clientSecret}`,
-        ).toString('base64')}`,
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
-      body: new URLSearchParams({
-        grant_type: 'refresh_token',
-        refresh_token: refreshToken,
-      }),
-    });
-
-    if (!response.ok) {
-      console.error(
-        `Spotify refresh token request failed: ${response.status} ${(
-          await response.text()
-        ).slice(0, 200)}`,
-      );
-      return null;
-    }
-
-    const data = (await response.json()) as { access_token?: string };
-    const token = data.access_token ?? null;
-
-    if (token) tokenCache = { token, expiresAt: Date.now() + TOKEN_TTL_MS };
-
-    return token;
-  } catch (error) {
-    console.error('Spotify refresh token request error:', error);
-    return null;
-  }
-};
-
-/** Token de acesso do usuário (cache em memória + dedupe de concorrência). */
-export const getSpotifyUserAccessToken = async (): Promise<string | null> => {
-  const clientId = process.env.SPOTIFY_CLIENT_ID;
-  const clientSecret = process.env.SPOTIFY_CLIENT_SECRET;
+/** Token de acesso do usuário (refresh token; cache e dedupe no reader). */
+export const getSpotifyUserAccessToken = createTokenReader(() => {
   const refreshToken = process.env.SPOTIFY_REFRESH_TOKEN;
 
-  if (!clientId || !clientSecret || !refreshToken) return null;
+  return refreshToken
+    ? { grant_type: 'refresh_token', refresh_token: refreshToken }
+    : null;
+});
 
-  if (tokenCache && tokenCache.expiresAt > Date.now()) return tokenCache.token;
+/** Chamada crua à Web API como o usuário. `null` sem credenciais. */
+const requestSpotifyUser = async (
+  path: string,
+  revalidate: number,
+): Promise<Response | null> => {
+  const token = await getSpotifyUserAccessToken();
 
-  inFlightRequest ??= requestUserAccessToken(
-    clientId,
-    clientSecret,
-    refreshToken,
-  ).finally(() => {
-    inFlightRequest = null;
+  if (!token) return null;
+
+  return fetch(`${SPOTIFY_API_URL}${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    next: { revalidate },
   });
-
-  return inFlightRequest;
 };
 
 /** Chama a Web API como o usuário. 204 (nada tocando) vira `null`. */
@@ -128,16 +87,9 @@ export const fetchSpotifyUser = async <T>(
   path: string,
   revalidate: number,
 ): Promise<T | null> => {
-  const token = await getSpotifyUserAccessToken();
+  const response = await requestSpotifyUser(path, revalidate);
 
-  if (!token) return null;
-
-  const response = await fetch(`${SPOTIFY_API_URL}${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
-    next: { revalidate },
-  });
-
-  if (response.status === 204) return null;
+  if (!response || response.status === 204) return null;
 
   if (!response.ok) {
     throw new Error(
@@ -158,49 +110,22 @@ export const fetchSpotifyUserStatus = async (
   path: string,
   revalidate: number,
 ): Promise<number | null> => {
-  const token = await getSpotifyUserAccessToken();
+  const response = await requestSpotifyUser(path, revalidate);
 
-  if (!token) return null;
+  await response?.body?.cancel();
 
-  const response = await fetch(`${SPOTIFY_API_URL}${path}`, {
-    headers: { Authorization: `Bearer ${token}` },
-    next: { revalidate },
-  });
-
-  await response.body?.cancel();
-
-  return response.status;
-};
-
-export const getLargestImage = (images: SpotifyImage[] | undefined) =>
-  [...(images ?? [])].sort((a, b) => (b.width ?? 0) - (a.width ?? 0))[0]?.url ??
-  null;
-
-// Para a capa de 56px da lista, a menor imagem acima de 64px basta.
-export const getCoverImage = (images: SpotifyImage[] | undefined) => {
-  const sorted = [...(images ?? [])].sort(
-    (a, b) => (a.width ?? 0) - (b.width ?? 0),
-  );
-
-  return (
-    (sorted.find((image) => (image.width ?? 0) >= 128) ?? sorted.at(-1))?.url ??
-    null
-  );
+  return response?.status ?? null;
 };
 
 const mapTrack = (
   track: SpotifyApiTrack,
-  extra: Pick<LastfmTrack, 'nowPlaying' | 'playedAt'>,
-): LastfmTrack => {
+  extra: Pick<MusicTrack, 'nowPlaying' | 'playedAt'>,
+): MusicTrack => {
   const url = track.external_urls?.spotify ?? DEFAULT_PROFILE_URL;
 
   return {
     name: track.name ?? 'Faixa desconhecida',
-    artist:
-      (track.artists ?? [])
-        .map((artist) => artist.name)
-        .filter(Boolean)
-        .join(', ') || 'Artista desconhecido',
+    artist: joinNames(track.artists) ?? 'Artista desconhecido',
     album: track.album?.name || null,
     url,
     imageUrl: getCoverImage(track.album?.images),
@@ -210,7 +135,7 @@ const mapTrack = (
   };
 };
 
-export async function getSpotifyNowPlaying(): Promise<LastfmTrack | null> {
+export async function getSpotifyNowPlaying(): Promise<MusicTrack | null> {
   const data = await fetchSpotifyUser<CurrentlyPlayingResponse>(
     CURRENTLY_PLAYING_PATH,
     PLAYER_REVALIDATE_SECONDS,
@@ -224,7 +149,7 @@ export async function getSpotifyNowPlaying(): Promise<LastfmTrack | null> {
   return mapTrack(data.item, { nowPlaying: true, playedAt: null });
 }
 
-export async function getSpotifyRecentStats(): Promise<LastfmStats> {
+export async function getSpotifyRecentStats(): Promise<MusicStats> {
   const [nowPlaying, recent] = await Promise.all([
     getSpotifyNowPlaying().catch(() => null),
     fetchSpotifyUser<RecentlyPlayedResponse>(
@@ -255,11 +180,11 @@ export async function getSpotifyRecentStats(): Promise<LastfmStats> {
   };
 }
 
-export async function getSpotifyTopArtists(): Promise<LastfmArtist[]> {
+const loadTopArtists = async (): Promise<MusicArtist[]> => {
   // short_term ≈ últimas 4 semanas — equivale ao "mês" do Last.fm.
   const data = await fetchSpotifyUser<TopArtistsResponse>(
     '/me/top/artists?time_range=short_term&limit=9',
-    TOP_REVALIDATE_SECONDS,
+    LIBRARY_REVALIDATE_SECONDS,
   );
 
   return (data?.items ?? []).map((artist) => {
@@ -275,4 +200,12 @@ export async function getSpotifyTopArtists(): Promise<LastfmArtist[]> {
       playcount: null,
     };
   });
-}
+};
+
+export const getSpotifyTopArtists = (): Promise<MusicArtist[]> =>
+  cacheGetOrLoad(
+    TOP_ARTISTS_CACHE_KEY,
+    LIBRARY_REVALIDATE_SECONDS,
+    loadTopArtists,
+    (artists) => artists.length > 0,
+  );

@@ -3,13 +3,13 @@ import {
   getLastfmRecentStats,
   getLastfmTopArtists,
 } from '@/lib/lastfm';
-import { getMusicProvider } from '@/lib/music-provider';
+import { getMusicProvider, type MusicProvider } from '@/lib/music-provider';
 import {
   getSpotifyNowPlaying,
   getSpotifyRecentStats,
   getSpotifyTopArtists,
-} from '@/lib/spotify/user';
-import type { LastfmArtist, LastfmStats, LastfmTrack } from '@/types/Lastfm';
+} from '@/lib/spotify';
+import type { MusicArtist, MusicStats, MusicTrack } from '@/types/Music';
 
 /**
  * Fachada da fonte de música do site. O Last.fm passou a exigir assinatura
@@ -23,17 +23,27 @@ export {
   type MusicProvider,
 } from '@/lib/music-provider';
 
-export const getNowPlaying = (): Promise<LastfmTrack | null> =>
-  getMusicProvider() === 'lastfm'
-    ? getLastfmNowPlaying()
-    : getSpotifyNowPlaying();
+type MusicSource = {
+  getNowPlaying: () => Promise<MusicTrack | null>;
+  getRecentStats: () => Promise<MusicStats>;
+  getTopArtists: () => Promise<MusicArtist[]>;
+};
 
-export const getRecentStats = (): Promise<LastfmStats> =>
-  getMusicProvider() === 'lastfm'
-    ? getLastfmRecentStats()
-    : getSpotifyRecentStats();
+const SOURCES: Record<MusicProvider, MusicSource> = {
+  spotify: {
+    getNowPlaying: getSpotifyNowPlaying,
+    getRecentStats: getSpotifyRecentStats,
+    getTopArtists: getSpotifyTopArtists,
+  },
+  lastfm: {
+    getNowPlaying: getLastfmNowPlaying,
+    getRecentStats: getLastfmRecentStats,
+    getTopArtists: () => getLastfmTopArtists({ period: '1month' }),
+  },
+};
 
-export const getTopArtists = (): Promise<LastfmArtist[]> =>
-  getMusicProvider() === 'lastfm'
-    ? getLastfmTopArtists({ period: '1month' })
-    : getSpotifyTopArtists();
+const getSource = () => SOURCES[getMusicProvider()];
+
+export const getNowPlaying = () => getSource().getNowPlaying();
+export const getRecentStats = () => getSource().getRecentStats();
+export const getTopArtists = () => getSource().getTopArtists();

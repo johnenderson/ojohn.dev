@@ -3,22 +3,22 @@
 import useSWR from 'swr';
 
 import { RecentTrack } from '@/features/now/components/RecentTrack';
-import { LastfmStats, LastfmTrack } from '@/types/Lastfm';
+import { MusicStats, MusicTrack } from '@/types/Music';
 
-const jsonFetcher = (url: string): Promise<LastfmStats> =>
+const jsonFetcher = (url: string): Promise<MusicStats> =>
   fetch(url).then((response) => {
     if (!response.ok) throw new Error('Failed to fetch recent tracks');
     return response.json();
   });
 
-const getTrackIdentity = (track: LastfmTrack) =>
+const getTrackIdentity = (track: MusicTrack) =>
   track.playedAt ?? `${track.name}-${track.artist}-${track.url}`;
 
-const getUniqueTracks = (stats: LastfmStats) => {
+const getUniqueTracks = (stats: MusicStats) => {
   const seen = new Set<string>();
 
   return [stats.nowPlaying, stats.lastPlayed, ...stats.tracks]
-    .filter((track): track is LastfmTrack => Boolean(track))
+    .filter((track): track is MusicTrack => Boolean(track))
     .filter((track) => {
       const identity = getTrackIdentity(track);
 
@@ -37,9 +37,9 @@ const getUniqueTracks = (stats: LastfmStats) => {
 export const RecentTracksList = ({
   initialStats,
 }: {
-  initialStats: LastfmStats;
+  initialStats: MusicStats;
 }) => {
-  const { data } = useSWR<LastfmStats>('/api/lastfm/recent', jsonFetcher, {
+  const { data } = useSWR<MusicStats>('/api/music/recent', jsonFetcher, {
     fallbackData: initialStats,
     // O fallback vem de uma página possivelmente velha: revalida já na montagem.
     revalidateOnMount: true,

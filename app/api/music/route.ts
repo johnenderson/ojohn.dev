@@ -6,9 +6,9 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const lastfm = await getRecentStats();
+    const stats = await getRecentStats();
 
-    return NextResponse.json(lastfm, {
+    return NextResponse.json(stats, {
       headers: {
         'Cache-Control': 'no-store',
       },

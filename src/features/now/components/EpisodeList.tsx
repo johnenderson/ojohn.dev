@@ -2,21 +2,13 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ReactNode } from 'react';
 
-import { ListeningProgress, formatRemaining } from './ListeningProgress';
+import {
+  ListeningProgress,
+  formatMinutes,
+  formatRemaining,
+} from './ListeningProgress';
 import { MusicFallback } from '@/features/now/components/MusicFallback';
 import type { SpotifyEpisode, SpotifyEpisodeProgress } from '@/types/Spotify';
-
-/** "54 min" / "1 h 05 min". */
-const formatDuration = (durationMs: number) => {
-  const minutes = Math.max(1, Math.round(durationMs / 60_000));
-
-  if (minutes < 60) return `${minutes} min`;
-
-  return `${Math.floor(minutes / 60)} h ${String(minutes % 60).padStart(
-    2,
-    '0',
-  )} min`;
-};
 
 /**
  * "30/05/2026", "05/2026" ou "2026", conforme a precisão do Spotify. Lê a
@@ -114,7 +106,7 @@ export const EpisodeQueueList = ({
               {' · '}
             </>
           ) : null}
-          {formatDuration(episode.durationMs)}
+          {formatMinutes(Math.round(episode.durationMs / 60_000))}
         </p>
       </EpisodeRow>
     ))}

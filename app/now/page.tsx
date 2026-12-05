@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
 import { PageWrapper } from '../components/PageWrapper';
-import { faSpotify } from '@fortawesome/free-brands-svg-icons';
 import {
   faBullseye,
   faCode,
@@ -20,7 +19,7 @@ import {
   ActivityFeed,
   ArtistCard,
   CodingRhythm,
-  CoverCard,
+  CoverGrid,
   EpisodeProgressList,
   EpisodeQueueList,
   GameCard,
@@ -31,7 +30,9 @@ import {
   type NowSummaryItem,
   RadarCard,
   RecentTracksList,
+  SpotifyAttribution,
   StarredRepos,
+  SubsectionTitle,
 } from '@/features/now/components';
 import {
   getGithubDev,
@@ -50,7 +51,7 @@ import { SITE_NAME, SITE_URL } from '@/lib/site';
 import {
   getSpotifyListeningLibrary,
   getSpotifyNowListening,
-} from '@/lib/spotify/listening';
+} from '@/lib/spotify';
 import { getSteamGames } from '@/lib/steam';
 
 const NOW_TITLE = 'Fazendo agora';
@@ -131,7 +132,7 @@ const getBusiestWeekday = (rhythm: number[] | null | undefined) => {
 
 export default async function NowPage() {
   const [
-    lastfm,
+    musicStats,
     artists,
     dev,
     steam,
@@ -177,20 +178,19 @@ export default async function NowPage() {
   const musicProfileUrl = getMusicProfileUrl();
   const starsUrl = `https://github.com/${getGithubUsername()}?tab=stars`;
 
-  const currentTrack = lastfm.nowPlaying ?? lastfm.lastPlayed;
+  const currentTrack = musicStats.nowPlaying ?? musicStats.lastPlayed;
   // Podcast ou audiolivro tocando ganha o destaque do resumo (música já
   // aparece pela lista de faixas).
   const nowEpisode =
     nowListening && nowListening.type !== 'track' ? nowListening : null;
-  const hasListeningLibrary =
-    listeningLibrary.inProgress.length > 0 ||
-    listeningLibrary.queue.length > 0 ||
-    listeningLibrary.shows.length > 0 ||
-    listeningLibrary.audiobooks.length > 0;
   const hasListeningSidebar =
     listeningLibrary.queue.length > 0 ||
     listeningLibrary.shows.length > 0 ||
     listeningLibrary.audiobooks.length > 0;
+  const hasListeningSection =
+    hasListeningSidebar ||
+    listeningLibrary.inProgress.length > 0 ||
+    Boolean(nowListening);
   const busiestWeekday = getBusiestWeekday(dev?.rhythm);
   const topGame = steam.games[0];
 
@@ -371,22 +371,16 @@ export default async function NowPage() {
 
             <div className="grid gap-12 lg:grid-cols-[1fr_32rem]">
               <section aria-labelledby="recent-tracks-title">
-                <h3
-                  id="recent-tracks-title"
-                  className="m-0 mb-5 text-lg font-bold text-site-foreground"
-                >
+                <SubsectionTitle id="recent-tracks-title">
                   Mais recentes
-                </h3>
-                <RecentTracksList initialStats={lastfm} />
+                </SubsectionTitle>
+                <RecentTracksList initialStats={musicStats} />
               </section>
 
               <section aria-labelledby="top-artists-title">
-                <h3
-                  id="top-artists-title"
-                  className="m-0 mb-5 text-lg font-bold text-site-foreground"
-                >
+                <SubsectionTitle id="top-artists-title">
                   Companhia do mês
-                </h3>
+                </SubsectionTitle>
                 {artists.length > 0 ? (
                   <>
                     <div className="grid grid-cols-3 gap-3">
@@ -398,15 +392,9 @@ export default async function NowPage() {
                         />
                       ))}
                     </div>
-                    <p className="m-0 mt-3 inline-flex items-center gap-1.5 rounded-full border border-site-border-subtle px-2.5 py-1 text-xs font-medium text-site-body-muted">
-                      <FontAwesomeIcon
-                        icon={faSpotify}
-                        aria-label="Spotify"
-                        role="img"
-                        className="text-sm text-[#1DB954]"
-                      />
+                    <SpotifyAttribution className="mt-3">
                       {isSpotify ? 'Dados via Spotify' : 'Imagens via Spotify'}
-                    </p>
+                    </SpotifyAttribution>
                   </>
                 ) : (
                   <p className="m-0 text-site-body-muted">
@@ -428,7 +416,7 @@ export default async function NowPage() {
             </div>
           </section>
 
-          {hasListeningLibrary || nowListening ? (
+          {hasListeningSection ? (
             <section
               id="nos-fones"
               aria-labelledby="headphones-title"
@@ -455,12 +443,9 @@ export default async function NowPage() {
               >
                 <div className="flex min-w-0 flex-col gap-10">
                   <section aria-labelledby="now-listening-title">
-                    <h3
-                      id="now-listening-title"
-                      className="m-0 mb-5 text-lg font-bold text-site-foreground"
-                    >
+                    <SubsectionTitle id="now-listening-title">
                       Ouvindo agora
-                    </h3>
+                    </SubsectionTitle>
                     <div className="max-w-md">
                       <NowListeningCard initial={nowListening} />
                     </div>
@@ -468,12 +453,9 @@ export default async function NowPage() {
 
                   {listeningLibrary.inProgress.length > 0 && (
                     <section aria-labelledby="in-progress-title">
-                      <h3
-                        id="in-progress-title"
-                        className="m-0 mb-5 text-lg font-bold text-site-foreground"
-                      >
+                      <SubsectionTitle id="in-progress-title">
                         Em andamento
-                      </h3>
+                      </SubsectionTitle>
                       <EpisodeProgressList
                         episodes={listeningLibrary.inProgress}
                       />
@@ -485,65 +467,32 @@ export default async function NowPage() {
                   <div className="flex min-w-0 flex-col gap-10">
                     {listeningLibrary.audiobooks.length > 0 && (
                       <section aria-labelledby="audiobooks-title">
-                        <h3
-                          id="audiobooks-title"
-                          className="m-0 mb-5 text-lg font-bold text-site-foreground"
-                        >
+                        <SubsectionTitle id="audiobooks-title">
                           Na estante
-                        </h3>
-                        <div className="grid grid-cols-3 gap-3">
-                          {listeningLibrary.audiobooks.map((book, index) => (
-                            <CoverCard
-                              key={book.id}
-                              item={book}
-                              index={index}
-                            />
-                          ))}
-                        </div>
+                        </SubsectionTitle>
+                        <CoverGrid items={listeningLibrary.audiobooks} />
                       </section>
                     )}
 
                     {listeningLibrary.shows.length > 0 && (
                       <section aria-labelledby="shows-title">
-                        <h3
-                          id="shows-title"
-                          className="m-0 mb-5 text-lg font-bold text-site-foreground"
-                        >
+                        <SubsectionTitle id="shows-title">
                           Programas que acompanho
-                        </h3>
-                        <div className="grid grid-cols-3 gap-3">
-                          {listeningLibrary.shows.map((show, index) => (
-                            <CoverCard
-                              key={show.id}
-                              item={show}
-                              index={index}
-                            />
-                          ))}
-                        </div>
+                        </SubsectionTitle>
+                        <CoverGrid items={listeningLibrary.shows} />
                       </section>
                     )}
 
                     {listeningLibrary.queue.length > 0 && (
                       <section aria-labelledby="queue-title">
-                        <h3
-                          id="queue-title"
-                          className="m-0 mb-5 text-lg font-bold text-site-foreground"
-                        >
+                        <SubsectionTitle id="queue-title">
                           Na fila
-                        </h3>
+                        </SubsectionTitle>
                         <EpisodeQueueList episodes={listeningLibrary.queue} />
                       </section>
                     )}
 
-                    <p className="m-0 inline-flex items-center gap-1.5 self-start rounded-full border border-site-border-subtle px-2.5 py-1 text-xs font-medium text-site-body-muted">
-                      <FontAwesomeIcon
-                        icon={faSpotify}
-                        aria-label="Spotify"
-                        role="img"
-                        className="text-sm text-[#1DB954]"
-                      />
-                      Dados via Spotify
-                    </p>
+                    <SpotifyAttribution>Dados via Spotify</SpotifyAttribution>
                   </div>
                 )}
               </div>

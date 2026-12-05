@@ -4,3 +4,12 @@ export {
   getSpotifyTrackImage,
   type SpotifyMatch,
 } from './images';
+export {
+  getSpotifyListeningLibrary,
+  getSpotifyNowListening,
+} from './listening';
+export {
+  getSpotifyNowPlaying,
+  getSpotifyRecentStats,
+  getSpotifyTopArtists,
+} from './user';
