@@ -1,0 +1,104 @@
+<svg viewBox="0 0 1200 630" width="1200" height="630" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" role="img" aria-labelledby="cvtitle cvdesc" font-family="'Geist','Inter',system-ui,sans-serif">
+  <title id="cvtitle">Capa do artigo sobre o Elephant-Goldfish Model na prática</title>
+  <desc id="cvdesc">Um elefante, que guarda o contexto, alimenta um documento de design no centro. À direita, três peixinhos sem memória revisam o documento; um deles aponta, em laranja, uma linha com problema.</desc>
+
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#16202a"/>
+      <stop offset="55%" stop-color="#0e0c14"/>
+      <stop offset="100%" stop-color="#0b0a10"/>
+    </radialGradient>
+    <linearGradient id="nodeFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#211d2b"/>
+      <stop offset="100%" stop-color="#16131d"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6fe0d4"/>
+      <stop offset="100%" stop-color="#3fb9ac"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="16"/>
+    </filter>
+    <!-- Peixinho virado para a esquerda, com a boca em (-36, 0) -->
+    <g id="fish">
+      <path d="M 26 0 L 48 -15 Q 44 0 48 15 Z" fill="url(#nodeFill)" stroke="#5bd3c7" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M -36 0 C -18 -24 16 -24 30 0 C 16 24 -18 24 -36 0 Z" fill="url(#nodeFill)" stroke="#5bd3c7" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M 2 -12 Q 10 0 2 12" fill="none" stroke="#5bd3c7" stroke-width="2" opacity="0.5" stroke-linecap="round"/>
+      <circle cx="-20" cy="-4" r="3.6" fill="#6fe0d4"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bgGlow)"/>
+  <g fill="#ffffff" opacity="0.035" aria-hidden="true">
+    <circle cx="60" cy="70" r="1.6"/><circle cx="140" cy="70" r="1.6"/><circle cx="1060" cy="70" r="1.6"/><circle cx="1140" cy="70" r="1.6"/>
+    <circle cx="60" cy="560" r="1.6"/><circle cx="140" cy="560" r="1.6"/><circle cx="1060" cy="560" r="1.6"/><circle cx="1140" cy="560" r="1.6"/>
+  </g>
+
+  <!-- Elefante: quem escreve, com contexto -->
+  <g aria-hidden="true">
+    <circle cx="240" cy="290" r="110" fill="#5bd3c7" opacity="0.08" filter="url(#soft)"/>
+    <ellipse cx="200" cy="292" rx="56" ry="74" fill="#1a1722" stroke="#3fb9ac" stroke-width="3" opacity="0.8"/>
+    <path d="M 286 300 C 314 330 300 372 324 394 C 336 404 350 398 348 384" fill="none" stroke="url(#teal)" stroke-width="24" stroke-linecap="round"/>
+    <path d="M 286 300 C 314 330 300 372 324 394 C 336 404 350 398 348 384" fill="none" stroke="#1d1a26" stroke-width="17" stroke-linecap="round"/>
+    <circle cx="246" cy="280" r="62" fill="url(#nodeFill)" stroke="url(#teal)" stroke-width="3.5"/>
+    <path d="M 292 316 Q 308 330 318 326" fill="none" stroke="#fffaf5" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+    <circle cx="268" cy="266" r="5.5" fill="#6fe0d4"/>
+  </g>
+
+  <!-- Fluxo do elefante para o documento -->
+  <g aria-hidden="true" stroke="#5bd3c7" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.8">
+    <path d="M 366 300 H 446"/>
+    <path d="M 434 290 L 448 300 L 434 310" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Documento de design -->
+  <g aria-hidden="true">
+    <rect x="470" y="140" width="260" height="330" rx="16" fill="url(#nodeFill)" stroke="#3a3442" stroke-width="2.5"/>
+    <rect x="498" y="172" width="150" height="12" rx="6" fill="#fffaf5" opacity="0.85"/>
+    <rect x="498" y="196" width="96" height="8" rx="4" fill="#7d7280"/>
+
+    <g stroke="#5bd3c7" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="498" y="232" width="18" height="18" rx="4"/>
+      <path d="M 502 241 L 506 245 L 512 237"/>
+      <rect x="498" y="272" width="18" height="18" rx="4"/>
+      <path d="M 502 281 L 506 285 L 512 277"/>
+      <rect x="498" y="352" width="18" height="18" rx="4"/>
+      <path d="M 502 361 L 506 365 L 512 357"/>
+    </g>
+    <rect x="530" y="237" width="170" height="8" rx="4" fill="#b4adb7" opacity="0.7"/>
+    <rect x="530" y="277" width="140" height="8" rx="4" fill="#b4adb7" opacity="0.7"/>
+    <rect x="530" y="357" width="156" height="8" rx="4" fill="#b4adb7" opacity="0.7"/>
+
+    <!-- A linha com o achado -->
+    <rect x="486" y="304" width="228" height="34" rx="8" fill="#f0a66d" opacity="0.12"/>
+    <rect x="498" y="312" width="18" height="18" rx="4" fill="none" stroke="#f0a66d" stroke-width="3"/>
+    <rect x="530" y="317" width="158" height="8" rx="4" fill="#f0a66d" opacity="0.9"/>
+
+    <rect x="498" y="400" width="200" height="8" rx="4" fill="#7d7280" opacity="0.6"/>
+    <rect x="498" y="424" width="150" height="8" rx="4" fill="#7d7280" opacity="0.6"/>
+  </g>
+
+  <!-- Olhares dos peixinhos -->
+  <g aria-hidden="true" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 9">
+    <path d="M 876 196 C 820 196 790 240 748 244" stroke="#5bd3c7" opacity="0.5"/>
+    <path d="M 876 321 H 748" stroke="#f0a66d" opacity="0.9"/>
+    <path d="M 876 446 C 820 446 790 402 748 398" stroke="#5bd3c7" opacity="0.5"/>
+  </g>
+
+  <!-- Peixinhos: quem revisa, sem memória -->
+  <g aria-hidden="true">
+    <use xlink:href="#fish" href="#fish" transform="translate(918 196)"/>
+    <use xlink:href="#fish" href="#fish" transform="translate(918 321)"/>
+    <use xlink:href="#fish" href="#fish" transform="translate(918 446)"/>
+    <circle cx="1000" cy="300" r="13" fill="#1e1722" stroke="#f0a66d" stroke-width="3"/>
+    <path d="M 1000 293 V 301" stroke="#f0a66d" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="1000" cy="307" r="1.8" fill="#f0a66d"/>
+  </g>
+
+  <!-- Rótulos -->
+  <g font-size="18" font-weight="600" text-anchor="middle" letter-spacing="0.4">
+    <text x="246" y="530" fill="#b4adb7">com contexto</text>
+    <text x="600" y="530" fill="#b4adb7">design</text>
+    <text x="930" y="530" fill="#b4adb7">sem memória</text>
+  </g>
+</svg>
