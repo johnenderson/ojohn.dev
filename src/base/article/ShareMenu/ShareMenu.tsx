@@ -22,6 +22,8 @@ type ShareMenuProps = {
   title: string;
   /** De que lado do botão o menu se abre. 'end' (direita) no header, 'start' (esquerda) no rodapé. */
   align?: 'start' | 'end';
+  /** Com rótulo, o botão vira uma pílula com ícone e texto (rodapé do artigo); sem rótulo, é só o ícone (header). */
+  label?: string;
 };
 
 type ShareTarget = {
@@ -82,7 +84,12 @@ const itemClass =
 
 const iconClass = 'text-[1.0625rem] text-site-body-muted';
 
-export const ShareMenu = ({ url, title, align = 'end' }: ShareMenuProps) => {
+export const ShareMenu = ({
+  url,
+  title,
+  align = 'end',
+  label,
+}: ShareMenuProps) => {
   const [open, setOpen] = useState(false);
   const [copied, setCopied] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -125,10 +132,19 @@ export const ShareMenu = ({ url, title, align = 'end' }: ShareMenuProps) => {
         onClick={() => setOpen((value) => !value)}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label="Compartilhar artigo"
-        className="flex size-9 items-center justify-center rounded-full text-site-body-muted transition-colors hover:bg-site-card hover:text-site-foreground"
+        aria-label={label ? undefined : 'Compartilhar artigo'}
+        className={
+          label
+            ? `inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-primary ${
+                open
+                  ? 'border-site-primary/40 text-site-primary'
+                  : 'border-site-border-subtle text-site-body-muted hover:border-site-primary/40 hover:text-site-primary'
+              }`
+            : 'flex size-9 items-center justify-center rounded-full text-site-body-muted transition-colors hover:bg-site-card hover:text-site-foreground'
+        }
       >
         <ShareIcon />
+        {label ? <span>{label}</span> : null}
       </button>
 
       {open && (

@@ -106,16 +106,18 @@ export const Layout: FC<PropsWithChildren<LayoutPropTypes>> = ({
                 <CodeCopyButtons />
                 <HeadingAnchors />
                 <SectionReactions likesId={likesId} />
-                <div className="mt-12 flex flex-wrap items-center justify-between gap-3 border-t border-site-border-subtle pt-8">
-                  <Likes likesId={likesId} />
-                  <div className="flex items-center gap-3">
-                    <span className="text-sm font-medium text-site-body-muted">
-                      Compartilhe este artigo
-                    </span>
-                    <ShareMenu url={url} title={title} align="start" />
+                <div className="mt-12 border-t border-site-border-subtle pt-8">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <Likes likesId={likesId} />
+                    <ShareMenu
+                      url={url}
+                      title={title}
+                      align="start"
+                      label="Compartilhar"
+                    />
                   </div>
+                  <ArticleNavigation navigation={navigation} />
                 </div>
-                <ArticleNavigation navigation={navigation} />
               </article>
 
               <Footer />
