@@ -9,6 +9,7 @@ import {
   faEnvelope,
   faHeadphones,
   faNewspaper,
+  faPenNib,
   faScrewdriverWrench,
   faUser,
 } from '@fortawesome/free-solid-svg-icons';
@@ -35,6 +36,7 @@ const navLinks: NavLink[] = [
   { href: '/me', label: 'Sobre mim', icon: faUser },
   { href: '/now', label: 'Agora', icon: faHeadphones },
   { href: '/uses', label: 'Uso', icon: faScrewdriverWrench, section: 'uses' },
+  { href: '/colophon', label: 'Colofão', icon: faPenNib },
   {
     href: '/contact',
     label: 'Contato',
