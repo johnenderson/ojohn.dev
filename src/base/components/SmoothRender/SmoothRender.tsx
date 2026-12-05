@@ -4,7 +4,6 @@ import {
   Children,
   ReactElement,
   ReactNode,
-  cloneElement,
   createElement,
   isValidElement,
   useEffect,
@@ -19,37 +18,6 @@ interface SmoothRenderPropTypes {
 
 interface SmoothRenderElementPropTypes {
   children: ReactElement;
-}
-
-const HEADERS = new Set(['h2', 'h3', 'h4']);
-
-interface Text {
-  props: {
-    children: Text;
-  };
-}
-
-type Children = string | Text | (string | Text)[];
-
-function slugify(children: Children): string {
-  if (Array.isArray(children)) {
-    return children.map((child) => slugify(child)).join('-');
-  }
-
-  if (typeof children === 'object') {
-    return slugify(children.props.children);
-  }
-
-  return children
-    .normalize('NFKD')
-    .toLowerCase()
-    .trim()
-    .replace(/\s+/g, '-')
-    .replace(/[^\w-]+/g, '')
-    .replaceAll('_', '-')
-    .replace(/--+/g, '-')
-    .replace(/^-/, '')
-    .replace(/-$/g, '');
 }
 
 const HTML_ATTR_MAP: Record<string, string> = {
@@ -118,13 +86,6 @@ const SmoothRenderElement = ({ children }: SmoothRenderElementPropTypes) => {
     threshold: 0.1,
   });
 
-  const type = children.type;
-  const props = children.props as Record<string, unknown>;
-  const id =
-    typeof type === 'string' && HEADERS.has(type)
-      ? slugify(props.children as Children)
-      : null;
-
   useEffect(() => {
     if (inView) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -133,12 +94,12 @@ const SmoothRenderElement = ({ children }: SmoothRenderElementPropTypes) => {
   }, [inView]);
 
   // Normalize HTML attrs (class→className, allowfullscreen→allowFullScreen, etc.)
-  // Add id to headers for anchor links. Don't touch className — opacity lives on the wrapper.
-  const normalized = normalizeElement(
-    id
-      ? cloneElement(children as ReactElement<Record<string, unknown>>, { id })
-      : children,
-  );
+  // Don't touch className — opacity lives on the wrapper. Heading ids are
+  // left as-is: they come from rehype-slug (github-slugger) in MDXServer, the
+  // same slugger the TOC, heading anchors and the section-reactions whitelist
+  // rely on. Recomputing them here diverged on accents and caused hydration
+  // mismatches.
+  const normalized = normalizeElement(children);
 
   return (
     <>
