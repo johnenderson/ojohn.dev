@@ -1,3 +1,5 @@
+import { unstable_rethrow } from 'next/navigation';
+
 /**
  * Peças comuns às integrações com o Spotify: token (catálogo público em
  * `auth.ts`, dados do usuário em `user.ts`), imagens e o formato das faixas.
@@ -80,6 +82,9 @@ const requestToken = async (
     const data = (await response.json()) as { access_token?: string };
     return data.access_token ?? null;
   } catch (error) {
+    // No build, o fetch `no-store` lança um erro interno do Next para marcar
+    // a rota como dinâmica. Ele precisa subir, não virar log de erro.
+    unstable_rethrow(error);
     console.error(`Spotify ${grant.grant_type} token request error:`, error);
     return null;
   }
