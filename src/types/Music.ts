@@ -1,4 +1,5 @@
-export type LastfmTrack = {
+/** Formato comum da música do site, seja qual for a fonte (Spotify ou Last.fm). */
+export type MusicTrack = {
   name: string;
   artist: string;
   album: string | null;
@@ -11,22 +12,18 @@ export type LastfmTrack = {
   playcount?: number;
 };
 
-export type LastfmStats = {
-  nowPlaying: LastfmTrack | null;
-  lastPlayed: LastfmTrack | null;
-  tracks: LastfmTrack[];
+export type MusicStats = {
+  nowPlaying: MusicTrack | null;
+  lastPlayed: MusicTrack | null;
+  tracks: MusicTrack[];
 };
 
-export type LastfmArtist = {
+export type MusicArtist = {
   name: string;
   url: string;
   imageUrl: string | null;
   imageSource: 'spotify' | null;
   spotifyUrl: string | null;
-  playcount: number;
-};
-
-export type LastfmTag = {
-  name: string;
-  weight: number;
+  /** `null` quando a fonte não expõe contagem (Spotify). */
+  playcount: number | null;
 };

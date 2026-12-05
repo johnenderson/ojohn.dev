@@ -7,10 +7,10 @@ import { useState } from 'react';
 import useSWR from 'swr';
 
 import { LiveDot } from '@/base/components/LiveDot';
-import { LastfmTrack } from '@/types/Lastfm';
+import { MusicTrack } from '@/types/Music';
 
 type NowPlayingResponse = {
-  nowPlaying: LastfmTrack | null;
+  nowPlaying: MusicTrack | null;
 };
 
 const jsonFetcher = (url: string) => fetch(url).then((r) => r.json());
@@ -20,7 +20,7 @@ const NowPlayingArt = ({
   size,
   rounded = 'rounded',
 }: {
-  track: LastfmTrack;
+  track: MusicTrack;
   size: number;
   rounded?: string;
 }) => {
@@ -61,7 +61,7 @@ type NowPlayingBadgeProps = {
  */
 export const NowPlayingBadge = ({ variant }: NowPlayingBadgeProps) => {
   const { data } = useSWR<NowPlayingResponse>(
-    '/api/lastfm/now-playing',
+    '/api/music/now-playing',
     jsonFetcher,
     { revalidateOnFocus: false, refreshInterval: 60_000 },
   );

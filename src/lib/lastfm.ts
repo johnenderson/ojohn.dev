@@ -1,13 +1,13 @@
+import { getLastfmUsername } from '@/lib/music-provider';
 import { getSpotifyArtistImage, getSpotifyTrackImage } from '@/lib/spotify';
-import {
-  LastfmArtist,
-  LastfmStats,
-  LastfmTag,
-  LastfmTrack,
-} from '@/types/Lastfm';
+import { MusicArtist, MusicStats, MusicTrack } from '@/types/Music';
+
+export type LastfmTag = {
+  name: string;
+  weight: number;
+};
 
 const LASTFM_API_URL = 'https://ws.audioscrobbler.com/2.0/';
-const DEFAULT_LASTFM_USERNAME = 'johnenderson';
 
 function normalizeToArray<T>(value: T | T[] | undefined): T[] {
   if (Array.isArray(value)) return value;
@@ -104,7 +104,7 @@ const getImageUrl = (images: LastfmApiImage[] | undefined) => {
 const getTrackArtistName = (track: LastfmApiTrack) =>
   track.artist?.['#text'] ?? track.artist?.name ?? 'Artista desconhecido';
 
-const mapTrack = (track: LastfmApiTrack): LastfmTrack => ({
+const mapTrack = (track: LastfmApiTrack): MusicTrack => ({
   name: track.name ?? 'Faixa desconhecida',
   artist: getTrackArtistName(track),
   album: track.album?.['#text'] || null,
@@ -119,7 +119,7 @@ const mapTrack = (track: LastfmApiTrack): LastfmTrack => ({
   playcount: track.playcount ? Number(track.playcount) : undefined,
 });
 
-const mapArtist = (artist: LastfmApiArtist): LastfmArtist => {
+const mapArtist = (artist: LastfmApiArtist): MusicArtist => {
   return {
     name: artist.name ?? 'Artista desconhecido',
     url: artist.url ?? 'https://www.last.fm/user/johnenderson',
@@ -130,7 +130,7 @@ const mapArtist = (artist: LastfmApiArtist): LastfmArtist => {
   };
 };
 
-const getEmptyStats = (): LastfmStats => ({
+const getEmptyStats = (): MusicStats => ({
   nowPlaying: null,
   lastPlayed: null,
   tracks: [],
@@ -141,7 +141,7 @@ async function fetchLastfm(
   fetchOptions: RequestInit = {},
 ): Promise<LastfmApiResponse> {
   const apiKey = process.env.LASTFM_API_KEY;
-  const username = process.env.LASTFM_USERNAME ?? DEFAULT_LASTFM_USERNAME;
+  const username = getLastfmUsername();
 
   if (!apiKey) return {};
 
@@ -166,7 +166,7 @@ async function fetchLastfm(
 
 async function getLastfmTracks(
   fetchOptions: LastfmFetchOptions = {},
-): Promise<LastfmTrack[]> {
+): Promise<MusicTrack[]> {
   const data = await fetchLastfm(
     { method: 'user.getrecenttracks', limit: '7' },
     fetchOptions,
@@ -174,7 +174,7 @@ async function getLastfmTracks(
   return normalizeToArray(data.recenttracks?.track).map(mapTrack);
 }
 
-const createLastfmStats = (tracks: LastfmTrack[]): LastfmStats => {
+const createLastfmStats = (tracks: MusicTrack[]): MusicStats => {
   if (tracks.length === 0) return getEmptyStats();
 
   const nowPlaying = tracks.find((track) => track.nowPlaying) ?? null;
@@ -191,13 +191,13 @@ const createLastfmStats = (tracks: LastfmTrack[]): LastfmStats => {
   };
 };
 
-export async function getLastfmNowPlaying(): Promise<LastfmTrack | null> {
+export async function getLastfmNowPlaying(): Promise<MusicTrack | null> {
   const tracks = await getLastfmTracks({ cache: 'no-store' });
 
   return tracks.find((track) => track.nowPlaying) ?? null;
 }
 
-export async function getLastfmRecentStats(): Promise<LastfmStats> {
+export async function getLastfmRecentStats(): Promise<MusicStats> {
   const tracks = await getLastfmTracks({ cache: 'no-store' });
 
   return createLastfmStats(tracks);
@@ -209,7 +209,7 @@ export async function getLastfmTopTracks({
   period = '7day',
 }: {
   period?: LastfmTopPeriod;
-} = {}): Promise<LastfmTrack[]> {
+} = {}): Promise<MusicTrack[]> {
   const data = await fetchLastfm(
     { method: 'user.gettoptracks', period, limit: '1' },
     { next: { revalidate: 3600 } },
@@ -240,7 +240,7 @@ export async function getLastfmTopArtists({
   period = '7day',
 }: {
   period?: LastfmTopPeriod;
-} = {}): Promise<LastfmArtist[]> {
+} = {}): Promise<MusicArtist[]> {
   const data = await fetchLastfm(
     { method: 'user.gettopartists', period, limit: '9' },
     { next: { revalidate: 3600 } },
@@ -254,7 +254,7 @@ export async function getLastfmTopArtists({
       const spotifyArtist = await getSpotifyArtistImage(artist.name);
 
       if (spotifyArtist) {
-        const spotifyArtistWithImage: LastfmArtist = {
+        const spotifyArtistWithImage: MusicArtist = {
           ...artist,
           imageUrl: spotifyArtist.imageUrl,
           imageSource: 'spotify',
@@ -329,7 +329,7 @@ export async function getLastfmTopTags({
   limit?: number;
 } = {}): Promise<LastfmTag[]> {
   const apiKey = process.env.LASTFM_API_KEY;
-  const username = process.env.LASTFM_USERNAME ?? DEFAULT_LASTFM_USERNAME;
+  const username = getLastfmUsername();
 
   if (!apiKey) return [];
 

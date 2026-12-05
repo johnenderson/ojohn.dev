@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 
-import { getLastfmNowPlaying } from '@/lib/lastfm';
+import { getNowPlaying } from '@/lib/music';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const nowPlaying = await getLastfmNowPlaying();
+    const nowPlaying = await getNowPlaying();
 
     return NextResponse.json(
       { nowPlaying },
@@ -17,7 +17,7 @@ export async function GET() {
       },
     );
   } catch (error) {
-    console.error('Error fetching Last.fm now playing:', error);
+    console.error('Error fetching now playing:', error);
 
     return NextResponse.json(
       { nowPlaying: null },

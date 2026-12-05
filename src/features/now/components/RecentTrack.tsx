@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import { LiveDot } from '@/base/components/LiveDot';
 import { MusicFallback } from '@/features/now/components/MusicFallback';
-import { LastfmTrack } from '@/types/Lastfm';
+import { MusicTrack } from '@/types/Music';
 
 /** "23:35" se foi hoje, "26/08 23:35" caso contrário. */
 const formatPlayedAt = (playedAt: string) => {
@@ -26,7 +26,7 @@ const TrackArtwork = ({
   track,
   priority = false,
 }: {
-  track: LastfmTrack;
+  track: MusicTrack;
   priority?: boolean;
 }) => (
   <div className="relative size-14 shrink-0 overflow-hidden rounded bg-site-card-hover">
@@ -51,7 +51,7 @@ export const RecentTrack = ({
   track,
   priority = false,
 }: {
-  track: LastfmTrack;
+  track: MusicTrack;
   priority?: boolean;
 }) => (
   <li>
