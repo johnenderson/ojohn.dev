@@ -31,8 +31,8 @@ const getUniqueTracks = (stats: LastfmStats) => {
 
 /**
  * Lista "Mais recentes". A página /now é gerada com ISR (1h), então os dados
- * do servidor entram só como estado inicial e o cliente reconsulta o Last.fm
- * a cada minuto — mesmo ritmo do selo "ouvindo agora" da navbar.
+ * do servidor entram só como estado inicial e o cliente reconsulta a fonte
+ * de música (Spotify ou Last.fm, ver `lib/music.ts`) a cada minuto — mesmo ritmo do selo "ouvindo agora" da navbar.
  */
 export const RecentTracksList = ({
   initialStats,

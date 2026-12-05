@@ -32,6 +32,7 @@ render — the app keeps working.
 | `SPOTIFY_CLIENT_SECRET`    | yes\*    | Spotify app (music on `/now`)                                                                 |
 | `SPOTIFY_REFRESH_TOKEN`    | yes\*    | User token from `yarn spotify:auth` (now playing, recents, top artists, podcasts, audiobooks) |
 | `SPOTIFY_PROFILE_URL`      | optional | "Ver no Spotify" link on `/now`                                                               |
+| `SPOTIFY_AUTH_PORT`        | optional | Local port for `yarn spotify:auth` (defaults to `8888`)                                       |
 | `LASTFM_USERNAME`          | optional | Only with `MUSIC_PROVIDER=lastfm` (defaults to `johnenderson`)                                |
 | `LASTFM_API_KEY`           | optional | Only with `MUSIC_PROVIDER=lastfm` (requires Last.fm Pro)                                      |
 | `GITHUB_TOKEN`             | yes\*    | "Pulso de dev" card (GitHub contributions)                                                    |
@@ -43,6 +44,13 @@ render — the app keeps working.
 \* Required only for that specific widget. A classic `GITHUB_TOKEN` with the
 `read:user` scope is enough for public contributions. The GitHub card only ever
 reads public activity (`events/public`), so it never exposes private repos.
+
+`yarn spotify:auth` opens the Spotify consent screen and prints the refresh
+token in your terminal (keep it out of logs and commits). It requests
+`user-read-currently-playing`, `user-read-recently-played`, `user-top-read`,
+`user-library-read` and `user-read-playback-position`; run it again whenever
+that list changes. The Spotify app needs the redirect URI
+`http://127.0.0.1:8888/callback` (or the port in `SPOTIFY_AUTH_PORT`).
 
 After changing `.env.local`, restart the dev server (Next reads env at boot).
 
@@ -57,6 +65,7 @@ After changing `.env.local`, restart the dev server (Next reads env at boot).
 | `yarn typecheck`      | Run TypeScript checks                          |
 | `yarn prettier:check` | Check formatting                               |
 | `yarn prettier:fix`   | Format supported files                         |
+| `yarn spotify:auth`   | Generate `SPOTIFY_REFRESH_TOKEN`               |
 
 `yarn build` uses `next/font` and may need network access to download Geist
 fonts from Google Fonts.

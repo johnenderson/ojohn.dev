@@ -1,5 +1,6 @@
 import { ImageResponse } from 'next/og';
 
+import { getMusicProviderLabel } from '@/lib/music-provider';
 import { AUTHOR_NAME, SITE_NAME } from '@/lib/site';
 
 const size = {
@@ -30,7 +31,8 @@ const pages = {
     eyebrow: 'Agora',
     title: 'Ouvindo',
     description: 'Sou um músico enferrujado, que continua amando a música.',
-    badge: 'Last.fm',
+    // Lido na carga do módulo: a fonte de música não muda sem novo deploy.
+    badge: getMusicProviderLabel(),
   },
   uses: {
     eyebrow: 'Uso',

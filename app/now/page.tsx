@@ -39,7 +39,13 @@ import {
   getGithubUsername,
 } from '@/lib/github';
 import { getLolLiveGame } from '@/lib/lol';
-import { getMusicProvider, getRecentStats, getTopArtists } from '@/lib/music';
+import {
+  getMusicProfileUrl,
+  getMusicProvider,
+  getMusicProviderLabel,
+  getRecentStats,
+  getTopArtists,
+} from '@/lib/music';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import {
   getSpotifyListeningLibrary,
@@ -63,7 +69,6 @@ const PLAYING_DESCRIPTION =
 const MATHEUS_FIDELIS_BLOG_URL = 'https://fidelissauro.dev/';
 const STEAM_PROFILE_URL =
   'https://steamcommunity.com/profiles/76561198796212584/';
-const LASTFM_PROFILE_URL = 'https://www.last.fm/user/johnenderson';
 const NOW_URL = `${SITE_URL}/now`;
 const NOW_OG_IMAGE = `${SITE_URL}/og/site/now`;
 
@@ -169,9 +174,7 @@ export default async function NowPage() {
   const renderedAt = new Date().toISOString();
 
   const isSpotify = getMusicProvider() === 'spotify';
-  const musicProfileUrl = isSpotify
-    ? process.env.SPOTIFY_PROFILE_URL ?? 'https://open.spotify.com'
-    : LASTFM_PROFILE_URL;
+  const musicProfileUrl = getMusicProfileUrl();
   const starsUrl = `https://github.com/${getGithubUsername()}?tab=stars`;
 
   const currentTrack = lastfm.nowPlaying ?? lastfm.lastPlayed;
@@ -420,7 +423,7 @@ export default async function NowPage() {
                 rel="noopener noreferrer"
                 className={SECTION_ACTION_CLASS}
               >
-                Ver no {isSpotify ? 'Spotify' : 'Last.fm'} →
+                Ver no {getMusicProviderLabel()} →
               </Link>
             </div>
           </section>
