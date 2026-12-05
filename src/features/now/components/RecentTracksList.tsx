@@ -61,7 +61,9 @@ export const RecentTracksList = ({
     <ul className="m-0 flex max-w-md list-none flex-col gap-1 p-0">
       {tracks.slice(0, 7).map((track, index) => (
         <RecentTrack
-          key={`${track.name}-${track.artist}-${track.playedAt ?? track.url}-${index}`}
+          key={`${track.name}-${track.artist}-${
+            track.playedAt ?? track.url
+          }-${index}`}
           track={track}
           priority={index === 0}
         />
