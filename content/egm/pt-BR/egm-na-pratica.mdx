@@ -86,7 +86,7 @@ O segundo foi o SVG. O `next/image` serve arquivos `.svg` sem otimizar, direto d
 
 Depois do `exec`, as revisões passaram a ler o diff. A rodada 3 encontrou um problema do Next: ao revalidar uma entrada vencida do cache de fetch, ele descarta o `signal` da requisição. O `AbortSignal.timeout(5000)` simplesmente sumia.
 
-A correção foi um `Promise.race` com um `setTimeout`. A página parava de esperar o Credly depois de 5 segundos, e o teste manual confirmou.
+A correção foi um `Promise.race` com um `setTimeout`. A página parava de esperar o Credly depois de 5 segundos, e o teste manual confirmou. Só que o teste media quanto tempo a página esperava, não o que acontecia com a requisição depois disso.
 
 A rodada 4 mostrou que a correção estava errada:
 
@@ -98,7 +98,7 @@ A rodada 4 mostrou que a correção estava errada:
 
 O `Promise.race` liberava a renderização, mas o fetch perdedor continuava vivo, sem timeout, numa fila de revalidações pendentes. O build e o `waitUntil` da Vercel esperam essa fila terminar. Com o Credly lento, cada build ficaria parado até 300 segundos.
 
-Esse achado veio de ler o código do Next em `node_modules`, linha por linha. Eu não teria feito isso para uma seção de badges, e nem saberia por onde começar. A solução foi trocar o cache de fetch pelo `unstable_cache`, com o fetch em `no-store`. Sem entrada no cache de fetch, o Next não tem o que revalidar e não descarta o `signal`.
+Esse achado veio de ler o código do Next em `node_modules`, linha por linha. Para uma seção de badges, eu provavelmente teria encerrado a investigação quando a página voltou a responder em cinco segundos. A solução foi trocar o cache de fetch pelo `unstable_cache`, com o fetch em `no-store`. Sem entrada no cache de fetch, o Next não tem o que revalidar e não descarta o `signal`.
 
 Para confirmar, rodei um build de produção com o cache vencido e um servidor falso que demorava 15 segundos. O build terminou em 30 segundos, contra 37 do build anterior, e o `/me` saiu com os badges antigos.
 
