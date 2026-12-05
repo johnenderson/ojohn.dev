@@ -10,7 +10,6 @@ import {
   faTypescript,
 } from '@fortawesome/free-brands-svg-icons';
 import {
-  faCode,
   faCodeBranch,
   faDatabase,
   faFileLines,
@@ -26,7 +25,6 @@ import type { Metadata } from 'next';
 
 import { PageTitle } from '@/base/components/PageTitle';
 import { SectionHeader } from '@/base/components/SectionHeader';
-import { SECTION_FLAGS } from '@/lib/section-flags';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 
 const COLOPHON_TITLE = 'Colofão';
@@ -127,13 +125,9 @@ const Section = ({
 );
 
 const Prose = ({ children }: { children: ReactNode }) => (
-  <div className="flex max-w-3xl flex-col gap-5 leading-relaxed text-site-body-muted">
+  <div className="flex max-w-3xl flex-col gap-4 leading-relaxed text-site-body-muted">
     {children}
   </div>
-);
-
-const Strong = ({ children }: { children: ReactNode }) => (
-  <strong className="font-semibold text-site-foreground">{children}</strong>
 );
 
 const Code = ({ children }: { children: ReactNode }) => (
@@ -188,23 +182,119 @@ const StackGrid = () => (
   </ul>
 );
 
+type Item = {
+  /** Nome de marca por padrão (não traduzir); `translate` para palavras comuns. */
+  name: string;
+  desc: ReactNode;
+  translate?: boolean;
+};
+
+/** Lista "nome — para que serve", no estilo de ficha técnica. */
+const List = ({ items }: { items: Item[] }) => (
+  <ul className="m-0 flex max-w-3xl list-none flex-col gap-2 p-0 leading-relaxed text-site-body-muted">
+    {items.map((item) => (
+      <li key={item.name} className="flex gap-3">
+        <span
+          aria-hidden="true"
+          className="mt-[0.7em] size-1.5 shrink-0 rounded-full bg-site-primary"
+        />
+        <span>
+          <span
+            className="font-medium text-site-foreground"
+            translate={item.translate ? undefined : 'no'}
+          >
+            {item.name}
+          </span>{' '}
+          — {item.desc}
+        </span>
+      </li>
+    ))}
+  </ul>
+);
+
+const integrations: Item[] = [
+  {
+    name: 'Spotify',
+    desc: (
+      <>
+        o que estou ouvindo, na página <A href="/now">Agora</A> e no menu (o
+        Last.fm fica de reserva)
+      </>
+    ),
+  },
+  { name: 'Steam', desc: 'os jogos da página Agora' },
+  {
+    name: 'Riot Games',
+    desc: 'se estou numa partida de LoL, isso vira o status do rodapé',
+  },
+  { name: 'GitHub', desc: 'commits e atividade de dev' },
+  {
+    name: 'Upstash Redis',
+    desc: 'cache dessas APIs, likes e reações, com limite de cliques por IP',
+  },
+];
+
+const articles: Item[] = [
+  { name: 'MDX', desc: 'os artigos, compilados no servidor' },
+  {
+    name: 'Shiki',
+    desc: 'destaque dos blocos de código, no tema Rosé Pine Moon',
+  },
+  { name: 'KaTeX', desc: 'matemática, quando aparece' },
+  { name: 'IBM Plex Sans', desc: 'o texto' },
+  { name: 'Geist Mono', desc: 'código e rótulos' },
+  { name: 'Font Awesome', desc: 'os ícones' },
+  {
+    name: 'next/og',
+    desc: 'as imagens de prévia que aparecem quando um link é compartilhado',
+  },
+];
+
+const credits: Item[] = [
+  {
+    name: 'Código',
+    translate: true,
+    desc: <A href={`${REPO_URL}/blob/main/LICENSE`}>MIT</A>,
+  },
+  {
+    name: 'Textos e imagens',
+    translate: true,
+    desc: <A href={`${REPO_URL}/blob/main/LICENSE-content`}>CC BY-NC-SA 4.0</A>,
+  },
+  { name: 'Fontes', translate: true, desc: 'SIL Open Font License' },
+  {
+    name: 'Ícones',
+    translate: true,
+    desc: 'Font Awesome Free (CC BY 4.0) e Simple Icons (CC0)',
+  },
+  {
+    name: 'Inspiração',
+    translate: true,
+    desc: (
+      <>
+        o <A href="https://doce.sh">doce.sh</A>, que me fez querer ter um site
+        (e um colofão), e o <A href="https://jarema.me/colophon/">jarema.me</A>
+      </>
+    ),
+  },
+];
+
 export default function ColophonPage() {
   return (
     <PageWrapper>
       <main id="main">
         <div className="content">
-          <div className="flex max-w-5xl flex-col items-start gap-14">
-            <div className="-mb-6">
+          <div className="flex max-w-5xl flex-col items-start gap-12">
+            <div className="-mb-4">
               <PageTitle
                 title={COLOPHON_TITLE}
                 subtitle={COLOPHON_DESCRIPTION}
               />
               <Prose>
                 <p className="m-0">
-                  Nos livros, o colofão é aquela nota no fim que conta a fonte,
-                  o papel e a gráfica. Na web, virou a página em que o site
-                  explica a si mesmo. Esta é a minha. O código é aberto e está
-                  no <A href={REPO_URL}>GitHub</A>, se quiser ver de perto.
+                  Nos livros, o colofão é a nota no fim que conta a fonte, o
+                  papel e a gráfica. Aqui, é onde o site explica a si mesmo. O
+                  código é aberto e está no <A href={REPO_URL}>GitHub</A>.
                 </p>
               </Prose>
             </div>
@@ -213,89 +303,33 @@ export default function ColophonPage() {
               <StackGrid />
             </Section>
 
-            <Section id="build-title" title="Como é feito" icon={faCode}>
-              <Prose>
-                <p className="m-0">
-                  O site é feito em <Strong>Next.js 16</Strong>, com App Router
-                  e <Strong>React 19</Strong>, escrito em TypeScript e
-                  estilizado com Tailwind CSS 4. A maior parte das páginas é
-                  montada no servidor; para o navegador vão os pedaços
-                  interativos, como o tema, as preferências de leitura, os likes
-                  e as reações.
-                </p>
-                <p className="m-0">
-                  Os artigos são arquivos MDX em{' '}
-                  <Code>content/&lt;tema&gt;/&lt;idioma&gt;/</Code>. Antes de
-                  cada build, um script percorre essa pasta e gera um registro
-                  com todos eles. O MDX é compilado no servidor com
-                  next-mdx-remote: remark-gfm para tabelas e afins, rehype-slug
-                  para os links das seções, Shiki (tema Rosé Pine Moon) para os
-                  blocos de código e KaTeX quando aparece matemática.
-                </p>
-                <p className="m-0">
-                  As imagens de prévia que aparecem quando alguém compartilha um
-                  link são geradas pelo próprio site, uma para cada página e uma
-                  para cada artigo. Também tem <A href="/rss.xml">feed RSS</A>,
-                  para quem ainda usa leitor de feeds (eu apoio).
-                </p>
-                <p className="m-0">
-                  Tudo isso fica hospedado na <Strong>Vercel</Strong>, que faz o
-                  deploy a cada merge, e o DNS do domínio fica na{' '}
-                  <Strong>Cloudflare</Strong>.
-                </p>
-              </Prose>
-            </Section>
-
             <Section
               id="live-title"
-              title="As partes vivas"
+              title="Integrações"
               icon={faTowerBroadcast}
             >
-              <Prose>
-                <p className="m-0">
-                  O status no rodapé pergunta, nesta ordem: estou numa partida
-                  de League of Legends? Estou ouvindo música no Spotify? Fiz
-                  commit no GitHub nas últimas quatro horas? A primeira resposta
-                  positiva vira o status. Se nenhuma for, ele some.
-                </p>
-                <p className="m-0">
-                  A página <A href="/now">Agora</A> junta o que ando ouvindo, os
-                  jogos da Steam e a atividade no GitHub. As respostas dessas
-                  APIs ficam um tempo em cache no <Strong>Upstash Redis</Strong>
-                  , para o site não bater nelas a cada visita.
-                </p>
-                <p className="m-0">
-                  Os likes e as reações por seção dos artigos também moram no
-                  Redis, como contadores. Para segurar abuso, cada IP tem um
-                  limite de cliques por minuto, e IPs que aparecem em listas
-                  públicas de abuso são barrados.
-                </p>
-                <p className="m-0">
-                  Toda integração é opcional: se falta uma credencial ou uma API
-                  cai, aquele pedaço some e o resto do site continua de pé.
-                </p>
-              </Prose>
+              <List items={integrations} />
+              <p className="mt-4 mb-0 max-w-3xl leading-relaxed text-site-body-muted">
+                Tudo é opcional: se uma API cai, aquele pedaço some e o resto do
+                site continua de pé.
+              </p>
             </Section>
 
-            <Section id="type-title" title="Tipografia e cor" icon={faFont}>
+            <Section id="type-title" title="Artigos e visual" icon={faFont}>
+              <List items={articles} />
+              <p className="mt-4 mb-0 max-w-3xl leading-relaxed text-site-body-muted">
+                O tema padrão é escuro. No painel de preferências tem tema
+                claro, quatro paletas e ajuste do tamanho do texto.
+              </p>
+            </Section>
+
+            <Section id="privacy-title" title="Privacidade" icon={faUserShield}>
               <Prose>
                 <p className="m-0">
-                  O texto é <Strong>IBM Plex Sans</Strong>; o código e os
-                  rótulos em caixa alta são <Strong>Geist Mono</Strong>. As duas
-                  são servidas pelo próprio site, então o seu navegador não faz
-                  nenhum pedido ao Google para carregá-las.
-                </p>
-                <p className="m-0">
-                  O tema padrão é escuro, na paleta Lima & Índigo. No painel de
-                  preferências dá para trocar para o tema claro ou seguir o
-                  sistema, escolher uma das quatro paletas, ajustar o tamanho do
-                  texto dos artigos e deixar mais rápido o “elevador” que volta
-                  ao topo.
-                </p>
-                <p className="m-0">
-                  Os ícones são do Font Awesome. As capas e os ícones dos
-                  artigos são SVG desenhados nas cores do site e exportados para
-                  WebP.
+                  Sem analytics, anúncios ou cookies. Suas preferências e seus
+                  likes ficam no <Code>localStorage</Code> do seu navegador.
+                  Quando você curte ou reage, seu IP passa pelo limite de
+                  cliques do Upstash, e no banco fica só o contador.
                 </p>
               </Prose>
             </Section>
@@ -307,42 +341,11 @@ export default function ColophonPage() {
             >
               <Prose>
                 <p className="m-0">
-                  Mudanças maiores começam como proposta no{' '}
-                  <A href="https://github.com/Fission-AI/OpenSpec">OpenSpec</A>:
-                  um documento com o problema, a solução e as tarefas, que vira
-                  especificação do site quando a mudança é concluída.
-                </p>
-                <p className="m-0">
-                  Uso o <Strong>Claude Code</Strong> como par de programação.
-                  Boa parte das mudanças nasce numa conversa e passa por revisão
-                  num pull request antes de entrar. Esta página, inclusive.
-                </p>
-                <p className="m-0">
-                  Antes de cada commit, o Husky roda Prettier, ESLint e a
-                  checagem de tipos. No GitHub, o SonarCloud analisa a qualidade
-                  do código a cada mudança.
-                </p>
-              </Prose>
-            </Section>
-
-            <Section
-              id="privacy-title"
-              title="O que acontece quando você visita"
-              icon={faUserShield}
-            >
-              <Prose>
-                <p className="m-0">
-                  Não tem analytics, anúncios nem cookies. Suas preferências
-                  (tema, paleta, tamanho do texto) e a lembrança de que você já
-                  curtiu um artigo ficam no <Code>localStorage</Code> do seu
-                  navegador e não saem de lá.
-                </p>
-                <p className="m-0">
-                  Quando você curte ou reage, seu IP é usado para o limite de
-                  cliques e para a checagem nas listas de abuso, e o Upstash
-                  registra esses pedidos no painel de rate limit dele. O que
-                  fica guardado de vez é só o contador. Como qualquer
-                  hospedagem, a Vercel também registra os acessos nos logs dela.
+                  Uso o Claude Code como par de programação, e toda mudança
+                  passa por um pull request antes de entrar (esta página
+                  também). As maiores começam como proposta no{' '}
+                  <A href="https://github.com/Fission-AI/OpenSpec">OpenSpec</A>,
+                  e o Husky e o SonarCloud cuidam da qualidade do código.
                 </p>
               </Prose>
             </Section>
@@ -352,38 +355,11 @@ export default function ColophonPage() {
               title="Licenças e créditos"
               icon={faScaleBalanced}
             >
-              <Prose>
-                <p className="m-0">
-                  O código está sob a{' '}
-                  <A href={`${REPO_URL}/blob/main/LICENSE`}>licença MIT</A>:
-                  pode copiar, adaptar e usar no seu site. Os textos, as imagens
-                  e o resto do conteúdo estão sob a{' '}
-                  <A href={`${REPO_URL}/blob/main/LICENSE-content`}>
-                    CC BY-NC-SA 4.0
-                  </A>
-                  : pode compartilhar e adaptar citando a fonte, sem uso
-                  comercial e mantendo a mesma licença.
-                </p>
-                <p className="m-0">
-                  IBM Plex Sans e Geist Mono são distribuídas sob a SIL Open
-                  Font License. Os ícones do Font Awesome Free estão sob CC BY
-                  4.0, e o logo do Bruno, na página{' '}
-                  {SECTION_FLAGS.uses ? <A href="/uses">Uso</A> : 'Uso'}, vem do
-                  Simple Icons (CC0).
-                </p>
-                <p className="m-0">
-                  A vontade de ter este site veio do{' '}
-                  <A href="https://doce.sh">doce.sh</A>, do Doce Fernandes
-                  (conto essa história em <A href="/me">Sobre mim</A>). A ideia
-                  desta página veio do{' '}
-                  <A href="https://jarema.me/colophon/">colofão do jarema.me</A>
-                  .
-                </p>
-                <p className="m-0">
-                  Achou algo quebrado ou estranho?{' '}
-                  <A href={`${REPO_URL}/issues`}>Abra uma issue</A>.
-                </p>
-              </Prose>
+              <List items={credits} />
+              <p className="mt-4 mb-0 max-w-3xl leading-relaxed text-site-body-muted">
+                Achou algo quebrado?{' '}
+                <A href={`${REPO_URL}/issues`}>Abra uma issue</A>.
+              </p>
             </Section>
           </div>
         </div>
