@@ -209,7 +209,7 @@ Notes:
 The navbar includes a preferences panel for:
 
 - theme: system, light, or dark
-- content text size: `14px`, `16px`, `17px`, `18px`, or `20px`
+- content text size: `14px`, `16px`, `17px`, `18px` (default), or `20px`
 
 The selected text size is stored in `localStorage` as `prose_font_size` and
 applied through the `--prose-font-size` CSS variable.
