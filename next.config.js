@@ -4,13 +4,14 @@ const path = require('node:path');
 module.exports = {
   reactStrictMode: true,
   // Desde a 16.5, o `next dev` escreve instruções para agentes de IA num
-  // AGENTS.md na raiz. As duas opções abaixo desligam isso, e o próximo
-  // `next dev` apaga os blocos que já existirem.
+  // AGENTS.md na raiz. Esta opção desliga o bloco de documentação; o próximo
+  // `next dev` apaga o que já existir.
   agentRules: false,
   experimental: {
-    // Também desliga os lembretes de atualização no `next dev` e no
-    // `next build`, inclusive os de alerta de segurança.
-    agentUpgrade: false,
+    // Lembretes de atualização no `next dev` e no `next build` só quando a
+    // versão instalada tiver alerta de segurança. Com isso ligado, o
+    // `next dev` mantém o bloco de lembretes no AGENTS.md.
+    agentUpgrade: 'security',
     optimizePackageImports: [
       '@fortawesome/free-solid-svg-icons',
       '@fortawesome/free-brands-svg-icons',
