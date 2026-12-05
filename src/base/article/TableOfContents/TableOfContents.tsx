@@ -4,10 +4,20 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const NAVBAR_OFFSET = 96;
 
+// Same scope as the CSS counter that numbers the headings in the article body
+// (`.article-body h2[id]` in globals.css), so "01 /" in the text matches "01"
+// here.
+const HEADING_SELECTOR =
+  '.article-body h2[id]:not([data-toc-ignore]), .article-body h3[id]:not([data-toc-ignore])';
+
+const formatSectionNumber = (n: number) => String(n).padStart(2, '0');
+
 type Heading = {
   id: string;
   text: string;
   level: number;
+  /** Position among the h2s (1-based); only set for level 2. */
+  number?: number;
 };
 
 type TableOfContentsProps = {
@@ -23,18 +33,18 @@ export const TableOfContents = ({
   const listRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const elements = Array.from(
-      document.querySelectorAll(
-        'article h2:not([data-toc-ignore]), article h3:not([data-toc-ignore])',
-      ),
-    );
-    const parsed = elements
-      .filter((el) => el.id)
-      .map((el) => ({
+    const elements = Array.from(document.querySelectorAll(HEADING_SELECTOR));
+    let sectionCount = 0;
+    const parsed = elements.map((el) => {
+      const level = Number(el.tagName.charAt(1));
+      if (level === 2) sectionCount += 1;
+      return {
         id: el.id,
         text: el.textContent ?? '',
-        level: Number(el.tagName.charAt(1)),
-      }));
+        level,
+        number: level === 2 ? sectionCount : undefined,
+      };
+    });
     // Legitimate DOM read after mount — setState is unavoidable here
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setHeadings(parsed);
@@ -45,9 +55,7 @@ export const TableOfContents = ({
     if (headings.length === 0) return;
 
     const headingEls = Array.from(
-      document.querySelectorAll(
-        'article h2:not([data-toc-ignore]), article h3:not([data-toc-ignore])',
-      ),
+      document.querySelectorAll(HEADING_SELECTOR),
     ) as HTMLElement[];
 
     const onScroll = () => {
@@ -98,15 +106,27 @@ export const TableOfContents = ({
         }
         setActiveId(heading.id);
       }}
-      className={`flex min-h-8 items-start py-1 rounded-sm pr-2 text-xs leading-snug no-underline transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-primary ${
-        heading.level === 3 ? 'pl-6' : 'pl-3'
+      className={`group flex min-h-8 items-start gap-2 py-1 rounded-sm pr-2 text-[0.8125rem] leading-snug no-underline transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-site-primary ${
+        heading.level === 3 ? 'pl-[2.6rem]' : 'pl-3'
       } ${
         activeId === heading.id
           ? 'text-site-primary font-medium'
           : 'text-site-body-muted font-normal hover:text-site-foreground'
       }`}
     >
-      {heading.text}
+      {heading.number ? (
+        <span
+          aria-hidden="true"
+          className={`shrink-0 pt-px font-mono text-[0.6875rem] tabular-nums tracking-wider ${
+            activeId === heading.id
+              ? 'text-site-primary'
+              : 'text-site-body-muted/60 group-hover:text-site-body-muted'
+          }`}
+        >
+          {formatSectionNumber(heading.number)}
+        </span>
+      ) : null}
+      <span className="min-w-0">{heading.text}</span>
     </a>
   ));
 
@@ -126,7 +146,7 @@ export const TableOfContents = ({
       className="sticky hidden h-fit w-full max-w-[13rem] xl:max-w-[16rem] shrink-0 flex-col gap-3 p-4 lg:flex"
       style={{ top: '7rem' }}
     >
-      <p className="m-0 text-sm font-semibold text-site-foreground">
+      <p className="m-0 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-site-body-muted">
         Nesse artigo
       </p>
       <div ref={listRef} className="relative flex flex-col gap-0.5">

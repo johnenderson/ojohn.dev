@@ -31,7 +31,7 @@ export const Meta: FC<MetaPropTypes> = ({
   tags,
 }) => (
   <div className="mt-1 flex flex-col gap-3">
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-site-body-muted">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-xs font-medium uppercase tracking-[0.12em] text-site-body-muted">
       {date && (
         <span className="flex items-center gap-1.5">
           <CalendarIcon />
@@ -44,9 +44,11 @@ export const Meta: FC<MetaPropTypes> = ({
       )}
       {date && minutes ? (
         <span className="flex items-center gap-1.5">
-          <span className="text-site-border">•</span>
+          <span className="text-site-primary/70" aria-hidden="true">
+            /
+          </span>
           <ClockIcon />
-          <strong className="font-semibold text-site-body">
+          <strong className="font-medium text-site-body">
             {minutes} min de leitura
           </strong>
         </span>
@@ -58,8 +60,11 @@ export const Meta: FC<MetaPropTypes> = ({
           <li key={tag}>
             <Link
               href={`/blog?tag=${encodeURIComponent(tag)}`}
-              className="block rounded border border-site-border-subtle px-2 py-0.5 text-xs font-medium leading-5 text-site-body-muted no-underline transition-colors hover:border-site-primary hover:text-site-primary"
+              className="block rounded border border-site-border-subtle px-2 py-0.5 font-mono text-[0.6875rem] font-medium leading-5 tracking-wide text-site-body-muted no-underline transition-colors hover:border-site-primary hover:text-site-primary"
             >
+              <span className="text-site-primary/60" aria-hidden="true">
+                #
+              </span>
               {tag}
             </Link>
           </li>

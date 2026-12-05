@@ -63,7 +63,7 @@ export const Layout: FC<PropsWithChildren<LayoutPropTypes>> = ({
                 itemScope
                 itemType="https://schema.org/BlogPosting"
               >
-                <header className="mb-12 border-b border-site-border-subtle pb-8">
+                <header className="article-hero mb-12 border-b border-site-border-subtle pb-8">
                   <div className="relative flex items-start justify-between gap-3 sm:gap-4">
                     <div className="flex min-w-0 flex-col items-start gap-4 sm:flex-row">
                       {icon ? <ArticleIcon icon={icon} size="lg" /> : null}
@@ -100,7 +100,9 @@ export const Layout: FC<PropsWithChildren<LayoutPropTypes>> = ({
                   />
                 )}
 
-                {children}
+                {/* .article-body scopes the prose typography (size, links,
+                    inline code, numbered headings) to the MDX content only. */}
+                <div className="article-body">{children}</div>
                 <CodeCopyButtons />
                 <HeadingAnchors />
                 <SectionReactions likesId={likesId} />
