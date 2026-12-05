@@ -19,7 +19,6 @@ import {
   faCode,
   faCodeBranch,
   faDog,
-  faFileLines,
   faFish,
   faFont,
   faHighlighter,
@@ -283,12 +282,6 @@ const workflow: Item[] = [
     href: 'https://claude.com/product/claude-code',
     icon: faClaude,
     desc: 'meu par de programação.',
-  },
-  {
-    name: 'OpenSpec',
-    href: 'https://github.com/Fission-AI/OpenSpec',
-    icon: faFileLines,
-    desc: 'onde as mudanças maiores começam, como proposta.',
   },
   {
     name: 'Elephant-Goldfish Model',

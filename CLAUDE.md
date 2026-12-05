@@ -2,31 +2,35 @@
 
 Setup, comandos e estrutura do projeto: [DEVELOPMENT.md](./DEVELOPMENT.md).
 
-## Design e revisão: OpenSpec + EGM
+## Design e revisão: Elephant-Goldfish Model
 
-O projeto usa o plugin
+Mudanças são desenhadas e revisadas com o plugin
 [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model)
-(habilitado em `.claude/settings.json`) junto com o OpenSpec. O OpenSpec
-continua sendo o registro das mudanças (`openspec/`); o EGM entra para revisar
-o design com olhos de fora antes de implementar.
+(EGM), habilitado em `.claude/settings.json`. O Claude escreve o design com o
+contexto do projeto; revisores que chegam sem contexto nenhum leem só o
+documento e o código, e o John aprova antes de implementar.
 
-- **Ideia ainda solta:** `/egm:egm-brainstorm`, depois `/egm:egm-draft`. O
-  rascunho aprovado vira uma change do OpenSpec (skill `openspec-propose`).
-- **Mudança maior, antes de implementar:** rode `/egm:egm-review` no
-  `design.md` (ou no `proposal.md`, se não houver design) da change em
-  `openspec/changes/<change>/`. Resolva os achados no próprio documento antes de
-  aplicar as tarefas.
-- **Correção pequena ou bug:** `/egm:egm-lite`, ou nada, se for trivial.
-- **De vez em quando:** `/egm:egm-drift-report openspec/specs/` para ver se as
-  specs ainda batem com o código.
+Escolha pelo tamanho da mudança:
+
+- **Trivial** (texto, estilo, um ajuste óbvio): direto, sem EGM.
+- **Pequena ou bug** (o caso mais comum aqui): `/egm:egm-lite`. Faz um
+  checklist, revisa o plano e depois o diff com um revisor por rodada.
+- **Feature grande ou que mexe em várias partes:** `/egm:egm-brainstorm`,
+  `/egm:egm-draft` e `/egm:egm-review`. A revisão completa usa de 7 a 10
+  revisores e é cara; reserve para quando o design importa.
+- **De vez em quando:** `/egm:egm-drift-report docs/designs/` para ver onde o
+  código se afastou dos designs.
+
+Os designs aprovados ficam em [docs/designs/](./docs/designs/), listados no
+README de lá. Nada é implementado sem aprovação explícita do John: um design
+salvo ou um relatório resolvido não contam como aprovação.
 
 As skills do EGM são invocadas pelo usuário com `/egm:...`; não as chame pela
 ferramenta Skill.
 
 EGM artifact directory: .dev/egm
 
-Os rascunhos e relatórios do EGM ficam em `.dev/egm/`, fora do git. O que é
-aprovado vai para o OpenSpec.
+Rascunhos, checklists e relatórios do EGM ficam em `.dev/egm/`, fora do git.
 
 ## Colofão
 
