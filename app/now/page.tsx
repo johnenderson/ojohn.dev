@@ -33,8 +33,8 @@ import {
   getGithubStarred,
   getGithubUsername,
 } from '@/lib/github';
-import { getLastfmRecentStats, getLastfmTopArtists } from '@/lib/lastfm';
 import { getLolLiveGame } from '@/lib/lol';
+import { getMusicProvider, getRecentStats, getTopArtists } from '@/lib/music';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { getSteamGames } from '@/lib/steam';
 
@@ -52,6 +52,7 @@ const PLAYING_DESCRIPTION =
 const MATHEUS_FIDELIS_BLOG_URL = 'https://fidelissauro.dev/';
 const STEAM_PROFILE_URL =
   'https://steamcommunity.com/profiles/76561198796212584/';
+const LASTFM_PROFILE_URL = 'https://www.last.fm/user/johnenderson';
 const NOW_URL = `${SITE_URL}/now`;
 const NOW_OG_IMAGE = `${SITE_URL}/og/site/now`;
 
@@ -115,12 +116,12 @@ const getBusiestWeekday = (rhythm: number[] | null | undefined) => {
 export default async function NowPage() {
   const [lastfm, artists, dev, steam, starred, lolLiveGame] = await Promise.all(
     [
-      getLastfmRecentStats().catch(() => ({
+      getRecentStats().catch(() => ({
         nowPlaying: null,
         lastPlayed: null,
         tracks: [],
       })),
-      getLastfmTopArtists({ period: '1month' }).catch(() => []),
+      getTopArtists().catch(() => []),
       getGithubDev().catch(() => null),
       getSteamGames().catch(() => ({
         games: [],
@@ -137,11 +138,15 @@ export default async function NowPage() {
   );
 
   // Momento em que a página foi gerada — teto real de "atualizado há X" para
-  // as seções sem cache próprio (GitHub, Last.fm): elas buscam ao vivo a
+  // as seções sem cache próprio (GitHub, música): elas buscam ao vivo a
   // cada regeneração da página (revalidate acima), então "agora" aqui É a
   // última sincronização.
   const renderedAt = new Date().toISOString();
 
+  const isSpotify = getMusicProvider() === 'spotify';
+  const musicProfileUrl = isSpotify
+    ? process.env.SPOTIFY_PROFILE_URL ?? 'https://open.spotify.com'
+    : LASTFM_PROFILE_URL;
   const starsUrl = `https://github.com/${getGithubUsername()}?tab=stars`;
 
   const currentTrack = lastfm.nowPlaying ?? lastfm.lastPlayed;
@@ -352,7 +357,7 @@ export default async function NowPage() {
                         role="img"
                         className="text-sm text-[#1DB954]"
                       />
-                      Imagens via Spotify
+                      {isSpotify ? 'Dados via Spotify' : 'Imagens via Spotify'}
                     </p>
                   </>
                 ) : (
@@ -365,12 +370,12 @@ export default async function NowPage() {
 
             <div className="mt-6 flex justify-end">
               <Link
-                href="https://www.last.fm/user/johnenderson"
+                href={musicProfileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={SECTION_ACTION_CLASS}
               >
-                Ver no Last.fm →
+                Ver no {isSpotify ? 'Spotify' : 'Last.fm'} →
               </Link>
             </div>
           </section>

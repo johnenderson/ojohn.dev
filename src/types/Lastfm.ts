@@ -23,7 +23,8 @@ export type LastfmArtist = {
   imageUrl: string | null;
   imageSource: 'spotify' | null;
   spotifyUrl: string | null;
-  playcount: number;
+  /** `null` quando a fonte não expõe contagem (Spotify). */
+  playcount: number | null;
 };
 
 export type LastfmTag = {

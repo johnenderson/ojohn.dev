@@ -4,6 +4,7 @@
   "license": "MIT",
   "scripts": {
     "content:sync": "node scripts/generate-article-content-registry.mjs",
+    "spotify:auth": "node scripts/spotify-auth.mjs",
     "predev": "yarn content:sync",
     "dev": "next dev",
     "prebuild": "yarn content:sync",

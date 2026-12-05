@@ -25,17 +25,20 @@ server-only (never exposed to the client). Every integration **degrades
 gracefully**: if a variable is missing, the related widget simply doesn't
 render — the app keeps working.
 
-| Variable                | Required | Used by                                             |
-| ----------------------- | -------- | --------------------------------------------------- |
-| `LASTFM_USERNAME`       | optional | `/now` + home activity (defaults to `johnenderson`) |
-| `LASTFM_API_KEY`        | yes\*    | Last.fm tracks/artists                              |
-| `SPOTIFY_CLIENT_ID`     | yes\*    | Spotify cover art on `/now`                         |
-| `SPOTIFY_CLIENT_SECRET` | yes\*    | Spotify cover art on `/now`                         |
-| `GITHUB_TOKEN`          | yes\*    | "Pulso de dev" card (GitHub contributions)          |
-| `GITHUB_USERNAME`       | optional | GitHub user (defaults to `johnenderson`)            |
-| `GITHUB_DEBUG`          | optional | `true` to log GitHub fetch diagnostics              |
-| `UPSTASH_REDIS_REST_URL`   | optional | Cache (`/now`) + article likes (see `docs/article-likes.md`) |
-| `UPSTASH_REDIS_REST_TOKEN` | optional | Cache (`/now`) + article likes                      |
+| Variable                   | Required | Used by                                                                 |
+| -------------------------- | -------- | ----------------------------------------------------------------------- |
+| `MUSIC_PROVIDER`           | optional | `spotify` (default) or `lastfm` for `/now`, navbar, status              |
+| `SPOTIFY_CLIENT_ID`        | yes\*    | Spotify app (music on `/now`)                                           |
+| `SPOTIFY_CLIENT_SECRET`    | yes\*    | Spotify app (music on `/now`)                                           |
+| `SPOTIFY_REFRESH_TOKEN`    | yes\*    | User token from `yarn spotify:auth` (now playing, recents, top artists) |
+| `SPOTIFY_PROFILE_URL`      | optional | "Ver no Spotify" link on `/now`                                         |
+| `LASTFM_USERNAME`          | optional | Only with `MUSIC_PROVIDER=lastfm` (defaults to `johnenderson`)          |
+| `LASTFM_API_KEY`           | optional | Only with `MUSIC_PROVIDER=lastfm` (requires Last.fm Pro)                |
+| `GITHUB_TOKEN`             | yes\*    | "Pulso de dev" card (GitHub contributions)                              |
+| `GITHUB_USERNAME`          | optional | GitHub user (defaults to `johnenderson`)                                |
+| `GITHUB_DEBUG`             | optional | `true` to log GitHub fetch diagnostics                                  |
+| `UPSTASH_REDIS_REST_URL`   | optional | Cache (`/now`) + article likes (see `docs/article-likes.md`)            |
+| `UPSTASH_REDIS_REST_TOKEN` | optional | Cache (`/now`) + article likes                                          |
 
 \* Required only for that specific widget. A classic `GITHUB_TOKEN` with the
 `read:user` scope is enough for public contributions. The GitHub card only ever

@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 
 import { getGithubPulse } from '@/lib/github';
-import { getLastfmNowPlaying } from '@/lib/lastfm';
 import { getLolLiveGame } from '@/lib/lol';
+import { getNowPlaying } from '@/lib/music';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,8 +26,8 @@ export async function GET() {
       );
     }
 
-    // Priority 2: Spotify / Last.fm now playing
-    const nowPlaying = await getLastfmNowPlaying().catch(() => null);
+    // Priority 2: now playing (Spotify, or Last.fm via MUSIC_PROVIDER)
+    const nowPlaying = await getNowPlaying().catch(() => null);
     if (nowPlaying) {
       return NextResponse.json<StatusResponse>(
         { status: 'ouvindo música', type: 'music' },

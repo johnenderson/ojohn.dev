@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 
-import { getLastfmStats } from '@/lib/lastfm';
+import { getRecentStats } from '@/lib/music';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const lastfm = await getLastfmStats();
+    const lastfm = await getRecentStats();
 
     return NextResponse.json(lastfm, {
       headers: {
@@ -14,7 +14,7 @@ export async function GET() {
       },
     });
   } catch (error) {
-    console.error('Error fetching Last.fm stats:', error);
+    console.error('Error fetching music stats:', error);
 
     return NextResponse.json(
       {
