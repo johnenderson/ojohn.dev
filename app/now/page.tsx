@@ -25,7 +25,7 @@ import {
   NowSummary,
   type NowSummaryItem,
   RadarCard,
-  RecentTrack,
+  RecentTracksList,
   StarredRepos,
 } from '@/features/now/components';
 import {
@@ -37,7 +37,6 @@ import { getLastfmRecentStats, getLastfmTopArtists } from '@/lib/lastfm';
 import { getLolLiveGame } from '@/lib/lol';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import { getSteamGames } from '@/lib/steam';
-import { LastfmTrack } from '@/types/Lastfm';
 
 const NOW_TITLE = 'Fazendo agora';
 const NOW_DESCRIPTION =
@@ -97,35 +96,6 @@ const HeadphonesIcon = () => (
   </svg>
 );
 
-const getTrackIdentity = (track: LastfmTrack) =>
-  track.playedAt ?? `${track.name}-${track.artist}-${track.url}`;
-
-type LastfmData = {
-  nowPlaying: LastfmTrack | null;
-  lastPlayed: LastfmTrack | null;
-  tracks: LastfmTrack[];
-};
-
-const computeTrackData = (lastfm: LastfmData) =>
-  getUniqueTracks(
-    [lastfm.nowPlaying, lastfm.lastPlayed, ...lastfm.tracks].filter(
-      Boolean,
-    ) as LastfmTrack[],
-  );
-
-const getUniqueTracks = (tracks: LastfmTrack[]) => {
-  const seen = new Set<string>();
-
-  return tracks.filter((track) => {
-    const identity = getTrackIdentity(track);
-
-    if (seen.has(identity)) return false;
-
-    seen.add(identity);
-    return true;
-  });
-};
-
 const WEEKDAY_NAMES = [
   'Domingo',
   'Segunda',
@@ -172,10 +142,9 @@ export default async function NowPage() {
   // última sincronização.
   const renderedAt = new Date().toISOString();
 
-  const recentTracks = computeTrackData(lastfm);
   const starsUrl = `https://github.com/${getGithubUsername()}?tab=stars`;
 
-  const currentTrack = recentTracks[0];
+  const currentTrack = lastfm.nowPlaying ?? lastfm.lastPlayed;
   const busiestWeekday = getBusiestWeekday(dev?.rhythm);
   const topGame = steam.games[0];
 
@@ -355,23 +324,7 @@ export default async function NowPage() {
                 >
                   Mais recentes
                 </h3>
-                {recentTracks.length > 0 ? (
-                  <ul className="m-0 flex max-w-md list-none flex-col gap-1 p-0">
-                    {recentTracks.slice(0, 7).map((track, index) => (
-                      <RecentTrack
-                        key={`${track.name}-${track.artist}-${
-                          track.playedAt ?? track.url
-                        }-${index}`}
-                        track={track}
-                        priority={index === 0}
-                      />
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="m-0 text-site-body-muted">
-                    Sem músicas recentes para mostrar.
-                  </p>
-                )}
+                <RecentTracksList initialStats={lastfm} />
               </section>
 
               <section aria-labelledby="top-artists-title">

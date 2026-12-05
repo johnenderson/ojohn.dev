@@ -8,6 +8,7 @@ export { LolChampionCard } from './LolChampionCard';
 export { LolRankedCard } from './LolRankedCard';
 export { RadarCard } from './RadarCard';
 export { RecentTrack } from './RecentTrack';
+export { RecentTracksList } from './RecentTracksList';
 export { LolLiveGame } from './LolLiveGame';
 export { LolMatchHistory } from './LolMatchHistory';
 export { NowSummary, type NowSummaryItem } from './NowSummary';
