@@ -7,6 +7,8 @@ import {
   faClaude,
   faCloudflare,
   faGitAlt,
+  faGolang,
+  faJava,
   faObsidian,
   faOpenai,
   faReact,
@@ -202,6 +204,8 @@ const toolGroups: { title: string; tools: Tool[] }[] = [
   {
     title: 'Desenvolvimento',
     tools: [
+      { name: 'Java', use: 'Linguagem principal', icon: faJava },
+      { name: 'Go', use: 'Linguagem principal', icon: faGolang },
       { name: 'Visual Studio Code', use: 'Editor de código', icon: faCode },
       { name: 'IntelliJ IDEA', use: 'Java e Kotlin', icon: faLaptopCode },
       { name: 'Warp', use: 'Terminal', icon: faTerminal },
