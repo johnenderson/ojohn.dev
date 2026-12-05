@@ -6,11 +6,7 @@ import {
   ReactNode,
   createElement,
   isValidElement,
-  useEffect,
-  useState,
 } from 'react';
-
-import { useInView } from 'react-intersection-observer';
 
 interface SmoothRenderPropTypes {
   children: ReactElement[];
@@ -79,42 +75,22 @@ function normalizeElement(node: ReactNode): ReactNode {
   return createElement(node.type as string, normalizedProps);
 }
 
-const SmoothRenderElement = ({ children }: SmoothRenderElementPropTypes) => {
-  const [render, setRender] = useState(false);
-  const { ref, inView } = useInView({
-    triggerOnce: true,
-    threshold: 0.1,
-  });
-
-  useEffect(() => {
-    if (inView) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setRender(true);
-    }
-  }, [inView]);
-
-  // Normalize HTML attrs (class→className, allowfullscreen→allowFullScreen, etc.)
-  // Don't touch className — opacity lives on the wrapper. Heading ids are
-  // left as-is: they come from rehype-slug (github-slugger) in MDXServer, the
-  // same slugger the TOC, heading anchors and the section-reactions whitelist
-  // rely on. Recomputing them here diverged on accents and caused hydration
-  // mismatches.
-  const normalized = normalizeElement(children);
-
-  return (
-    <>
-      <div ref={ref} style={{ minHeight: '0px', visibility: 'hidden' }} />
-      <div
-        className={[
-          'transition-opacity ease-linear duration-[0.6s] delay-[0.124927s]',
-          render ? 'opacity-100' : 'opacity-0',
-        ].join(' ')}
-      >
-        {normalized}
-      </div>
-    </>
-  );
-};
+/**
+ * Wraps each top-level MDX block in a <div> and normalizes raw HTML attrs.
+ *
+ * It used to hide every block until it scrolled into view and then fade it in
+ * (0.6s + delay). Reading while scrolling meant staring at blank or half-faded
+ * paragraphs, so the article body now renders immediately; the page-level
+ * AnimationLayout still gives the initial entrance.
+ */
+const SmoothRenderElement = ({ children }: SmoothRenderElementPropTypes) => (
+  // Normalize HTML attrs (class→className, allowfullscreen→allowFullScreen,
+  // etc.). Heading ids are left as-is: they come from rehype-slug
+  // (github-slugger) in MDXServer, the same slugger the TOC, heading anchors
+  // and the section-reactions whitelist rely on. Recomputing them here
+  // diverged on accents and caused hydration mismatches.
+  <div>{normalizeElement(children)}</div>
+);
 
 export const SmoothRender = ({ children }: SmoothRenderPropTypes) =>
   children.map((child, id) => (

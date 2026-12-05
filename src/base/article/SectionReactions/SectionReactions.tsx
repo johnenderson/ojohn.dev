@@ -172,6 +172,8 @@ const createReact =
 
 /**
  * Injeta uma barra de reações (👍 🔥 🤯) logo após cada h2 do artigo.
+ * Em telas com mouse ela fica discreta, alinhada à direita do título e só
+ * aparece no hover/foco; em touch fica visível, compacta, abaixo do título.
  * Os slugs vêm dos ids reais do DOM (gerados pelo rehype-slug), e o POST é
  * validado no servidor contra a whitelist de seções do artigo.
  */
@@ -190,7 +192,10 @@ export const SectionReactions: FC<{ likesId: string }> = ({ likesId }) => {
 
     const created = Array.from(headings).map((heading) => {
       const container = document.createElement('div');
-      container.className = 'section-reactions mb-6 mt-2';
+      // Spacing/positioning live in globals.css (.section-reactions): on
+      // pointer devices the bar sits on the heading's line and only shows on
+      // hover/focus, so it doesn't interrupt the reading flow.
+      container.className = 'section-reactions';
       heading.insertAdjacentElement('afterend', container);
       return { slug: heading.id, container };
     });
