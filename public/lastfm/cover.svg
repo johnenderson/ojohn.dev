@@ -1,0 +1,104 @@
+<svg viewBox="0 0 1200 630" width="1200" height="630" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cvtitle cvdesc" font-family="'Geist','Inter',system-ui,sans-serif">
+  <title id="cvtitle">Capa do artigo sobre a troca do Last.fm pelo Spotify</title>
+  <desc id="cvdesc">Um disco apagado tem o caminho até o painel do site interrompido por um cadeado, enquanto um disco girando alimenta o painel "Agora" por uma linha de dados contínua.</desc>
+
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="42%" r="70%">
+      <stop offset="0%" stop-color="#16202a"/>
+      <stop offset="55%" stop-color="#0e0c14"/>
+      <stop offset="100%" stop-color="#0b0a10"/>
+    </radialGradient>
+    <linearGradient id="nodeFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#211d2b"/>
+      <stop offset="100%" stop-color="#16131d"/>
+    </linearGradient>
+    <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#6fe0d4"/>
+      <stop offset="100%" stop-color="#3fb9ac"/>
+    </linearGradient>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="14"/>
+    </filter>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bgGlow)"/>
+  <g fill="#ffffff" opacity="0.035" aria-hidden="true">
+    <circle cx="60" cy="70" r="1.6"/><circle cx="140" cy="70" r="1.6"/><circle cx="1060" cy="70" r="1.6"/><circle cx="1140" cy="70" r="1.6"/>
+    <circle cx="60" cy="560" r="1.6"/><circle cx="140" cy="560" r="1.6"/><circle cx="1060" cy="560" r="1.6"/><circle cx="1140" cy="560" r="1.6"/>
+  </g>
+
+  <!-- Old source: dimmed record -->
+  <g aria-hidden="true" opacity="0.55">
+    <circle cx="250" cy="205" r="82" fill="#16131d" stroke="#3a3442" stroke-width="3"/>
+    <g fill="none" stroke="#3a3442" stroke-width="2">
+      <circle cx="250" cy="205" r="66"/><circle cx="250" cy="205" r="52"/><circle cx="250" cy="205" r="38"/>
+    </g>
+    <circle cx="250" cy="205" r="22" fill="#2a2532" stroke="#7d7280" stroke-width="2"/>
+    <circle cx="250" cy="205" r="4" fill="#0e0c14"/>
+  </g>
+  <text x="250" y="322" fill="#7d7280" font-size="20" font-weight="600" text-anchor="middle" letter-spacing="0.3">Last.fm</text>
+
+  <!-- Broken, locked path -->
+  <g stroke="#f0a66d" stroke-width="3" fill="none" stroke-linecap="round" stroke-dasharray="8 9" opacity="0.7" aria-hidden="true">
+    <path d="M 350 205 H 470"/>
+    <path d="M 570 205 H 650"/>
+  </g>
+  <g aria-hidden="true">
+    <path d="M 507 196 V 184 A 13 13 0 0 1 533 184 V 196" fill="none" stroke="#f0a66d" stroke-width="4" stroke-linecap="round"/>
+    <rect x="497" y="194" width="46" height="36" rx="8" fill="#1e1722" stroke="#f0a66d" stroke-width="3"/>
+    <circle cx="520" cy="209" r="4.5" fill="#f0a66d"/>
+    <path d="M 520 213 V 220" stroke="#f0a66d" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <!-- New source: spinning record -->
+  <g aria-hidden="true">
+    <circle cx="250" cy="420" r="96" fill="#5bd3c7" opacity="0.12" filter="url(#soft)"/>
+    <circle cx="250" cy="420" r="82" fill="url(#nodeFill)" stroke="url(#teal)" stroke-width="3.5"/>
+    <g fill="none" stroke="#5bd3c7" stroke-width="2" opacity="0.35">
+      <circle cx="250" cy="420" r="66"/><circle cx="250" cy="420" r="52"/><circle cx="250" cy="420" r="38"/>
+    </g>
+    <path d="M 250 354 A 66 66 0 0 1 312 398" fill="none" stroke="#6fe0d4" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+    <path d="M 250 486 A 66 66 0 0 1 188 442" fill="none" stroke="#6fe0d4" stroke-width="3" stroke-linecap="round" opacity="0.9"/>
+    <circle cx="250" cy="420" r="22" fill="url(#teal)"/>
+    <circle cx="250" cy="420" r="4" fill="#0e0c14"/>
+  </g>
+  <text x="250" y="540" fill="#9aa0a8" font-size="20" font-weight="600" text-anchor="middle" letter-spacing="0.3">Spotify</text>
+
+  <!-- Data flow into the site -->
+  <path d="M 350 420 C 520 420, 600 360, 740 360" stroke="#5bd3c7" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.6"/>
+  <path d="M 738 353 l 15 7 l -15 7 z" fill="#5bd3c7" opacity="0.85"/>
+  <g fill="#5bd3c7" aria-hidden="true">
+    <circle cx="455" cy="412" r="4" opacity="0.8"/>
+    <circle cx="560" cy="386" r="4" opacity="0.6"/>
+    <circle cx="660" cy="364" r="4" opacity="0.4"/>
+  </g>
+
+  <!-- Site "now" panel -->
+  <text x="935" y="150" fill="#9aa0a8" font-size="20" font-weight="600" text-anchor="middle" letter-spacing="0.3">/now</text>
+  <g aria-hidden="true">
+    <rect x="770" y="180" width="330" height="300" rx="22" fill="url(#nodeFill)" stroke="#3a3442" stroke-width="2"/>
+    <!-- now playing row -->
+    <circle cx="804" cy="220" r="6" fill="#5bd3c7"/>
+    <rect x="820" y="214" width="120" height="12" rx="6" fill="#b4adb7" opacity="0.7"/>
+    <g fill="url(#teal)">
+      <rect x="1030" y="210" width="8" height="20" rx="3"/>
+      <rect x="1044" y="202" width="8" height="28" rx="3"/>
+      <rect x="1058" y="214" width="8" height="16" rx="3"/>
+    </g>
+    <line x1="790" y1="250" x2="1080" y2="250" stroke="rgba(123,108,126,0.22)" stroke-width="2"/>
+    <!-- track rows -->
+    <g>
+      <rect x="792" y="268" width="44" height="44" rx="9" fill="url(#teal)" opacity="0.9"/>
+      <rect x="852" y="276" width="150" height="11" rx="5.5" fill="#fffaf5" opacity="0.85"/>
+      <rect x="852" y="295" width="96" height="9" rx="4.5" fill="#7d7280"/>
+
+      <rect x="792" y="328" width="44" height="44" rx="9" fill="#2a2532" stroke="#3a3442" stroke-width="2"/>
+      <rect x="852" y="336" width="170" height="11" rx="5.5" fill="#b4adb7" opacity="0.7"/>
+      <rect x="852" y="355" width="80" height="9" rx="4.5" fill="#7d7280" opacity="0.8"/>
+
+      <rect x="792" y="388" width="44" height="44" rx="9" fill="#2a2532" stroke="#3a3442" stroke-width="2"/>
+      <rect x="852" y="396" width="130" height="11" rx="5.5" fill="#b4adb7" opacity="0.7"/>
+      <rect x="852" y="415" width="110" height="9" rx="4.5" fill="#7d7280" opacity="0.8"/>
+    </g>
+  </g>
+</svg>

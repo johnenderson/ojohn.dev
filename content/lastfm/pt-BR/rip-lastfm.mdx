@@ -1,0 +1,156 @@
+---
+title: "RIP Last.fm: por que meu site trocou o Last.fm pelo Spotify"
+description: "O Last.fm passou a exigir assinatura Pro para usar a API além do scrobble. Conto o que mudou, por que não assinei e como meu site passou a buscar músicas, podcasts e audiolivros direto do Spotify."
+date: "2026-12-05"
+likesId: "ob5h6yjh"
+icon: "/lastfm/icon.webp"
+tags: ["lastfm", "spotify", "api", "side-project"]
+coverImage:
+  src: "/lastfm/cover.webp"
+  width: 1200
+  height: 630
+  alt: "Um disco do Last.fm apagado ao lado de um disco do Spotify girando, ligado ao site por uma linha de dados"
+---
+
+Hoje, acessando meu próprio site, percebi que a seção de música estava vazia. Nada de "ouvindo agora", nada de faixas recentes, nada de mais tocadas.
+
+Minha primeira suspeita foi a de sempre: token expirado. Fui até a página de API do Last.fm, que até então era a interface que eu usava para obter minhas faixas recentes e mais tocadas, esperando gerar uma chave nova e seguir a vida.
+
+Não era o token. O Last.fm tinha mudado as regras da API.
+
+## O que o Last.fm mudou
+
+No dia 18 de novembro, o Last.fm publicou o anúncio [API keys will require Pro from 1st December](https://support.last.fm/t/api-keys-will-require-pro-from-1st-december/121030). O resumo é este: a partir de 1º de dezembro, ter uma chave de API do Last.fm passa a exigir uma assinatura [Last.fm Pro](https://www.last.fm/pro).
+
+Na prática:
+
+- **Criar uma chave nova** exige Pro.
+- **Chaves existentes sem Pro** continuam funcionando só para os métodos de scrobble: `track.scrobble`, `track.updateNowPlaying`, `auth.getToken` e `auth.getSession`.
+- **Todo o resto** (ler histórico, faixas recentes, top artistas, top faixas) passa a responder com o erro `33`.
+- **Quem precisa do Pro é o dono da chave**, não quem usa o app. Se o desenvolvedor assina, os usuários do app continuam usando normalmente.
+- **Uso comercial ou de pesquisa** precisa de uma licença à parte, negociada por e-mail com o Last.fm.
+
+A justificativa oficial é que mais de dez mil chaves de API são registradas todo mês, e muitas parecem servir para scraping de dados.
+
+O anúncio original ia mais longe e afetava até o scrobble. Depois da reação da comunidade, o Last.fm recuou nessa parte: qualquer chave continua podendo enviar scrobbles sem Pro. Os scrobblers populares, como Web Scrobbler, Pano Scrobbler e fmbot, não foram afetados.
+
+O recuo não ajuda o meu caso. O meu site nunca envia scrobble nenhum, ele **lê** dados: `user.getRecentTracks`, `user.getTopTracks` e `user.getTopArtists`. São exatamente os métodos que agora ficam atrás da assinatura.
+
+Vale registrar que a comunidade não recebeu bem a mudança. As críticas mais votadas no tópico falavam do aviso de menos de duas semanas e lembravam que chaves de API do Last.fm são públicas por natureza: elas vão embutidas em apps e extensões, então quem faz scraping pode simplesmente usar a chave de outra pessoa. Quem sai prejudicado é o desenvolvedor que tinha um projeto pessoal, sem fins comerciais, como este site.
+
+## Por que eu não assinei o Pro
+
+Eu obviamente não ia assinar o Pro só para ler minhas músicas mais tocadas, dados que eu mesmo gerei ouvindo música.
+
+E tem um detalhe: o Last.fm nunca foi a fonte desses dados, era um intermediário. Quase tudo o que eu ouço passa pelo Spotify, que é o meu principal provedor de música e que eu já pago todo mês com o Premium. O Last.fm só recebia os scrobbles e me devolvia um resumo.
+
+Se é para pagar por acesso, faz mais sentido buscar direto na fonte, que eu já pago.
+
+## O Spotify também mudou as regras
+
+O Spotify não ficou parado. Em fevereiro de 2026 ele mudou as regras dos apps em **Development Mode**, que é o modo padrão de qualquer app criado no [Spotify for Developers](https://developer.spotify.com/). O [guia de migração](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide) e a [cobertura do TechCrunch](https://techcrunch.com/2026/02/06/spotify-changes-developer-mode-api-to-require-premium-accounts-limits-test-users/) resumem assim:
+
+- **O dono do app precisa ter Spotify Premium.** Se a assinatura cair, o app para de funcionar.
+- **Cada desenvolvedor tem direito a um único Client ID** em Development Mode.
+- **Cada app aceita no máximo cinco usuários autorizados.**
+- **O acesso fica restrito a um conjunto menor de endpoints.**
+
+Para um app com usuários de verdade, isso é um problema sério. Para um site pessoal, onde o único usuário autorizado sou eu e eu já pago o Premium, não muda nada.
+
+## Como o site passou a buscar os dados no Spotify
+
+O Spotify expõe o que eu preciso em endpoints da conta do próprio usuário. Na página [Agora](/now), cada pedaço vem de um deles:
+
+- **Ouvindo agora:** `GET /me/player/currently-playing`, com o escopo `user-read-currently-playing`.
+- **Faixas recentes:** `GET /me/player/recently-played`, com `user-read-recently-played`.
+- **Artistas mais ouvidos:** `GET /me/top/artists?time_range=short_term`, com `user-top-read`.
+- **Podcasts e audiolivros:** `GET /me/shows`, `/me/episodes` e `/me/audiobooks`, com `user-library-read` e `user-read-playback-position`.
+
+### Autenticação: de app para usuário
+
+Até então, o site usava o Spotify só para buscar capas de álbum e fotos de artistas, com o fluxo `client_credentials`. Esse fluxo identifica o **app**, não uma pessoa, e por isso não dá acesso a nada que comece com `/me`.
+
+Para ler os meus dados, o caminho é o [Authorization Code Flow](https://developer.spotify.com/documentation/web-api/tutorials/code-flow). Como o único usuário sou eu, a autorização acontece uma vez só, e o resultado é um `refresh_token` que fica guardado como variável de ambiente.
+
+Para gerar esse token, escrevi um script que roda na minha máquina (`yarn spotify:auth`). Ele sobe um servidor HTTP local, imprime o link da tela de consentimento do Spotify, recebe o `code` no callback e troca esse código pelo `refresh_token`. Duas pegadinhas apareceram no caminho:
+
+- **O Spotify recusa `localhost` como redirect URI.** É preciso cadastrar o IP de loopback: `http://127.0.0.1:8888/callback`.
+- **Escopos novos exigem autorizar de novo.** Quando adicionei podcasts e audiolivros, precisei pedir os escopos novos e gerar outro token. O script passa `show_dialog=true` para forçar a tela de consentimento mesmo com o app já autorizado.
+
+No servidor, o `refresh_token` vira um `access_token` de uma hora:
+
+```ts
+const response = await fetch('https://accounts.spotify.com/api/token', {
+  method: 'POST',
+  headers: {
+    Authorization: `Basic ${Buffer.from(
+      `${clientId}:${clientSecret}`,
+    ).toString('base64')}`,
+    'Content-Type': 'application/x-www-form-urlencoded',
+  },
+  body: new URLSearchParams({
+    grant_type: 'refresh_token',
+    refresh_token: refreshToken,
+  }),
+});
+
+const { access_token } = await response.json();
+```
+
+O token fica em cache na memória por 50 minutos, com folga antes de expirar. Se várias requisições pedirem um token novo ao mesmo tempo, todas aguardam a mesma chamada. O `refresh_token` nunca sai do servidor: quem visita o site recebe só o resultado já processado.
+
+### Cuidando da cota
+
+Apps em Development Mode têm uma cota de requisições limitada, e um site público pode receber vários visitantes ao mesmo tempo. Por isso, nada é consultado no Spotify a cada visita:
+
+- **"Ouvindo agora" e recentes** ficam em cache por 30 segundos. Quem chega nesse intervalo recebe a mesma resposta.
+- **Top artistas e biblioteca** mudam devagar e ficam em cache por uma hora.
+
+### O Last.fm continua no código
+
+Não apaguei a integração com o Last.fm. Criei uma fachada (`lib/music.ts`) que decide de onde vêm os dados a partir de uma variável de ambiente:
+
+```ts
+export const getMusicProvider = (): MusicProvider =>
+  process.env.MUSIC_PROVIDER?.toLowerCase() === 'lastfm' ? 'lastfm' : 'spotify';
+```
+
+O Spotify é o padrão. Se um dia eu mudar de ideia, ou o Last.fm voltar atrás, basta definir `MUSIC_PROVIDER=lastfm`. Para o resto do site, como a página Agora, o selo de "ouvindo agora" na navbar e a imagem de compartilhamento, a origem dos dados não faz diferença.
+
+## O que eu ganho na troca
+
+Trocar de fonte também abriu espaço para algo que o Last.fm nunca me deu: podcasts e audiolivros. A página Agora ganhou a seção **Nos fones**, com o que estou ouvindo, os episódios em andamento e uma fila com o próximo episódio de cada programa que eu sigo.
+
+Essa parte deu mais trabalho do que parecia:
+
+- **O Spotify não tem histórico de episódios.** O `recently-played` só traz músicas. O "em andamento" sai do `resume_point`, o ponto onde parei, dos episódios salvos e dos mais recentes de cada programa seguido.
+- **Audiolivro chega disfarçado de podcast.** O `currently-playing` entrega o capítulo de um audiolivro como `episode`. Para diferenciar, o site consulta `/audiobooks/{id}`: a resposta é `200` para livro e `404` para podcast. Como um programa nunca vira livro, essa resposta fica em cache por um dia.
+
+## O que eu perco na troca
+
+A troca não é de graça. O Last.fm e o Spotify contam histórias diferentes sobre o que eu ouço:
+
+- **Contagem de execuções.** O Last.fm dizia quantas vezes eu ouvi cada artista. O `/me/top/artists` do Spotify devolve só um ranking, sem números.
+- **Períodos.** O Last.fm tinha 7 dias, 1 mês, 3 meses, 6 meses, 12 meses e "desde sempre". O Spotify tem três janelas: `short_term` (cerca de 4 semanas), `medium_term` (cerca de 6 meses) e `long_term` (cerca de 1 ano). Eu usava o mês do Last.fm, então o `short_term` é o equivalente mais próximo.
+- **Fontes.** O Last.fm agregava tudo o que fazia scrobble: Spotify, players locais, outros serviços. O Spotify só sabe o que eu ouço no Spotify.
+- **Histórico recente.** O `recently-played` devolve no máximo as últimas 50 faixas.
+
+No meu caso, quase tudo já passava pelo Spotify, então a perda é pequena. Se você ouve música em vários lugares, o Last.fm continua sendo a melhor fonte agregada, só que agora custa uma assinatura.
+
+## RIP (parcial)
+
+O Last.fm não morreu para mim. Meus scrobbles continuam sendo enviados, porque essa parte da API segue gratuita, e o histórico de anos continua lá no perfil.
+
+O que morreu foi o Last.fm como API de leitura gratuita para projetos pessoais. Para o meu site, a solução mais simples foi parar de usar um intermediário e buscar os dados direto no serviço que eu já pago. E, de quebra, a página Agora ficou mais completa do que era antes.
+
+## Referências
+
+- [Last.fm: API keys will require Pro from 1st December](https://support.last.fm/t/api-keys-will-require-pro-from-1st-december/121030)
+- [Last.fm: Pro will not be required to use scrobbling methods](https://support.last.fm/t/api-update-pro-will-not-be-required-to-use-scrobbling-methods/121188)
+- [Last.fm Pro](https://www.last.fm/pro)
+- [Spotify: February 2026 Web API Dev Mode Changes, guia de migração](https://developer.spotify.com/documentation/web-api/tutorials/february-2026-migration-guide)
+- [TechCrunch: Spotify changes developer mode API to require premium accounts, limits test users](https://techcrunch.com/2026/02/06/spotify-changes-developer-mode-api-to-require-premium-accounts-limits-test-users/)
+- [Spotify: Authorization Code Flow](https://developer.spotify.com/documentation/web-api/tutorials/code-flow)
+- [Spotify: Get User's Top Items](https://developer.spotify.com/documentation/web-api/reference/get-users-top-artists-and-tracks)
+- [Spotify: Get Recently Played Tracks](https://developer.spotify.com/documentation/web-api/reference/get-recently-played)
+- [Pull request com a migração do site para o Spotify](https://github.com/johnenderson/ojohn.dev/pull/53)
