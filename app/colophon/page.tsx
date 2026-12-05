@@ -125,7 +125,7 @@ const Section = ({
 );
 
 const Prose = ({ children }: { children: ReactNode }) => (
-  <div className="flex max-w-3xl flex-col gap-4 leading-relaxed text-site-body-muted">
+  <div className="flex flex-col gap-4 text-pretty leading-relaxed text-site-body-muted">
     {children}
   </div>
 );
@@ -191,7 +191,7 @@ type Item = {
 
 /** Lista "nome — para que serve", no estilo de ficha técnica. */
 const List = ({ items }: { items: Item[] }) => (
-  <ul className="m-0 flex max-w-3xl list-none flex-col gap-2 p-0 leading-relaxed text-site-body-muted">
+  <ul className="m-0 flex list-none flex-col gap-2 p-0 leading-relaxed text-site-body-muted">
     {items.map((item) => (
       <li key={item.name} className="flex gap-3">
         <span
@@ -309,7 +309,7 @@ export default function ColophonPage() {
               icon={faTowerBroadcast}
             >
               <List items={integrations} />
-              <p className="mt-4 mb-0 max-w-3xl leading-relaxed text-site-body-muted">
+              <p className="mt-4 mb-0 leading-relaxed text-site-body-muted">
                 Tudo é opcional: se uma API cai, aquele pedaço some e o resto do
                 site continua de pé.
               </p>
@@ -317,7 +317,7 @@ export default function ColophonPage() {
 
             <Section id="type-title" title="Artigos e visual" icon={faFont}>
               <List items={articles} />
-              <p className="mt-4 mb-0 max-w-3xl leading-relaxed text-site-body-muted">
+              <p className="mt-4 mb-0 leading-relaxed text-site-body-muted">
                 O tema padrão é escuro. No painel de preferências tem tema
                 claro, quatro paletas e ajuste do tamanho do texto.
               </p>
@@ -356,7 +356,7 @@ export default function ColophonPage() {
               icon={faScaleBalanced}
             >
               <List items={credits} />
-              <p className="mt-4 mb-0 max-w-3xl leading-relaxed text-site-body-muted">
+              <p className="mt-4 mb-0 leading-relaxed text-site-body-muted">
                 Achou algo quebrado?{' '}
                 <A href={`${REPO_URL}/issues`}>Abra uma issue</A>.
               </p>
