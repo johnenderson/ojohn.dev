@@ -3,7 +3,14 @@ const path = require('node:path');
 /** @type {import('next').NextConfig} */
 module.exports = {
   reactStrictMode: true,
+  // Desde a 16.5, o `next dev` escreve instruções para agentes de IA num
+  // AGENTS.md na raiz. As duas opções abaixo desligam isso, e o próximo
+  // `next dev` apaga os blocos que já existirem.
+  agentRules: false,
   experimental: {
+    // Também desliga os lembretes de atualização no `next dev` e no
+    // `next build`, inclusive os de alerta de segurança.
+    agentUpgrade: false,
     optimizePackageImports: [
       '@fortawesome/free-solid-svg-icons',
       '@fortawesome/free-brands-svg-icons',
