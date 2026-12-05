@@ -10,7 +10,7 @@ import {
 } from '@/base/components/Theme';
 
 const FONT_SIZES = ['14px', '16px', '17px', '18px', '20px'];
-const DEFAULT_FONT_SIZE = '16px';
+const DEFAULT_FONT_SIZE = '18px';
 const ELEVATOR_SPEED_KEY = 'elevator_speed';
 
 const isFontSize = (

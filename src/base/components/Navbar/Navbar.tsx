@@ -102,55 +102,56 @@ export const Navbar = () => {
           scrolled ? ' scrolled' : ''
         }`}
       >
-        <div className="mx-auto flex size-full max-w-5xl items-center">
+        {/* No desktop, grade de três colunas: as laterais dividem o espaço
+            que sobra igualmente, então os links ficam no centro da página
+            e não colados nos controles da direita. */}
+        <div className="mx-auto flex size-full max-w-5xl items-center md:grid md:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/"
-            className="text-2xl font-bold tracking-normal text-site-foreground no-underline transition-opacity hover:opacity-70"
+            className="justify-self-start text-2xl font-bold tracking-normal text-site-foreground no-underline transition-opacity hover:opacity-70"
           >
             <Logo />
           </Link>
 
-          <div className="-mr-3 ml-auto hidden h-full items-center md:flex">
-            <nav className="flex items-center h-full">
-              {navLinks.map(({ href, label, section }) => {
-                const disabled = section ? !SECTION_FLAGS[section] : false;
-                if (disabled) {
-                  return (
-                    <span
-                      key={href}
-                      title="Em breve"
-                      aria-disabled="true"
-                      className="flex h-full cursor-default select-none items-center px-3 font-normal text-site-body-muted opacity-60"
-                    >
-                      {label}
-                    </span>
-                  );
-                }
-
-                const isActive =
-                  href === '/' ? pathname === '/' : pathname.startsWith(href);
+          <nav className="hidden h-full items-center md:flex">
+            {navLinks.map(({ href, label, section }) => {
+              const disabled = section ? !SECTION_FLAGS[section] : false;
+              if (disabled) {
                 return (
-                  <Link
+                  <span
                     key={href}
-                    href={href}
-                    className={`flex h-full items-center px-3 font-normal no-underline transition-colors duration-200 ${
-                      isActive
-                        ? 'text-site-foreground'
-                        : 'text-site-body hover:text-site-foreground'
-                    }`}
+                    title="Em breve"
+                    aria-disabled="true"
+                    className="flex h-full cursor-default select-none items-center px-3 font-normal text-site-body-muted opacity-60"
                   >
                     {label}
-                  </Link>
+                  </span>
                 );
-              })}
-            </nav>
+              }
 
-            <div className="ml-3 flex items-center gap-3">
-              <NowPlayingBadge variant="full" />
-              <div className="flex items-center gap-1">
-                <PreferencesPanel />
-                <LanguageSelector />
-              </div>
+              const isActive =
+                href === '/' ? pathname === '/' : pathname.startsWith(href);
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`flex h-full items-center px-3 font-normal no-underline transition-colors duration-200 ${
+                    isActive
+                      ? 'text-site-foreground'
+                      : 'text-site-body hover:text-site-foreground'
+                  }`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
+
+          <div className="-mr-3 hidden items-center gap-3 justify-self-end md:flex">
+            <NowPlayingBadge variant="full" />
+            <div className="flex items-center gap-1">
+              <PreferencesPanel />
+              <LanguageSelector />
             </div>
           </div>
 

@@ -935,14 +935,6 @@ article h3:hover .heading-anchor,
  * `--prose-font-size`. Com `rem` o texto ficava preso ao root e o seletor de
  * tamanho de fonte das preferências não tinha efeito nos artigos.
  */
-/* 16px on phones, 18px (×1.125 of the user's preference) from tablet up —
-   the comfortable size for long-form reading at this column width (~70ch). */
-@media (min-width: 768px) {
-  .article-body {
-    font-size: 1.125em;
-  }
-}
-
 article.post p:not(header *),
 article.post li:not(header *) {
   color: var(--site-body);
@@ -1337,7 +1329,7 @@ p.no-margin-top {
   width: 100%;
   max-width: 1024px; /* matches navbar and footer max-w-5xl */
   flex: 1;
-  font-size: var(--prose-font-size, 16px);
+  font-size: var(--prose-font-size, 18px);
   padding-left: 1.5rem;
   padding-right: 1.5rem;
   padding-top: calc(4rem + 1.75rem); /* fixed navbar height + spacing */
