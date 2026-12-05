@@ -18,9 +18,14 @@ import { createServer } from 'node:http';
 const PORT = Number(process.env.SPOTIFY_AUTH_PORT ?? 8888);
 const REDIRECT_URI = `http://127.0.0.1:${PORT}/callback`;
 const SCOPES = [
+  // Música: tocando agora, recentes e top artistas.
   'user-read-currently-playing',
   'user-read-recently-played',
   'user-top-read',
+  // Podcasts e audiolivros: programas, episódios e audiolivros salvos.
+  'user-library-read',
+  // Progresso de episódios e capítulos (resume_point).
+  'user-read-playback-position',
 ].join(' ');
 
 const loadEnvFile = (file) => {
@@ -54,6 +59,9 @@ const authorizeUrl = `https://accounts.spotify.com/authorize?${new URLSearchPara
     scope: SCOPES,
     redirect_uri: REDIRECT_URI,
     state,
+    // Força a tela de consentimento, para os escopos novos serem concedidos
+    // mesmo que o app já tenha sido autorizado antes.
+    show_dialog: 'true',
   },
 )}`;
 

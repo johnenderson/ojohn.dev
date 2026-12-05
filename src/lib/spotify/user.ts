@@ -7,7 +7,8 @@ import type { LastfmArtist, LastfmStats, LastfmTrack } from '@/types/Lastfm';
  * endpoints exigem um usuário autorizado: usamos o fluxo Authorization Code
  * com um refresh token guardado em `SPOTIFY_REFRESH_TOKEN` (gere com
  * `yarn spotify:auth`). Escopos: user-read-currently-playing,
- * user-read-recently-played e user-top-read.
+ * user-read-recently-played, user-top-read, user-library-read (podcasts e
+ * audiolivros salvos) e user-read-playback-position (progresso).
  */
 
 const SPOTIFY_TOKEN_URL = 'https://accounts.spotify.com/api/token';
