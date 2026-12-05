@@ -1,15 +1,8 @@
 'use client';
 
-import useSWR from 'swr';
-
 import { RecentTrack } from '@/features/now/components/RecentTrack';
+import { useRecentStats } from '@/features/now/hooks/useLiveListening';
 import { MusicStats, MusicTrack } from '@/types/Music';
-
-const jsonFetcher = (url: string): Promise<MusicStats> =>
-  fetch(url).then((response) => {
-    if (!response.ok) throw new Error('Failed to fetch recent tracks');
-    return response.json();
-  });
 
 const getTrackIdentity = (track: MusicTrack) =>
   track.playedAt ?? `${track.name}-${track.artist}-${track.url}`;
@@ -29,25 +22,14 @@ const getUniqueTracks = (stats: MusicStats) => {
     });
 };
 
-/**
- * Lista "Mais recentes". A página /now é gerada com ISR (1h), então os dados
- * do servidor entram só como estado inicial e o cliente reconsulta a fonte
- * de música (Spotify ou Last.fm, ver `lib/music.ts`) a cada minuto — mesmo ritmo do selo "ouvindo agora" da navbar.
- */
+/** Lista "Mais recentes", atualizada no cliente (ver `useRecentStats`). */
 export const RecentTracksList = ({
   initialStats,
 }: {
   initialStats: MusicStats;
 }) => {
-  const { data } = useSWR<MusicStats>('/api/music/recent', jsonFetcher, {
-    fallbackData: initialStats,
-    // O fallback vem de uma página possivelmente velha: revalida já na montagem.
-    revalidateOnMount: true,
-    revalidateOnFocus: true,
-    refreshInterval: 60_000,
-  });
-
-  const tracks = getUniqueTracks(data ?? initialStats);
+  const stats = useRecentStats(initialStats);
+  const tracks = getUniqueTracks(stats);
 
   if (tracks.length === 0) {
     return (

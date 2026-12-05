@@ -24,9 +24,11 @@ import {
   EpisodeQueueList,
   GameCard,
   LanguageStack,
+  ListeningSummaryCell,
   LolLiveGame,
   NowListeningCard,
   NowSummary,
+  NowSummaryCell,
   type NowSummaryItem,
   RadarCard,
   RecentTracksList,
@@ -178,11 +180,6 @@ export default async function NowPage() {
   const musicProfileUrl = getMusicProfileUrl();
   const starsUrl = `https://github.com/${getGithubUsername()}?tab=stars`;
 
-  const currentTrack = musicStats.nowPlaying ?? musicStats.lastPlayed;
-  // Podcast ou audiolivro tocando ganha o destaque do resumo (música já
-  // aparece pela lista de faixas).
-  const nowEpisode =
-    nowListening && nowListening.type !== 'track' ? nowListening : null;
   const hasListeningSidebar =
     listeningLibrary.queue.length > 0 ||
     listeningLibrary.shows.length > 0 ||
@@ -194,7 +191,9 @@ export default async function NowPage() {
   const busiestWeekday = getBusiestWeekday(dev?.rhythm);
   const topGame = steam.games[0];
 
-  const summary: NowSummaryItem[] = [
+  // A célula de música fica entre estas e a de jogos; ela é ao vivo no
+  // cliente (`ListeningSummaryCell`), as demais são do render (ISR).
+  const leadingSummary: NowSummaryItem[] = [
     {
       label: 'Estudando',
       value: 'EKS e System Design',
@@ -203,46 +202,31 @@ export default async function NowPage() {
     },
   ];
   if (busiestWeekday) {
-    summary.push({
+    leadingSummary.push({
       label: 'Pico no código',
       value: busiestWeekday,
       detail: 'Dia com mais contribuições no ano',
       href: '#codigo',
     });
   }
-  if (nowEpisode) {
-    summary.push({
-      label: 'Ouvindo agora',
-      value: nowEpisode.name,
-      detail: nowEpisode.subtitle,
-      href: '#nos-fones',
-    });
-  } else if (currentTrack) {
-    summary.push({
-      label: currentTrack.nowPlaying ? 'Ouvindo agora' : 'Última faixa',
-      value: currentTrack.name,
-      detail: currentTrack.artist,
-      href: '#musica',
-    });
-  }
-  if (lolLiveGame) {
-    summary.push({
-      label: 'Em partida',
-      value: 'League of Legends',
-      detail: lolLiveGame.championId,
-      href: '#jogos',
-    });
-  } else if (topGame) {
-    summary.push({
-      label: 'Jogando',
-      value: topGame.name,
-      detail:
-        steam.source === 'recent'
-          ? 'Entre os recentes na Steam'
-          : 'Entre os mais jogados na Steam',
-      href: '#jogos',
-    });
-  }
+  const gameSummary: NowSummaryItem | null = lolLiveGame
+    ? {
+        label: 'Em partida',
+        value: 'League of Legends',
+        detail: lolLiveGame.championId,
+        href: '#jogos',
+      }
+    : topGame
+    ? {
+        label: 'Jogando',
+        value: topGame.name,
+        detail:
+          steam.source === 'recent'
+            ? 'Entre os recentes na Steam'
+            : 'Entre os mais jogados na Steam',
+        href: '#jogos',
+      }
+    : null;
 
   return (
     <PageWrapper>
@@ -251,7 +235,16 @@ export default async function NowPage() {
           <PageTitle title="Fazendo agora" subtitle={NOW_DESCRIPTION} />
 
           <div className="mb-14">
-            <NowSummary items={summary} />
+            <NowSummary>
+              {leadingSummary.map((item) => (
+                <NowSummaryCell key={item.label} item={item} />
+              ))}
+              <ListeningSummaryCell
+                initialStats={musicStats}
+                initialListening={nowListening}
+              />
+              {gameSummary ? <NowSummaryCell item={gameSummary} /> : null}
+            </NowSummary>
           </div>
 
           <section

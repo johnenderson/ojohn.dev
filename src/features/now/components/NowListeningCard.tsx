@@ -3,20 +3,11 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import useSWR from 'swr';
-
 import { ListeningProgress, formatRemaining } from './ListeningProgress';
 import { LiveDot } from '@/base/components/LiveDot';
 import { MusicFallback } from '@/features/now/components/MusicFallback';
+import { useNowListening } from '@/features/now/hooks/useLiveListening';
 import type { SpotifyNowListening } from '@/types/Spotify';
-
-type NowListeningResponse = { nowListening: SpotifyNowListening | null };
-
-const jsonFetcher = (url: string): Promise<NowListeningResponse> =>
-  fetch(url).then((response) => {
-    if (!response.ok) throw new Error('Failed to fetch now listening');
-    return response.json();
-  });
 
 const TYPE_LABEL: Record<SpotifyNowListening['type'], string> = {
   track: 'Música',
@@ -27,28 +18,13 @@ const TYPE_LABEL: Record<SpotifyNowListening['type'], string> = {
 const CARD_CLASS =
   'rounded-md border border-site-border-muted bg-site-card p-4 sm:p-5';
 
-/**
- * Card "Ouvindo agora": música, podcast ou audiolivro. Como a /now usa ISR,
- * o dado do servidor é só o estado inicial; o cliente reconsulta a cada
- * minuto, no mesmo ritmo da lista de faixas e do selo da navbar.
- */
+/** Card "Ouvindo agora": música, podcast ou audiolivro, ao vivo no cliente. */
 export const NowListeningCard = ({
   initial,
 }: {
   initial: SpotifyNowListening | null;
 }) => {
-  const { data } = useSWR<NowListeningResponse>(
-    '/api/spotify/now-listening',
-    jsonFetcher,
-    {
-      fallbackData: { nowListening: initial },
-      revalidateOnMount: true,
-      revalidateOnFocus: true,
-      refreshInterval: 60_000,
-    },
-  );
-
-  const item = data?.nowListening ?? null;
+  const item = useNowListening(initial);
 
   if (!item) {
     return (
