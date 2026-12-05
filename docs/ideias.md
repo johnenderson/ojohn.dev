@@ -10,9 +10,15 @@ fluxo do EGM descrito no [CLAUDE.md](../CLAUDE.md).
 
 ## Restrições que valem para todas
 
-- **Histórico de música:** o Spotify só devolve as últimas 50 faixas
-  (`recently-played`) e não aceita período de datas. Qualquer ideia que precise
-  de histórico tem que guardá-lo por conta própria.
+- **Histórico de música:** o único endpoint de histórico da Web API é o
+  `recently-played`, que devolve no máximo 50 faixas por chamada e aceita só um
+  cursor (`after` ou `before`, nunca os dois). A documentação não diz até quando
+  ele volta no tempo, mas na prática ele não passa das últimas ~50 reproduções.
+  Ele também não inclui episódios de podcast. O `top/{type}` mede afinidade em
+  janelas fixas (~4 semanas, ~6 meses, ~1 ano), sem contagem de plays. Qualquer
+  ideia que precise de histórico tem que guardá-lo por conta própria. Para
+  preencher o passado, o "histórico estendido de streaming" da exportação de
+  dados da conta (pedido manual, não é API) traz o histórico completo em JSON.
 - **Privacidade:** o colofão promete "sem analytics, anúncios ou cookies".
   Ideias que guardam dados de quem visita precisam caber nessa promessa ou
   mudá-la explicitamente, e atualizar o colofão no mesmo PR.
