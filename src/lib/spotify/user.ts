@@ -13,16 +13,23 @@ import type { LastfmArtist, LastfmStats, LastfmTrack } from '@/types/Lastfm';
 
 const SPOTIFY_TOKEN_URL = 'https://accounts.spotify.com/api/token';
 const SPOTIFY_API_URL = 'https://api.spotify.com/v1';
-const DEFAULT_PROFILE_URL = 'https://open.spotify.com';
+export const DEFAULT_PROFILE_URL = 'https://open.spotify.com';
 
 // Tokens de acesso duram 1h; renovamos com folga.
 const TOKEN_TTL_MS = 50 * 60 * 1000;
 // Cota do modo desenvolvimento é limitada: visitantes simultâneos
 // compartilham a mesma resposta por alguns segundos.
-const PLAYER_REVALIDATE_SECONDS = 30;
-const TOP_REVALIDATE_SECONDS = 60 * 60;
+export const PLAYER_REVALIDATE_SECONDS = 30;
+export const TOP_REVALIDATE_SECONDS = 60 * 60;
 
-type SpotifyImage = { url?: string; width?: number; height?: number };
+/**
+ * URL única do "tocando agora": pede também episódios para que a lista de
+ * músicas e a seção de podcasts compartilhem a mesma entrada de cache.
+ */
+export const CURRENTLY_PLAYING_PATH =
+  '/me/player/currently-playing?additional_types=track,episode';
+
+export type SpotifyImage = { url?: string; width?: number; height?: number };
 
 type SpotifyApiTrack = {
   name?: string;
@@ -37,10 +44,11 @@ type SpotifyApiArtist = {
   images?: SpotifyImage[];
 };
 
-type CurrentlyPlayingResponse = {
+export type CurrentlyPlayingResponse<Item = SpotifyApiTrack> = {
   is_playing?: boolean;
   currently_playing_type?: string;
-  item?: SpotifyApiTrack | null;
+  progress_ms?: number | null;
+  item?: Item | null;
 };
 
 type RecentlyPlayedResponse = {
@@ -116,7 +124,7 @@ export const getSpotifyUserAccessToken = async (): Promise<string | null> => {
 };
 
 /** Chama a Web API como o usuário. 204 (nada tocando) vira `null`. */
-const fetchSpotifyUser = async <T>(
+export const fetchSpotifyUser = async <T>(
   path: string,
   revalidate: number,
 ): Promise<T | null> => {
@@ -142,12 +150,12 @@ const fetchSpotifyUser = async <T>(
   return (await response.json()) as T;
 };
 
-const getLargestImage = (images: SpotifyImage[] | undefined) =>
+export const getLargestImage = (images: SpotifyImage[] | undefined) =>
   [...(images ?? [])].sort((a, b) => (b.width ?? 0) - (a.width ?? 0))[0]?.url ??
   null;
 
 // Para a capa de 56px da lista, a menor imagem acima de 64px basta.
-const getCoverImage = (images: SpotifyImage[] | undefined) => {
+export const getCoverImage = (images: SpotifyImage[] | undefined) => {
   const sorted = [...(images ?? [])].sort(
     (a, b) => (a.width ?? 0) - (b.width ?? 0),
   );
@@ -182,11 +190,12 @@ const mapTrack = (
 
 export async function getSpotifyNowPlaying(): Promise<LastfmTrack | null> {
   const data = await fetchSpotifyUser<CurrentlyPlayingResponse>(
-    '/me/player/currently-playing',
+    CURRENTLY_PLAYING_PATH,
     PLAYER_REVALIDATE_SECONDS,
   );
 
-  // Pausado, podcast ou anúncio: não conta como "ouvindo agora".
+  // Pausado, podcast ou anúncio: não conta como "ouvindo agora" das músicas
+  // (episódios aparecem na seção "Nos fones", via `listening.ts`).
   if (!data?.is_playing || data.currently_playing_type !== 'track') return null;
   if (!data.item) return null;
 

@@ -6,6 +6,7 @@ import {
   faBullseye,
   faCode,
   faGamepad,
+  faPodcast,
 } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { Metadata } from 'next';
@@ -19,9 +20,12 @@ import {
   ActivityFeed,
   ArtistCard,
   CodingRhythm,
+  CoverCard,
+  EpisodeProgressList,
   GameCard,
   LanguageStack,
   LolLiveGame,
+  NowListeningCard,
   NowSummary,
   type NowSummaryItem,
   RadarCard,
@@ -36,6 +40,10 @@ import {
 import { getLolLiveGame } from '@/lib/lol';
 import { getMusicProvider, getRecentStats, getTopArtists } from '@/lib/music';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
+import {
+  getSpotifyListeningLibrary,
+  getSpotifyNowListening,
+} from '@/lib/spotify/listening';
 import { getSteamGames } from '@/lib/steam';
 
 const NOW_TITLE = 'Fazendo agora';
@@ -47,6 +55,8 @@ const CODE_DESCRIPTION =
   'Meus padrões de commit, a stack que mais uso e o que andei publicando no GitHub.';
 const LISTENING_DESCRIPTION =
   'Sou um músico enferrujado, que continua amando música. Aqui ficam alguns rastros do que grudou no ouvido.';
+const HEADPHONES_DESCRIPTION =
+  'Nem tudo nos fones é música: podcasts que acompanho, episódios pela metade e os audiolivros da estante.';
 const PLAYING_DESCRIPTION =
   'Às vezes eu sumo em algum jogo por uns dias. Aqui ficam os que andei jogando mais.';
 const MATHEUS_FIDELIS_BLOG_URL = 'https://fidelissauro.dev/';
@@ -114,24 +124,37 @@ const getBusiestWeekday = (rhythm: number[] | null | undefined) => {
 };
 
 export default async function NowPage() {
-  const [lastfm, artists, dev, steam, starred, lolLiveGame] = await Promise.all(
-    [
-      getRecentStats().catch(() => ({
-        nowPlaying: null,
-        lastPlayed: null,
-        tracks: [],
-      })),
-      getTopArtists().catch(() => []),
-      getGithubDev().catch(() => null),
-      getSteamGames().catch(() => ({
-        games: [],
-        source: 'recent' as const,
-        updatedAt: null,
-      })),
-      getGithubStarred().catch(() => []),
-      getLolLiveGame().catch(() => null),
-    ],
-  );
+  const [
+    lastfm,
+    artists,
+    dev,
+    steam,
+    starred,
+    lolLiveGame,
+    nowListening,
+    listeningLibrary,
+  ] = await Promise.all([
+    getRecentStats().catch(() => ({
+      nowPlaying: null,
+      lastPlayed: null,
+      tracks: [],
+    })),
+    getTopArtists().catch(() => []),
+    getGithubDev().catch(() => null),
+    getSteamGames().catch(() => ({
+      games: [],
+      source: 'recent' as const,
+      updatedAt: null,
+    })),
+    getGithubStarred().catch(() => []),
+    getLolLiveGame().catch(() => null),
+    getSpotifyNowListening().catch(() => null),
+    getSpotifyListeningLibrary().catch(() => ({
+      inProgress: [],
+      shows: [],
+      audiobooks: [],
+    })),
+  ]);
 
   const hasDevData = Boolean(
     dev && (dev.rhythm || dev.languages.length > 0 || dev.activity.length > 0),
@@ -150,6 +173,13 @@ export default async function NowPage() {
   const starsUrl = `https://github.com/${getGithubUsername()}?tab=stars`;
 
   const currentTrack = lastfm.nowPlaying ?? lastfm.lastPlayed;
+  const nowEpisode = nowListening?.type === 'episode' ? nowListening : null;
+  const hasListeningLibrary =
+    listeningLibrary.inProgress.length > 0 ||
+    listeningLibrary.shows.length > 0 ||
+    listeningLibrary.audiobooks.length > 0;
+  const hasListeningCovers =
+    listeningLibrary.shows.length > 0 || listeningLibrary.audiobooks.length > 0;
   const busiestWeekday = getBusiestWeekday(dev?.rhythm);
   const topGame = steam.games[0];
 
@@ -169,7 +199,14 @@ export default async function NowPage() {
       href: '#codigo',
     });
   }
-  if (currentTrack) {
+  if (nowEpisode) {
+    summary.push({
+      label: 'Ouvindo agora',
+      value: nowEpisode.name,
+      detail: nowEpisode.subtitle,
+      href: '#nos-fones',
+    });
+  } else if (currentTrack) {
     summary.push({
       label: currentTrack.nowPlaying ? 'Ouvindo agora' : 'Última faixa',
       value: currentTrack.name,
@@ -379,6 +416,116 @@ export default async function NowPage() {
               </Link>
             </div>
           </section>
+
+          {hasListeningLibrary || nowListening ? (
+            <section
+              id="nos-fones"
+              aria-labelledby="headphones-title"
+              className="scroll-mt-24 border-b border-site-border-subtle py-16"
+            >
+              <SectionHeader
+                icon={
+                  <FontAwesomeIcon
+                    icon={faPodcast}
+                    aria-hidden="true"
+                    className="size-4"
+                  />
+                }
+                id="headphones-title"
+                title="Nos fones"
+                subtitle={HEADPHONES_DESCRIPTION}
+                updatedAt={renderedAt}
+              />
+
+              <div
+                className={`grid gap-12 ${
+                  hasListeningCovers ? 'lg:grid-cols-[1fr_32rem]' : ''
+                }`}
+              >
+                <div className="flex min-w-0 flex-col gap-10">
+                  <section aria-labelledby="now-listening-title">
+                    <h3
+                      id="now-listening-title"
+                      className="m-0 mb-5 text-lg font-bold text-site-foreground"
+                    >
+                      Ouvindo agora
+                    </h3>
+                    <div className="max-w-md">
+                      <NowListeningCard initial={nowListening} />
+                    </div>
+                  </section>
+
+                  {listeningLibrary.inProgress.length > 0 && (
+                    <section aria-labelledby="in-progress-title">
+                      <h3
+                        id="in-progress-title"
+                        className="m-0 mb-5 text-lg font-bold text-site-foreground"
+                      >
+                        Em andamento
+                      </h3>
+                      <EpisodeProgressList
+                        episodes={listeningLibrary.inProgress}
+                      />
+                    </section>
+                  )}
+                </div>
+
+                {hasListeningCovers && (
+                  <div className="flex min-w-0 flex-col gap-10">
+                    {listeningLibrary.audiobooks.length > 0 && (
+                      <section aria-labelledby="audiobooks-title">
+                        <h3
+                          id="audiobooks-title"
+                          className="m-0 mb-5 text-lg font-bold text-site-foreground"
+                        >
+                          Na estante
+                        </h3>
+                        <div className="grid grid-cols-3 gap-3">
+                          {listeningLibrary.audiobooks.map((book, index) => (
+                            <CoverCard
+                              key={book.id}
+                              item={book}
+                              index={index}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                    {listeningLibrary.shows.length > 0 && (
+                      <section aria-labelledby="shows-title">
+                        <h3
+                          id="shows-title"
+                          className="m-0 mb-5 text-lg font-bold text-site-foreground"
+                        >
+                          Programas que acompanho
+                        </h3>
+                        <div className="grid grid-cols-3 gap-3">
+                          {listeningLibrary.shows.map((show, index) => (
+                            <CoverCard
+                              key={show.id}
+                              item={show}
+                              index={index}
+                            />
+                          ))}
+                        </div>
+                      </section>
+                    )}
+
+                    <p className="m-0 inline-flex items-center gap-1.5 self-start rounded-full border border-site-border-subtle px-2.5 py-1 text-xs font-medium text-site-body-muted">
+                      <FontAwesomeIcon
+                        icon={faSpotify}
+                        aria-label="Spotify"
+                        role="img"
+                        className="text-sm text-[#1DB954]"
+                      />
+                      Dados via Spotify
+                    </p>
+                  </div>
+                )}
+              </div>
+            </section>
+          ) : null}
 
           <section
             id="jogos"
