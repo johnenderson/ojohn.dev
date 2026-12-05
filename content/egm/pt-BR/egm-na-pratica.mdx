@@ -1,0 +1,149 @@
+---
+title: "Elephant-Goldfish na prática: 22 achados numa seção de badges"
+description: "Como usei o Elephant-Goldfish Model para desenhar e revisar uma seção pequena do meu site, o que os revisores sem contexto encontraram em seis rodadas e quando o método compensa."
+date: "2026-12-05"
+likesId: "egm7rk2p"
+icon: "/egm/icon.webp"
+tags: ["ia", "claude-code", "code-review", "nextjs", "side-project"]
+coverImage:
+  src: "/egm/cover.webp"
+  width: 1200
+  height: 630
+  alt: "Um elefante alimenta um documento de design no centro, revisado por três peixinhos sem memória, um deles apontando em laranja uma linha com problema"
+---
+
+A tarefa parecia pequena: mostrar meus badges do Credly na página [Sobre mim](/me). Uma busca no servidor, um parser, uns cards e uma linha no colofão.
+
+Ela passou por seis rodadas de revisão, gerou 22 achados e terminou com 21 deles corrigidos. Alguns eram bobos. Outros teriam ido para produção sem ninguém perceber.
+
+Vale um contexto antes de seguir: não sou desenvolvedor frontend. Minha área é o backend, e este site é onde me aventuro com Next.js para escrever e contar um pouco sobre mim e minhas experiências. Boa parte do que apareceu nas revisões estava justamente no terreno que eu menos conheço.
+
+Este texto conta como usei o [Elephant-Goldfish Model](https://github.com/google/elephant-goldfish-model) nessa tarefa, o que ele pegou e onde ele custou mais do que devia.
+
+## O que é o Elephant-Goldfish
+
+O EGM é um plugin open source para assistentes de código, como o Claude Code e o Codex. A ideia cabe em três papéis:
+
+- **O elefante** tem a memória da conversa e do projeto. Ele escreve o design.
+- **Os peixinhos** chegam sem memória nenhuma. Leem só o documento e o código e tentam derrubar o design.
+- **Você** decide os trade-offs e aprova antes de qualquer linha ser escrita.
+
+O ponto forte é o peixinho. Quem escreveu o plano sabe o que quis dizer e lê o que pensou, não o que escreveu. Um revisor sem contexto não tem esse atalho: se uma premissa não está no documento ou no código, para ele ela não existe.
+
+No Claude Code, a instalação é:
+
+```sh
+claude plugin marketplace add google/elephant-goldfish-model
+claude plugin install egm@egm
+```
+
+## Como uso aqui no site
+
+O plugin tem dois caminhos. O completo (`/egm:egm-brainstorm`, `/egm:egm-draft` e `/egm:egm-review`) usa de 7 a 10 revisores e fica para features grandes. Para mudanças pequenas e bugs existe o `/egm:egm-lite`, que é o que uso quase sempre.
+
+O lite anda por comandos curtos, um de cada vez, e para depois de cada um:
+
+1. **`/egm:egm-lite <pedido>`**: o elefante lê o código e questiona o pedido antes de propor qualquer coisa.
+2. **`checklist`**: ele escreve o plano em `egm_lite_checklist.md`, com alvos, verificações, riscos e o que fica fora do escopo.
+3. **`goldfish`**: um subagente novo, sem a conversa, revisa o checklist.
+4. **`exec`**: só aqui o código muda.
+5. **`goldfish`** de novo: agora o peixinho revisa o diff.
+
+Cada achado vem com uma prioridade, de `[P0]` (bloqueia) a `[P3]` (detalhe). O elefante responde a cada um com **PROPOSE FIX** ou **CONTEST**, e eu decido. A rodada só termina com `[✅ LGTM]` quando o revisor não acha mais nada.
+
+Duas regras tornam isso útil no dia a dia. O elefante não escreve código antes do `exec`, e, aqui no projeto, o checklist fica fora do git, em `.dev/egm/`. Ele é o registro do raciocínio, não um documento para manter.
+
+## O caso: badges do Credly no /me
+
+O pedido era este. O Credly publica um JSON com os badges de cada perfil. O servidor busca esse JSON uma vez por dia, as imagens passam pelo otimizador do Next e nenhum script do Credly roda no navegador de quem visita. Treinamento não pode aparecer como certificação. Se o Credly cair, a página continua de pé.
+
+O resultado ficou assim:
+
+<Image
+  src="/egm/egm-na-pratica/me-badges.png"
+  alt="Seção Badges e certificações da página Sobre mim, com seis cards de treinamentos do Itaú Unibanco e duas metas em cinza: AWS Solutions Architect Associate e Datadog Fundamentals"
+  caption="A seção pronta: treinamentos do Credly e, embaixo, as próximas metas em cinza."
+/>
+
+Chegar nisso levou seis rodadas.
+
+### Rodadas 1 e 2: o plano
+
+As duas primeiras revisões leram só o checklist. Foram 11 achados, e dois eu não teria visto sozinho.
+
+O primeiro foi a data. O plano validava `issued_at_date` com `Date.parse`, que parece suficiente até você testar:
+
+```js
+new Date(Date.parse('2026-02-30')).toISOString();
+// '2026-03-02T00:00:00.000Z'
+```
+
+O V8 não rejeita 30 de fevereiro. Ele empurra a data para 2 de março. A correção foi validar por ida e volta: a data só vale se voltar igual depois de passar pelo `toISOString`.
+
+O segundo foi o SVG. O `next/image` serve arquivos `.svg` sem otimizar, direto da origem. Um badge em SVG faria o navegador de quem visita falar com o Credly, que era justamente o que o design prometia evitar. Hoje nenhum badge é SVG, mas nada garante isso. O parser passou a descartar esses badges.
+
+### Rodadas 3 e 4: o timeout que não era
+
+Depois do `exec`, as revisões passaram a ler o diff. A rodada 3 encontrou um problema do Next: ao revalidar uma entrada vencida do cache de fetch, ele descarta o `signal` da requisição. O `AbortSignal.timeout(5000)` simplesmente sumia.
+
+A correção foi um `Promise.race` com um `setTimeout`. A página parava de esperar o Credly depois de 5 segundos, e o teste manual confirmou.
+
+A rodada 4 mostrou que a correção estava errada:
+
+<Image
+  src="/egm/egm-na-pratica/rodada-4.png"
+  alt="Trecho do checklist do EGM com os três achados da rodada 4, o primeiro marcado como P1 sobre o Promise.race e o waitUntil da Vercel"
+  caption="A rodada 4: a correção da rodada anterior escondia o problema em vez de resolver."
+/>
+
+O `Promise.race` liberava a renderização, mas o fetch perdedor continuava vivo, sem timeout, numa fila de revalidações pendentes. O build e o `waitUntil` da Vercel esperam essa fila terminar. Com o Credly lento, cada build ficaria parado até 300 segundos.
+
+Esse achado veio de ler o código do Next em `node_modules`, linha por linha. Eu não teria feito isso para uma seção de badges, e nem saberia por onde começar. A solução foi trocar o cache de fetch pelo `unstable_cache`, com o fetch em `no-store`. Sem entrada no cache de fetch, o Next não tem o que revalidar e não descarta o `signal`.
+
+Para confirmar, rodei um build de produção com o cache vencido e um servidor falso que demorava 15 segundos. O build terminou em 30 segundos, contra 37 do build anterior, e o `/me` saiu com os badges antigos.
+
+### Rodada 5: a falha silenciosa
+
+<Image
+  src="/egm/egm-na-pratica/rodada-5.png"
+  alt="Trecho do checklist do EGM com os cinco achados da rodada 5, incluindo um CONTEST sobre mudança de permissão de arquivos"
+  caption="A rodada 5, com o único achado contestado."
+/>
+
+O primeiro achado é sutil. Quando a revalidação em segundo plano falha, o `unstable_cache` engole o erro e devolve a lista antiga. Para quem visita, isso é ótimo. Para mim, é um problema, porque o log ficava limpo e eu nunca saberia que o Credly estava falhando havia semanas. O aviso passou para dentro da função cacheada, antes de o erro ser engolido.
+
+O quinto achado foi o único contestado. O revisor apontou dois arquivos com a permissão alterada no diff. Isso só aparecia no git do Windows. O git do WSL, que é o que faz os commits, não mostrava nada. O elefante respondeu com CONTEST e a evidência, e o achado não voltou.
+
+### Rodada 6: LGTM
+
+A sexta revisão leu o diff final e não achou nada. Só então o PR foi aberto.
+
+## O que não foi tão bom
+
+**Custo.** Seis rodadas para uma seção de página é muito. Cada peixinho começa do zero, relê o checklist e o código e gasta tokens e minutos com isso. Numa tarefa maior, o caminho completo, com 7 a 10 revisores, custaria várias vezes mais.
+
+**Ruído.** Alguns achados eram sobre o próprio checklist, como anotações desatualizadas ou alvos que contradiziam o código. Eles mantêm o registro honesto, mas não mudam o que vai para produção.
+
+**Limite do revisor.** O peixinho só verifica o que consegue ler ou rodar. A última verificação do checklist, confirmar que o Credly não bloqueia os IPs da Vercel, só dá para fazer no preview do PR. Nenhuma rodada de revisão substitui isso.
+
+**Uma correção errada passou por uma rodada.** O `Promise.race` foi aprovado como correção na rodada 3 e só caiu na 4. O método pegou o erro, mas não de primeira.
+
+## Quando vale usar
+
+Para texto, estilo ou um ajuste óbvio, não uso. A revisão custa mais do que o erro que ela poderia pegar.
+
+Para uma mudança pequena que toca dados externos, cache ou comportamento do framework, o `egm-lite` se pagou. Os achados que importaram aqui eram desse tipo: datas que o JavaScript aceita sem reclamar, um otimizador que deixa passar SVG, um framework que descarta um `signal` em silêncio. São premissas que eu tinha certeza que estavam certas, e por isso não iria conferir.
+
+Isso pesa ainda mais fora da sua área. No backend, sei onde procurar quando um timeout some. No Next.js, ainda estou aprendendo onde ficam essas armadilhas, e um revisor que lê o código do framework sem pressa cobre parte dessa distância.
+
+## Fechando
+
+O que mais me convenceu não foi o número de achados. Foi ver um revisor sem nenhum contexto derrubar uma correção que eu já tinha testado e dado como resolvida.
+
+Um revisor que não sabe o que você quis dizer só pode ler o que você escreveu. Às vezes, é isso que falta.
+
+## Referências
+
+- [Elephant-Goldfish Model no GitHub](https://github.com/google/elephant-goldfish-model)
+- [Site do Elephant-Goldfish Model](https://egm.dev)
+- [Documentação do `unstable_cache` no Next.js](https://nextjs.org/docs/app/api-reference/functions/unstable_cache)
