@@ -18,11 +18,17 @@ const jsonFetcher = (url: string): Promise<NowListeningResponse> =>
     return response.json();
   });
 
+const TYPE_LABEL: Record<SpotifyNowListening['type'], string> = {
+  track: 'Música',
+  episode: 'Podcast',
+  chapter: 'Audiolivro',
+};
+
 const CARD_CLASS =
   'rounded-md border border-site-border-muted bg-site-card p-4 sm:p-5';
 
 /**
- * Card "Ouvindo agora": música OU episódio de podcast. Como a /now usa ISR,
+ * Card "Ouvindo agora": música, podcast ou audiolivro. Como a /now usa ISR,
  * o dado do servidor é só o estado inicial; o cliente reconsulta a cada
  * minuto, no mesmo ritmo da lista de faixas e do selo da navbar.
  */
@@ -48,16 +54,19 @@ export const NowListeningCard = ({
     return (
       <div className={CARD_CLASS}>
         <p className="m-0 text-site-body-muted">
-          Fones em silêncio agora. Quando tiver música ou podcast tocando,
-          aparece aqui.
+          Fones em silêncio agora. Quando tiver música, podcast ou audiolivro
+          tocando, aparece aqui.
         </p>
       </div>
     );
   }
 
-  const isEpisode = item.type === 'episode';
+  // Música passa rápido e o card só reconsulta a cada minuto: barra só para
+  // episódio e capítulo, que duram o bastante para ela fazer sentido.
   const hasProgress =
-    isEpisode && item.progressMs !== null && item.durationMs !== null;
+    item.type !== 'track' &&
+    item.progressMs !== null &&
+    item.durationMs !== null;
 
   return (
     <Link
@@ -83,7 +92,7 @@ export const NowListeningCard = ({
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="m-0 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-site-body-muted">
           <LiveDot className="size-2" />
-          {isEpisode ? 'Podcast' : 'Música'}
+          {TYPE_LABEL[item.type]}
         </p>
         <p className="m-0 truncate font-bold leading-5 text-site-foreground transition-colors group-hover:text-site-primary-hover">
           {item.name}

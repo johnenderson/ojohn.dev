@@ -22,6 +22,7 @@ import {
   CodingRhythm,
   CoverCard,
   EpisodeProgressList,
+  EpisodeQueueList,
   GameCard,
   LanguageStack,
   LolLiveGame,
@@ -151,6 +152,7 @@ export default async function NowPage() {
     getSpotifyNowListening().catch(() => null),
     getSpotifyListeningLibrary().catch(() => ({
       inProgress: [],
+      queue: [],
       shows: [],
       audiobooks: [],
     })),
@@ -173,13 +175,19 @@ export default async function NowPage() {
   const starsUrl = `https://github.com/${getGithubUsername()}?tab=stars`;
 
   const currentTrack = lastfm.nowPlaying ?? lastfm.lastPlayed;
-  const nowEpisode = nowListening?.type === 'episode' ? nowListening : null;
+  // Podcast ou audiolivro tocando ganha o destaque do resumo (música já
+  // aparece pela lista de faixas).
+  const nowEpisode =
+    nowListening && nowListening.type !== 'track' ? nowListening : null;
   const hasListeningLibrary =
     listeningLibrary.inProgress.length > 0 ||
+    listeningLibrary.queue.length > 0 ||
     listeningLibrary.shows.length > 0 ||
     listeningLibrary.audiobooks.length > 0;
-  const hasListeningCovers =
-    listeningLibrary.shows.length > 0 || listeningLibrary.audiobooks.length > 0;
+  const hasListeningSidebar =
+    listeningLibrary.queue.length > 0 ||
+    listeningLibrary.shows.length > 0 ||
+    listeningLibrary.audiobooks.length > 0;
   const busiestWeekday = getBusiestWeekday(dev?.rhythm);
   const topGame = steam.games[0];
 
@@ -439,7 +447,7 @@ export default async function NowPage() {
 
               <div
                 className={`grid gap-12 ${
-                  hasListeningCovers ? 'lg:grid-cols-[1fr_32rem]' : ''
+                  hasListeningSidebar ? 'lg:grid-cols-[1fr_32rem]' : ''
                 }`}
               >
                 <div className="flex min-w-0 flex-col gap-10">
@@ -470,7 +478,7 @@ export default async function NowPage() {
                   )}
                 </div>
 
-                {hasListeningCovers && (
+                {hasListeningSidebar && (
                   <div className="flex min-w-0 flex-col gap-10">
                     {listeningLibrary.audiobooks.length > 0 && (
                       <section aria-labelledby="audiobooks-title">
@@ -509,6 +517,18 @@ export default async function NowPage() {
                             />
                           ))}
                         </div>
+                      </section>
+                    )}
+
+                    {listeningLibrary.queue.length > 0 && (
+                      <section aria-labelledby="queue-title">
+                        <h3
+                          id="queue-title"
+                          className="m-0 mb-5 text-lg font-bold text-site-foreground"
+                        >
+                          Na fila
+                        </h3>
+                        <EpisodeQueueList episodes={listeningLibrary.queue} />
                       </section>
                     )}
 

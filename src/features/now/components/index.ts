@@ -3,7 +3,7 @@ export { ArtistCard } from './ArtistCard';
 export { CardTooltip } from './CardTooltip';
 export { CodingRhythm } from './CodingRhythm';
 export { CoverCard } from './CoverCard';
-export { EpisodeProgressList } from './EpisodeProgressList';
+export { EpisodeProgressList, EpisodeQueueList } from './EpisodeList';
 export { GameCard } from './GameCard';
 export { LanguageStack } from './LanguageStack';
 export { LolChampionCard } from './LolChampionCard';

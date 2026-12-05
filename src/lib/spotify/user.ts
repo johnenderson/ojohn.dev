@@ -150,6 +150,28 @@ export const fetchSpotifyUser = async <T>(
   return (await response.json()) as T;
 };
 
+/**
+ * Só o status HTTP de uma chamada como o usuário — para perguntar "este id
+ * existe aqui?" sem tratar 404 como erro. `null` sem credenciais.
+ */
+export const fetchSpotifyUserStatus = async (
+  path: string,
+  revalidate: number,
+): Promise<number | null> => {
+  const token = await getSpotifyUserAccessToken();
+
+  if (!token) return null;
+
+  const response = await fetch(`${SPOTIFY_API_URL}${path}`, {
+    headers: { Authorization: `Bearer ${token}` },
+    next: { revalidate },
+  });
+
+  await response.body?.cancel();
+
+  return response.status;
+};
+
 export const getLargestImage = (images: SpotifyImage[] | undefined) =>
   [...(images ?? [])].sort((a, b) => (b.width ?? 0) - (a.width ?? 0))[0]?.url ??
   null;
