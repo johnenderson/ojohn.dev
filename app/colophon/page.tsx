@@ -20,6 +20,7 @@ import {
   faCodeBranch,
   faDog,
   faFileLines,
+  faFish,
   faFont,
   faHighlighter,
   faImage,
@@ -288,6 +289,12 @@ const workflow: Item[] = [
     href: 'https://github.com/Fission-AI/OpenSpec',
     icon: faFileLines,
     desc: 'onde as mudanças maiores começam, como proposta.',
+  },
+  {
+    name: 'Elephant-Goldfish Model',
+    href: 'https://github.com/google/elephant-goldfish-model',
+    icon: faFish,
+    desc: 'revisores sem contexto leem o design antes de eu implementar.',
   },
   {
     name: 'Husky',

@@ -41,15 +41,15 @@ demais.
 Tudo o que a página afirma precisa bater com o código. Confira antes de
 escrever, principalmente:
 
-| Mudou isto                                     | Revise                       |
-| ---------------------------------------------- | ---------------------------- |
-| Dependências em `package.json`                 | Stack                        |
-| Hospedagem, DNS, Redis                         | Hospedagem                   |
-| Integrações em `src/lib/` e `app/api/`         | APIs de terceiros            |
-| Fontes em `app/layout.tsx`                     | Stack (IBM Plex, Geist Mono) |
-| Analytics, cookies, `localStorage`, Redis      | Privacidade                  |
-| Husky, SonarCloud, OpenSpec, ferramentas de IA | Desenvolvimento              |
-| `LICENSE`, `LICENSE-content`, ícones, fontes   | Licenças e créditos          |
+| Mudou isto                                          | Revise                       |
+| --------------------------------------------------- | ---------------------------- |
+| Dependências em `package.json`                      | Stack                        |
+| Hospedagem, DNS, Redis                              | Hospedagem                   |
+| Integrações em `src/lib/` e `app/api/`              | APIs de terceiros            |
+| Fontes em `app/layout.tsx`                          | Stack (IBM Plex, Geist Mono) |
+| Analytics, cookies, `localStorage`, Redis           | Privacidade                  |
+| Husky, SonarCloud, OpenSpec, EGM, ferramentas de IA | Desenvolvimento              |
+| `LICENSE`, `LICENSE-content`, ícones, fontes        | Licenças e créditos          |
 
 A seção de Privacidade é a mais sensível: se entrar analytics, cookie ou
 qualquer dado novo guardado de quem visita, ela precisa mudar no mesmo PR.
