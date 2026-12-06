@@ -20,6 +20,12 @@ describe('Contato', () => {
     // O Discord é só o @ em texto: não há link de perfil por nome de usuário.
     cy.contains('main li', 'Discord').should('contain.text', '@johnenderson');
     cy.get('main a[href*="discord."]').should('not.exist');
+    cy.get('main a[href="https://github.com/johnenderson"]').should('exist');
+    cy.get('main a[href="https://www.instagram.com/johnenderson"]').should(
+      'exist',
+    );
+    // O feed abre na mesma aba: não é página do app nem link externo.
+    cy.get('main a[href="/rss.xml"]').should('not.have.attr', 'target');
   });
 
   it('copia o e-mail e avisa', () => {
@@ -67,10 +73,12 @@ describe('Contato', () => {
       .should('contain.text', 'Não consegui copiar');
   });
 
-  it('mostra a call como "em breve", sem link', () => {
+  it('mostra a call como "em breve", sem ação', () => {
     cy.visit('/contact');
-    cy.contains('li', 'Call').should('contain.text', 'Em breve');
-    cy.contains('a', 'Call').should('not.exist');
+    cy.contains('button', 'Agende uma call comigo')
+      .should('have.attr', 'aria-disabled', 'true')
+      .and('contain.text', 'em breve');
+    cy.contains('a', 'Agende uma call comigo').should('not.exist');
   });
 
   it('entra no sitemap', () => {
@@ -79,12 +87,17 @@ describe('Contato', () => {
       .should('match', /<loc>[^<]*\/contact<\/loc>/);
   });
 
-  it('tem um h1 e a seção "Outros canais" como h2', () => {
+  it('tem um h1 e as duas seções como h2', () => {
     cy.visit('/contact');
     cy.get('main h1').should('have.length', 1).and('have.text', 'Contato');
     cy.get('main h2')
-      .should('have.length', 1)
-      .and('contain.text', 'Outros canais');
+      .should('have.length', 2)
+      .then(($h2) => {
+        expect($h2.map((_, el) => el.textContent).get()).to.deep.eq([
+          'Sobre trabalho',
+          'Qualquer outro assunto',
+        ]);
+      });
   });
 
   it('declara título, canonical e imagem de prévia', () => {
