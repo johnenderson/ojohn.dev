@@ -313,7 +313,7 @@ const workflow: Item[] = [
     name: 'Cypress',
     href: 'https://www.cypress.io',
     icon: cypressLogo,
-    desc: 'testa no navegador os cliques e o foco de teclado do site.',
+    desc: 'testa no navegador os cliques e o foco de teclado das páginas principais.',
   },
   {
     name: 'SonarCloud',

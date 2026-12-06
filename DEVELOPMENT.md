@@ -54,6 +54,13 @@ that list changes. The Spotify app needs the redirect URI
 
 After changing `.env.local`, restart the dev server (Next reads env at boot).
 
+Build and test variables. They don't go in `.env.local`:
+
+| Variable                 | Where                       | Purpose                                                                                                               |
+| ------------------------ | --------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `CYPRESS_INSTALL_BINARY` | Vercel project (`0`)        | Skips the Cypress binary download on `yarn install`; deploys never run Cypress (see "E2E Tests")                      |
+| `E2E_ERROR_ROUTE`        | `yarn e2e:serve` only (`1`) | Turns on `/error-test` in the production build for the E2E tests (see "Development-only Routes"); never set on Vercel |
+
 ## Commands
 
 | Command               | Description                                    |
