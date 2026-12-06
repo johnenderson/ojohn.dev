@@ -509,13 +509,14 @@ html.light[data-palette='teal'] {
     color-mix(in srgb, var(--site-foreground) 8%, transparent);
 }
 
+/* focus-within: o foco fica no link do título (ou numa tag), não no card. */
 .article-card-glass:hover,
-.article-card-glass:focus-visible {
+.article-card-glass:focus-within {
   border-color: color-mix(in srgb, var(--site-primary) 62%, var(--site-border));
 }
 
 .article-card-glass:hover::before,
-.article-card-glass:focus-visible::before {
+.article-card-glass:focus-within::before {
   opacity: 1;
 }
 

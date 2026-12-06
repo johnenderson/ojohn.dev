@@ -1,7 +1,9 @@
 import Image from 'next/image';
-import { FC } from 'react';
+import Link from 'next/link';
+import { FC, ReactNode } from 'react';
 
 import { ArticleIcon } from '@/base/article/ArticleIcon/ArticleIcon';
+import { TagLink } from '@/base/article/TagLink';
 import { CalendarIcon, ClockIcon } from '@/base/article/icons';
 import { Card } from '@/base/components/Card';
 import { formatArticleDate } from '@/features/articles/lib/articles';
@@ -41,6 +43,30 @@ const CardCover = ({ cover, title }: { cover: string; title: string }) => (
   />
 );
 
+/**
+ * Link do artigo no título, esticado por um ::after para cobrir o card todo.
+ * O card não é mais um <a> porque as tags dentro dele também são links (para
+ * o filtro do blog), e um link não pode conter outro. O ::after é posicionado
+ * em relação ao .article-card-content, então `inset` precisa desfazer o
+ * padding do card para chegar até a borda dele.
+ */
+const TitleLink = ({
+  children,
+  href,
+  inset,
+}: {
+  children: ReactNode;
+  href: string;
+  inset: string;
+}) => (
+  <Link
+    href={href}
+    className={`text-inherit no-underline after:absolute after:z-[1] focus-visible:outline-none ${inset}`}
+  >
+    {children}
+  </Link>
+);
+
 const MetaLine = ({
   datetime,
   formattedDate,
@@ -63,16 +89,20 @@ const MetaLine = ({
   </div>
 );
 
-// As tags ficam dentro do link do card, então são texto simples: com cara de
-// chip pareciam um filtro, e o clique abria o artigo. Quem filtra é o TagFilter
-// do topo da página /blog.
+// Mesmas tags do topo do artigo: links para o blog filtrado. Ficam acima do
+// link esticado do título (z-[2]) para receberem o clique.
 const TagList = ({ tags }: { tags: string[] }) => (
-  <ul className="mt-3 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 font-mono text-xs text-site-body-muted">
+  <ul className="relative z-[2] mt-3 flex list-none flex-wrap gap-2 p-0">
     {tags.slice(0, 4).map((tag) => (
-      <li key={tag}>#{tag}</li>
+      <li key={tag}>
+        <TagLink tag={tag} />
+      </li>
     ))}
   </ul>
 );
+
+const titleClassName =
+  'm-0 text-site-foreground transition-colors group-hover:text-site-primary';
 
 export const ArticleListItem: FC<PostPropType> = ({
   cover,
@@ -93,11 +123,7 @@ export const ArticleListItem: FC<PostPropType> = ({
   if (variant === 'hero') {
     return (
       <li>
-        <Card
-          href={link}
-          interactive
-          className="article-card-glass group p-4 focus-visible:outline-none sm:p-5"
-        >
+        <Card interactive className="article-card-glass group p-4 sm:p-5">
           <div
             className={`article-card-content grid gap-5 ${
               cover
@@ -124,8 +150,15 @@ export const ArticleListItem: FC<PostPropType> = ({
               </p>
               <div className="flex items-start gap-3">
                 {icon ? <ArticleIcon icon={icon} size="sm" /> : null}
-                <h2 className="m-0 text-balance text-2xl font-bold leading-tight text-site-foreground transition-colors group-hover:text-site-primary group-focus-visible:text-site-primary">
-                  {title}
+                <h2
+                  className={`${titleClassName} text-balance text-2xl font-bold leading-tight`}
+                >
+                  <TitleLink
+                    href={link}
+                    inset="after:-inset-4 sm:after:-inset-5"
+                  >
+                    {title}
+                  </TitleLink>
                 </h2>
               </div>
 
@@ -150,19 +183,22 @@ export const ArticleListItem: FC<PostPropType> = ({
   if (variant === 'feature') {
     return (
       <li>
-        <Card
-          href={link}
-          interactive
-          className="article-card-glass group p-4 focus-visible:outline-none sm:p-5"
-        >
+        <Card interactive className="article-card-glass group p-4 sm:p-5">
           <div className="article-card-content flex flex-col gap-5 md:flex-row md:items-center">
             {cover ? <FeatureCover cover={cover} title={title} /> : null}
 
             <div className="min-w-0 flex-1">
               <div className="flex items-start gap-2.5">
                 {icon ? <ArticleIcon icon={icon} size="sm" /> : null}
-                <h3 className="m-0 text-balance text-xl font-bold leading-snug text-site-foreground transition-colors group-hover:text-site-primary group-focus-visible:text-site-primary">
-                  {title}
+                <h3
+                  className={`${titleClassName} text-balance text-xl font-bold leading-snug`}
+                >
+                  <TitleLink
+                    href={link}
+                    inset="after:-inset-4 sm:after:-inset-5"
+                  >
+                    {title}
+                  </TitleLink>
                 </h3>
               </div>
 
@@ -189,17 +225,17 @@ export const ArticleListItem: FC<PostPropType> = ({
   if (isCompact) {
     return (
       <li>
-        <Card
-          href={link}
-          interactive
-          className="article-card-glass group p-4 focus-visible:outline-none sm:p-5"
-        >
+        <Card interactive className="article-card-glass group p-4 sm:p-5">
           <div className="article-card-content flex items-center gap-4">
             {icon ? <ArticleIcon icon={icon} size="card" /> : null}
 
             <div className="min-w-0 flex-1">
-              <h3 className="m-0 text-balance text-xl font-bold leading-snug text-site-foreground transition-colors group-hover:text-site-primary group-focus-visible:text-site-primary">
-                {title}
+              <h3
+                className={`${titleClassName} text-balance text-xl font-bold leading-snug`}
+              >
+                <TitleLink href={link} inset="after:-inset-4 sm:after:-inset-5">
+                  {title}
+                </TitleLink>
               </h3>
 
               <MetaLine
@@ -222,17 +258,17 @@ export const ArticleListItem: FC<PostPropType> = ({
 
   return (
     <li>
-      <Card
-        href={link}
-        interactive
-        className="article-card-glass group p-5 focus-visible:outline-none"
-      >
+      <Card interactive className="article-card-glass group p-5">
         <div className="article-card-content">
           <div className="flex items-start gap-2.5">
             {icon ? <ArticleIcon icon={icon} size="sm" /> : null}
             <div className="min-w-0 flex-1">
-              <h3 className="m-0 text-lg font-bold leading-snug text-site-foreground transition-colors group-hover:text-site-primary group-focus-visible:text-site-primary">
-                {title}
+              <h3
+                className={`${titleClassName} text-lg font-bold leading-snug`}
+              >
+                <TitleLink href={link} inset="after:-inset-5">
+                  {title}
+                </TitleLink>
               </h3>
 
               <MetaLine
