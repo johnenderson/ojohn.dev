@@ -1,4 +1,4 @@
-// Página de contato: caminhos por assunto, botão de copiar e item da call.
+// Página de contato: e-mail em destaque, botão de copiar, outros canais e item da call.
 const EMAIL = 'johnenderson@gmail.com';
 
 describe('Contato', () => {
@@ -52,12 +52,10 @@ describe('Contato', () => {
     );
   });
 
-  it('mostra a call como "em breve", sem ação', () => {
+  it('mostra a call como "em breve", sem link', () => {
     cy.visit('/contact');
-    cy.contains('button', 'Agende uma call comigo')
-      .should('have.attr', 'aria-disabled', 'true')
-      .and('contain.text', 'em breve');
-    cy.contains('a', 'Agende uma call comigo').should('not.exist');
+    cy.contains('li', 'Call').should('contain.text', 'Em breve');
+    cy.contains('a', 'Call').should('not.exist');
   });
 
   it('entra no sitemap', () => {

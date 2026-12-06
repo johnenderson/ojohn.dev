@@ -43,7 +43,7 @@ const pages = {
   contact: {
     eyebrow: 'Contato',
     title: 'Fale comigo',
-    description: 'E-mail, LinkedIn e Discord, de acordo com o assunto.',
+    description: 'E-mail, LinkedIn e Discord.',
     badge: SITE_NAME,
   },
   colophon: {
