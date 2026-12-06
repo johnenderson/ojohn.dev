@@ -105,5 +105,3 @@ Cypress.Commands.add('resetPointer', () => {
     .laidOut()
     .realMouseMove(0, 0, { position: 'center' });
 });
-
-export {};

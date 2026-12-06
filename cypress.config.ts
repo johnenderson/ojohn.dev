@@ -14,5 +14,4 @@ export default defineConfig({
   // serve para os specs de foco e clique. Entre os Chromium, o projeto usa o
   // Chrome; o Electron está depreciado como navegador de teste no Cypress 16.
   defaultBrowser: 'chrome',
-  video: false,
 });

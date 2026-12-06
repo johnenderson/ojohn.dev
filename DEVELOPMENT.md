@@ -88,7 +88,7 @@ fonts from Google Fonts.
 │   ├── blog/           # Article index and pages generated from content
 │   ├── og/             # Dynamic Open Graph image routes (articles + site pages)
 │   ├── og-preview/     # Dev-only OG image preview (404 in production)
-│   ├── error-test/     # Dev-only route to preview the error boundary
+│   ├── error-test/     # Error boundary preview (dev; E2E via E2E_ERROR_ROUTE)
 │   ├── rss.xml/        # RSS route handler
 │   ├── me/             # About page
 │   └── writings/       # Article index
