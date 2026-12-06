@@ -442,20 +442,25 @@ html.light[data-palette='teal'] {
   }
 }
 
-/* Marca da navbar (BrandMark): o J e o ponto final, as mesmas formas do
-   favicon (src/lib/favicon.ts). O estado final é o padrão; a entrada só roda
-   para quem não pediu menos movimento, e o ponto pisca poucas vezes em vez de
-   piscar para sempre. As cores vêm dos tokens, então acompanham tema e paleta. */
+/* Marca da navbar (BrandMark): o J e o ponto final num quadrado da cor da
+   paleta, as mesmas formas do favicon (src/lib/favicon.ts). O estado final é o
+   padrão; a entrada só roda para quem não pediu menos movimento, e o ponto
+   pisca poucas vezes em vez de piscar para sempre. As cores vêm dos tokens,
+   então acompanham tema e paleta. */
+.brand-mark-tile {
+  fill: var(--site-primary);
+}
+
 .brand-mark-glyph {
   fill: none;
-  stroke: currentColor;
+  stroke: var(--site-background);
   stroke-width: 3.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 
 .brand-mark-dot {
-  fill: var(--site-primary);
+  fill: var(--site-background);
   transform-box: fill-box;
   transform-origin: center;
 }

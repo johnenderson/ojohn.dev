@@ -57,17 +57,18 @@ const MenuIcon = () => (
   </svg>
 );
 
-// O J com o ponto final: as mesmas formas do favicon (src/lib/favicon.ts),
-// sem o quadrado de fundo. Cores e animação em styles/globals.css
+// O J com o ponto final num quadrado da cor da paleta: o mesmo desenho do
+// favicon (src/lib/favicon.ts). Cores e animação em styles/globals.css
 // (.brand-mark-*), pelos tokens do tema.
 const BrandMark = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    viewBox="3.5 3.5 17.5 16.5"
+    viewBox="0 0 24 24"
     aria-hidden="true"
     focusable="false"
-    className="h-[0.95em] w-auto shrink-0"
+    className="size-[1.1em] shrink-0"
   >
+    <rect className="brand-mark-tile" width="24" height="24" rx="5.5" />
     <path
       className="brand-mark-glyph"
       pathLength={1}
