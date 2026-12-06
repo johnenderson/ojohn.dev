@@ -3,7 +3,7 @@
 // o acesso direto à sua rota (notFound) e some do sitemap. Alternar uma seção
 // é editar o valor abaixo — nenhum outro arquivo deve guardar esse estado.
 export const SECTION_FLAGS = {
-  contact: false,
+  contact: true,
   uses: true,
 } as const satisfies Record<string, boolean>;
 
