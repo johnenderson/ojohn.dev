@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
@@ -57,7 +57,34 @@ const MenuIcon = () => (
   </svg>
 );
 
-// Marca do site: o wordmark com o ponto em teal, sem ícone — mesma
+// Colchetes de código com o ponto-cursor: as mesmas formas do favicon
+// (src/lib/favicon.ts), sem o quadrado de fundo. Cores e animação em
+// styles/globals.css (.brand-mark-*), pelos tokens do tema.
+const BrandMark = () => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="2.5 6 19 12"
+    aria-hidden="true"
+    focusable="false"
+    className="h-[0.95em] w-auto shrink-0"
+  >
+    <path
+      className="brand-mark-bracket"
+      style={{ '--brand-mark-delay': '100ms' } as CSSProperties}
+      pathLength={1}
+      d="M8.4 7.6 4.2 12l4.2 4.4"
+    />
+    <path
+      className="brand-mark-bracket"
+      style={{ '--brand-mark-delay': '250ms' } as CSSProperties}
+      pathLength={1}
+      d="M15.6 7.6 19.8 12l-4.2 4.4"
+    />
+    <circle className="brand-mark-dot" cx="12" cy="14.6" r="1.7" />
+  </svg>
+);
+
+// Marca do site: o ícone animado e o wordmark com o ponto em teal — mesma
 // assinatura do "John Enderson." no hero da home.
 const Logo = () => {
   const dotIndex = SITE_NAME.indexOf('.');
@@ -108,9 +135,12 @@ export const Navbar = () => {
         <div className="mx-auto flex size-full max-w-5xl items-center md:grid md:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/"
-            className="justify-self-start text-2xl font-bold tracking-normal text-site-foreground no-underline transition-opacity hover:opacity-70"
+            className="inline-flex items-center gap-2 justify-self-start text-2xl font-bold tracking-normal text-site-foreground no-underline transition-opacity hover:opacity-70"
           >
-            <Logo />
+            <BrandMark />
+            <span>
+              <Logo />
+            </span>
           </Link>
 
           <nav className="hidden h-full items-center md:flex">

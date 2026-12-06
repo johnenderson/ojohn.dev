@@ -442,6 +442,70 @@ html.light[data-palette='teal'] {
   }
 }
 
+/* Marca da navbar (BrandMark): colchetes + ponto-cursor, as mesmas formas do
+   favicon (src/lib/favicon.ts). O estado final é o padrão; a entrada só roda
+   para quem não pediu menos movimento, e o cursor pisca poucas vezes em vez de
+   piscar para sempre. As cores vêm dos tokens, então acompanham tema e paleta. */
+.brand-mark-bracket {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.brand-mark-dot {
+  fill: var(--site-primary);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes brand-mark-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes brand-mark-pop {
+  from {
+    transform: scale(0);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+@keyframes brand-mark-caret {
+  0%,
+  55% {
+    opacity: 1;
+  }
+
+  75%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-mark-bracket {
+    stroke-dasharray: 1;
+    animation: brand-mark-draw 550ms cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
+    animation-delay: var(--brand-mark-delay, 0ms);
+  }
+
+  .brand-mark-dot {
+    animation: brand-mark-pop 450ms cubic-bezier(0.3, 1.6, 0.5, 1) 750ms
+        backwards,
+      brand-mark-caret 1200ms ease-in-out 1400ms 3;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
