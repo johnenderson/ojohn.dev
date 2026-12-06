@@ -55,3 +55,8 @@ src/features/articles/lib/article-content.generated.ts
 
 # Rascunhos e relatórios do Elephant-Goldfish Model (ver CLAUDE.md)
 /.dev/egm
+
+# Cypress (artefatos dos testes E2E)
+/cypress/screenshots
+/cypress/videos
+/cypress/downloads

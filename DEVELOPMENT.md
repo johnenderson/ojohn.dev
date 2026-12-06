@@ -62,10 +62,13 @@ After changing `.env.local`, restart the dev server (Next reads env at boot).
 | `yarn build`          | Build the production site                      |
 | `yarn start`          | Start the production server after `yarn build` |
 | `yarn lint`           | Run ESLint against `app` and `src`             |
-| `yarn typecheck`      | Run TypeScript checks                          |
+| `yarn typecheck`      | Run TypeScript checks (app and Cypress specs)  |
 | `yarn prettier:check` | Check formatting                               |
 | `yarn prettier:fix`   | Format supported files                         |
 | `yarn spotify:auth`   | Generate `SPOTIFY_REFRESH_TOKEN`               |
+| `yarn e2e:serve`      | Start the production build for the E2E tests   |
+| `yarn e2e`            | Run the Cypress E2E tests headless             |
+| `yarn e2e:open`       | Open the Cypress app to run and debug tests    |
 
 `yarn build` uses `next/font` and may need network access to download Geist
 fonts from Google Fonts.
@@ -83,6 +86,9 @@ fonts from Google Fonts.
 │   ├── me/             # About page
 │   └── writings/       # Article index
 ├── content/            # Article content and metadata
+├── cypress/            # E2E tests (see "E2E Tests")
+│   ├── e2e/            # Specs, one per subject
+│   └── support/        # Custom commands and shared selectors
 ├── src/
 │   ├── base/           # Shared UI, article, hooks, and graph components
 │   ├── features/       # Page/domain-specific features
@@ -182,12 +188,92 @@ eager loading (use it only for an above-the-fold image).
 />
 ```
 
+## E2E Tests
+
+End-to-end tests use [Cypress](https://www.cypress.io) with
+[`cypress-real-events`](https://github.com/dmtrKovalenko/cypress-real-events),
+always in Chrome. They run against the production build, not `yarn dev`, and
+are not part of the pre-commit hook (only their types are checked there).
+
+### Prerequisites (WSL2 / Ubuntu 24.04)
+
+Cypress needs a few system libraries and Google Chrome installed on the Linux
+side (the Windows Chrome is not visible from WSL):
+
+```bash
+sudo apt-get install libgbm-dev libnotify-dev libxss1 xvfb
+wget https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb
+sudo apt install ./google-chrome-stable_current_amd64.deb
+```
+
+`yarn install` downloads the Cypress binary to `~/.cache/Cypress`. Set
+`CYPRESS_INSTALL_BINARY=0` in the Vercel project's environment variables so
+deploys skip that download (the build never runs Cypress; `yarn typecheck` only
+needs its types). `yarn e2e:open` opens a window through WSLg.
+
+The WSL clock must be stable: Cypress timeouts use the wall clock, and a clock
+that jumps makes tests fail at random (negative durations in the report are
+the giveaway). If that happens, fix the time sync on Windows (the Windows Time
+service must be running).
+
+### Running
+
+Two terminals:
+
+```bash
+# 1. Build and serve the production site on http://localhost:3000
+yarn build && yarn e2e:serve
+
+# 2. Run the tests
+yarn e2e        # headless, results in the terminal
+yarn e2e:open   # interactive: pick a spec, watch each step, time-travel
+```
+
+`yarn e2e:serve` sets `E2E_ERROR_ROUTE=1`, which turns on `/error-test` in the
+production build (see "Development-only Routes"). After changing code, run
+`yarn build` again: the tests see the build, not the source.
+
+Failed runs save screenshots to `cypress/screenshots/` (ignored by git).
+
+### What is covered
+
+| Spec                  | Covers                                                                                                                                          |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `navigation.cy.ts`    | `/`, `/blog`, `/blog?tag=…`, an article, the 404 page, and the error page.                                                                      |
+| `article-cards.cy.ts` | Blog cards: title and card edge open the article, a tag filters the blog, no link inside another link.                                          |
+| `focus.cy.ts`         | Keyboard focus shows one ring on the card; a mouse click leaves nothing lit on the 404 page (`/rota-que-nao-existe`), `/error-test` and `/now`. |
+
+The tests pick cards and tags from `/blog` instead of hard-coding slugs, and
+don't depend on any integration from `.env`. `navigation.cy.ts` uses the first
+card (the "Mais recente" highlight); `article-cards.cy.ts` and `focus.cy.ts` use
+the first card of the list below it (`LIST_CARD` in
+`cypress/support/selectors.ts`).
+
+### Writing tests
+
+- Prefer `cy.getByRole()` and stable attributes (`href`) over CSS classes.
+  Shared selectors live in `cypress/support/selectors.ts`.
+- Use `realClick()` and `realPress('Tab')` whenever the test depends on how
+  the browser treats input: focus, `:focus-visible`, `:hover`. `cy.click()`
+  fires synthetic events and focuses the element programmatically, so the
+  browser can't tell a mouse click from the keyboard. Call `.laidOut()` right
+  before `realClick()` or `realMouseMove()`.
+- Custom commands (`cypress/support/e2e.ts`): `tabUntil(selector)` presses Tab
+  until the selector has focus; `blockNavigation()` keeps a real click from
+  leaving the page or opening a new tab; `resetPointer()` moves the mouse away
+  from any card.
+- CSS transitions and the page entry animation are turned off during tests
+  (also in `cypress/support/e2e.ts`), so assertions see the final style right
+  away.
+- When you fix a bug, add a test that fails without the fix.
+
 ## Development-only Routes
 
 Some routes exist purely to help debug the site locally. They check
-`process.env.NODE_ENV` and return a `404` (via `notFound()`) in any
-non-development environment, so they are never reachable in production. They are
-also listed under `disallow` in `app/robots.ts` for consistency.
+`process.env.NODE_ENV` and show the 404 page (via `notFound()`) outside
+development. The exception is `/error-test`, which the E2E tests turn on in the
+production build; see the notes below for that and for its status code. They
+are also listed under `disallow` in `app/robots.ts` for consistency.
 
 | Route                | Purpose                                                                                                                    |
 | -------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -196,6 +282,11 @@ also listed under `disallow` in `app/robots.ts` for consistency.
 
 Notes:
 
+- `/error-test` also responds in the production build when
+  `E2E_ERROR_ROUTE=1` is set, as `yarn e2e:serve` does for the E2E tests.
+  Without it, the route shows the 404 page, but because the page is rendered
+  per request, `app/loading.tsx` streams the shell first and the status is
+  `200` (Next.js adds `noindex`).
 - For `/error-test`, the Next.js dev server shows a full-screen error overlay on
   top of the page. Dismiss it (press `Esc` or close it) to see the styled
   `app/error.tsx` page underneath. The real, overlay-free appearance is what
