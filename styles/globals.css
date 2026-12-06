@@ -442,14 +442,14 @@ html.light[data-palette='teal'] {
   }
 }
 
-/* Marca da navbar (BrandMark): colchetes + ponto-cursor, as mesmas formas do
+/* Marca da navbar (BrandMark): o J e o ponto final, as mesmas formas do
    favicon (src/lib/favicon.ts). O estado final é o padrão; a entrada só roda
-   para quem não pediu menos movimento, e o cursor pisca poucas vezes em vez de
+   para quem não pediu menos movimento, e o ponto pisca poucas vezes em vez de
    piscar para sempre. As cores vêm dos tokens, então acompanham tema e paleta. */
-.brand-mark-bracket {
+.brand-mark-glyph {
   fill: none;
   stroke: currentColor;
-  stroke-width: 2.2;
+  stroke-width: 3.2;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -493,14 +493,14 @@ html.light[data-palette='teal'] {
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .brand-mark-bracket {
+  .brand-mark-glyph {
     stroke-dasharray: 1;
-    animation: brand-mark-draw 550ms cubic-bezier(0.3, 0.7, 0.2, 1) backwards;
-    animation-delay: var(--brand-mark-delay, 0ms);
+    animation: brand-mark-draw 700ms cubic-bezier(0.3, 0.7, 0.2, 1) 100ms
+      backwards;
   }
 
   .brand-mark-dot {
-    animation: brand-mark-pop 450ms cubic-bezier(0.3, 1.6, 0.5, 1) 750ms
+    animation: brand-mark-pop 450ms cubic-bezier(0.3, 1.6, 0.5, 1) 800ms
         backwards,
       brand-mark-caret 1200ms ease-in-out 1400ms 3;
   }

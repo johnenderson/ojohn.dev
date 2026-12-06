@@ -1,6 +1,6 @@
 /**
- * Favicon animado do site: colchetes de código que se desenham e um ponto
- * piscando como cursor (o mesmo ponto do "ojohn.dev" na navbar).
+ * Favicon animado do site: um J que se desenha e o ponto final lima que pisca
+ * (o mesmo ponto do "ojohn.dev" na navbar e do "John Enderson." da home).
  *
  * Um favicon é um arquivo à parte e não enxerga as variáveis CSS da página,
  * então as cores entram como argumento. O ThemeProvider chama esta função com
@@ -14,9 +14,9 @@
 export type FaviconColors = {
   /** Fundo do ícone: --site-background. */
   background: string;
-  /** Colchetes e borda: --site-foreground. */
+  /** O J e a borda: --site-foreground. */
   foreground: string;
-  /** Ponto-cursor: --site-primary. */
+  /** Ponto final: --site-primary. */
   accent: string;
 };
 
@@ -44,20 +44,15 @@ export const faviconSvg = (colors: FaviconColors) => {
     `<rect width="24" height="24" rx="5" fill="${background}"/>`,
     `<rect x=".5" y=".5" width="23" height="23" rx="4.5" fill="none" stroke="${foreground}" stroke-opacity=".3"/>`,
     '<style>',
-    `.b{fill:none;stroke:${foreground};stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1}`,
-    '.l{animation:draw .55s cubic-bezier(.3,.7,.2,1) .1s forwards,bl 3.2s ease-in-out 1.4s infinite}',
-    '.r{animation:draw .55s cubic-bezier(.3,.7,.2,1) .25s forwards,br 3.2s ease-in-out 1.4s infinite}',
-    `.d{fill:${accent};transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .45s cubic-bezier(.3,1.6,.5,1) .75s forwards,caret 1.6s ease-in-out 1.4s infinite}`,
+    `.b{fill:none;stroke:${foreground};stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s cubic-bezier(.3,.7,.2,1) .1s forwards}`,
+    `.d{fill:${accent};transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .45s cubic-bezier(.3,1.6,.5,1) .8s forwards,caret 1.6s ease-in-out 1.4s infinite}`,
     '@keyframes draw{to{stroke-dashoffset:0}}',
     '@keyframes pop{to{transform:scale(1)}}',
     '@keyframes caret{0%,55%{opacity:1}75%,100%{opacity:.25}}',
-    '@keyframes bl{0%,100%{transform:translateX(0)}50%{transform:translateX(-.6px)}}',
-    '@keyframes br{0%,100%{transform:translateX(0)}50%{transform:translateX(.6px)}}',
     '@media (prefers-reduced-motion:reduce){.b{animation:none;stroke-dashoffset:0}.d{animation:none;transform:scale(1)}}',
     '</style>',
-    '<path class="b l" pathLength="1" d="M8.4 7.6 4.2 12l4.2 4.4"/>',
-    '<path class="b r" pathLength="1" d="M15.6 7.6 19.8 12l-4.2 4.4"/>',
-    '<circle class="d" cx="12" cy="14.6" r="1.7"/>',
+    '<path class="b" pathLength="1" d="M13.2 5.2v8.3a4.6 4.6 0 0 1-4.6 4.6 4.6 4.6 0 0 1-3.1-1.2"/>',
+    '<circle class="d" cx="18.4" cy="17.6" r="2.1"/>',
     '</svg>',
   ].join('');
 };

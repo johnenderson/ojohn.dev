@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useState } from 'react';
 
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import {
@@ -57,30 +57,23 @@ const MenuIcon = () => (
   </svg>
 );
 
-// Colchetes de código com o ponto-cursor: as mesmas formas do favicon
-// (src/lib/favicon.ts), sem o quadrado de fundo. Cores e animação em
-// styles/globals.css (.brand-mark-*), pelos tokens do tema.
+// O J com o ponto final: as mesmas formas do favicon (src/lib/favicon.ts),
+// sem o quadrado de fundo. Cores e animação em styles/globals.css
+// (.brand-mark-*), pelos tokens do tema.
 const BrandMark = () => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
-    viewBox="2.5 6 19 12"
+    viewBox="3.5 3.5 17.5 16.5"
     aria-hidden="true"
     focusable="false"
     className="h-[0.95em] w-auto shrink-0"
   >
     <path
-      className="brand-mark-bracket"
-      style={{ '--brand-mark-delay': '100ms' } as CSSProperties}
+      className="brand-mark-glyph"
       pathLength={1}
-      d="M8.4 7.6 4.2 12l4.2 4.4"
+      d="M13.2 5.2v8.3a4.6 4.6 0 0 1-4.6 4.6 4.6 4.6 0 0 1-3.1-1.2"
     />
-    <path
-      className="brand-mark-bracket"
-      style={{ '--brand-mark-delay': '250ms' } as CSSProperties}
-      pathLength={1}
-      d="M15.6 7.6 19.8 12l-4.2 4.4"
-    />
-    <circle className="brand-mark-dot" cx="12" cy="14.6" r="1.7" />
+    <circle className="brand-mark-dot" cx="18.4" cy="17.6" r="2.1" />
   </svg>
 );
 
