@@ -95,7 +95,7 @@ const TagList = ({ tags }: { tags: string[] }) => (
   <ul className="relative z-[2] mt-3 flex list-none flex-wrap gap-2 p-0">
     {tags.slice(0, 4).map((tag) => (
       <li key={tag}>
-        <TagLink tag={tag} />
+        <TagLink tag={tag} className="focus-visible:outline-none" />
       </li>
     ))}
   </ul>
