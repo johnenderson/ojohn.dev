@@ -37,6 +37,7 @@ export const metadata: Metadata = {
 };
 
 const MIN_ARTICLES_PER_TAG = 2;
+const MIN_TAGS_FOR_FILTER = 2;
 
 const formatArticleCount = (count: number) =>
   count === 1 ? '1 artigo' : `${count} artigos`;
@@ -82,12 +83,14 @@ const tagChipClassName = (active: boolean) =>
 
 const TagFilter = ({ activeTag }: { activeTag?: string }) => {
   // Uma tag usada por um único artigo só leva a uma lista de um item, então
-  // vira ruído. O filtro só aparece quando alguma tag agrupa 2+ artigos; a tag
-  // ativa (vinda da URL) sempre fica visível para dar uma saída ("todas").
+  // vira ruído. E com uma tag só, o filtro é "todas" contra uma opção, o que
+  // parece pela metade: ele só aparece quando 2+ tags agrupam 2+ artigos. Com
+  // uma tag ativa (vinda da URL, por exemplo das tags do artigo) ele sempre
+  // aparece, com a tag visível, para dar uma saída ("todas").
   const tags = getAllTags().filter(
     ([tag, count]) => count >= MIN_ARTICLES_PER_TAG || tag === activeTag,
   );
-  if (tags.length === 0) return null;
+  if (!activeTag && tags.length < MIN_TAGS_FOR_FILTER) return null;
 
   return (
     <nav

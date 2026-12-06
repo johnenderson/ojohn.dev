@@ -31,18 +31,6 @@ const FeatureCover = ({ cover, title }: { cover: string; title: string }) => (
   />
 );
 
-/** Capa da lista do blog: maior que a dos cards da home. */
-const ListCover = ({ cover, title }: { cover: string; title: string }) => (
-  <Image
-    src={cover}
-    alt={`Capa do artigo ${title}`}
-    width={448}
-    height={252}
-    sizes="224px"
-    className="hidden aspect-video w-56 shrink-0 self-center rounded-md border border-site-border-subtle object-cover transition-transform duration-300 group-hover:scale-[1.03] sm:block"
-  />
-);
-
 const CardCover = ({ cover, title }: { cover: string; title: string }) => (
   <Image
     src={cover}
@@ -75,15 +63,13 @@ const MetaLine = ({
   </div>
 );
 
+// As tags ficam dentro do link do card, então são texto simples: com cara de
+// chip pareciam um filtro, e o clique abria o artigo. Quem filtra é o TagFilter
+// do topo da página /blog.
 const TagList = ({ tags }: { tags: string[] }) => (
-  <ul className="mt-3 flex list-none flex-wrap gap-2 p-0">
+  <ul className="mt-3 flex list-none flex-wrap gap-x-3 gap-y-1 p-0 font-mono text-xs text-site-body-muted">
     {tags.slice(0, 4).map((tag) => (
-      <li
-        key={tag}
-        className="rounded border border-site-border-subtle bg-site-primary-soft px-2 py-0.5 text-xs font-medium leading-5 text-site-body transition-colors group-hover:border-site-border group-hover:text-site-foreground light:bg-white"
-      >
-        {tag}
-      </li>
+      <li key={tag}>#{tag}</li>
     ))}
   </ul>
 );
@@ -198,6 +184,8 @@ export const ArticleListItem: FC<PostPropType> = ({
     );
   }
 
+  // Lista do blog: só o ícone identifica o artigo. A capa grande fica no
+  // destaque ('hero'); repetir a miniatura aqui duplicava a identidade do card.
   if (isCompact) {
     return (
       <li>
@@ -226,8 +214,6 @@ export const ArticleListItem: FC<PostPropType> = ({
 
               {showTags && tags.length > 0 && <TagList tags={tags} />}
             </div>
-
-            {cover ? <ListCover cover={cover} title={title} /> : null}
           </div>
         </Card>
       </li>

@@ -101,7 +101,7 @@ const ColophonLink: FC = () => (
 
 export const Footer: FC = () => (
   <>
-    <footer className="mt-12 mb-6 border-t border-site-border pt-6 mx-auto max-w-5xl px-6 lg:px-0">
+    <footer className="mt-12 mb-6 border-t border-site-border pt-6 mx-auto max-w-5xl px-6 min-[67rem]:px-0">
       {/* Mobile: fully stacked, centered */}
       <div className="flex flex-col items-center gap-3 pb-10 md:hidden">
         <SocialIcons />
