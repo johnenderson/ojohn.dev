@@ -19,7 +19,7 @@ import {
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { Metadata } from 'next';
 
-import { CopyEmailButton } from './CopyEmailButton';
+import { CopyButton } from './CopyButton';
 import { PageTitle } from '@/base/components/PageTitle';
 import { SectionHeader } from '@/base/components/SectionHeader';
 import { SECTION_FLAGS } from '@/lib/section-flags';
@@ -33,8 +33,9 @@ const CONTACT_OG_IMAGE = `${SITE_URL}/og/site/contact`;
 
 const EMAIL = 'johnenderson@gmail.com';
 const LINKEDIN_URL = 'https://www.linkedin.com/in/john-enderson-8139bb2a/';
-const DISCORD_URL = 'https://discord.com/users/450317351297220629';
-const DISCORD_USERNAME = 'johnenderson';
+// O Discord não tem URL de perfil por nome de usuário: a pessoa me adiciona
+// pelo @ dentro do app, então aqui é só texto.
+const DISCORD_USERNAME = '@johnenderson';
 const GITHUB_URL = 'https://github.com/johnenderson';
 const INSTAGRAM_URL = 'https://www.instagram.com/johnenderson';
 const RSS_URL = '/rss.xml';
@@ -103,6 +104,8 @@ type Channel = {
   href?: string;
   icon: IconDefinition;
   desc: string;
+  /** Controle extra abaixo da frase (ex.: botão de copiar). */
+  extra?: ReactNode;
 };
 
 const CHANNELS: Channel[] = [
@@ -114,9 +117,15 @@ const CHANNELS: Channel[] = [
   },
   {
     name: DISCORD_USERNAME,
-    href: DISCORD_URL,
     icon: faDiscord,
-    desc: 'Para um papo no Discord.',
+    desc: 'Para um papo no Discord. É só me adicionar pelo usuário.',
+    extra: (
+      <CopyButton
+        text={DISCORD_USERNAME}
+        label="Copiar usuário"
+        target="o usuário"
+      />
+    ),
   },
   {
     name: 'GitHub',
@@ -154,12 +163,19 @@ const List = ({ items }: { items: Channel[] }) => (
             className="size-5 text-site-foreground"
           />
         </span>
-        <span className="min-w-0">
-          <span className="font-semibold text-site-foreground" translate="no">
-            {item.href ? <A href={item.href}>{item.name}</A> : item.name}
-          </span>{' '}
-          — {item.desc}
-        </span>
+        <div className="flex min-w-0 flex-col items-start gap-2">
+          <span>
+            <span className="font-semibold text-site-foreground" translate="no">
+              {item.href ? <A href={item.href}>{item.name}</A> : item.name}
+            </span>{' '}
+            — {item.desc}
+          </span>
+          {item.extra ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              {item.extra}
+            </div>
+          ) : null}
+        </div>
       </li>
     ))}
   </ul>
@@ -191,7 +207,11 @@ export default function ContactPage() {
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-site-body-muted">
-                <CopyEmailButton text={EMAIL} />
+                <CopyButton
+                  text={EMAIL}
+                  label="Copiar e-mail"
+                  target="o endereço"
+                />
               </div>
             </div>
 

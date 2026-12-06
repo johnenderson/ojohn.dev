@@ -36,12 +36,21 @@ async function copyText(text: string): Promise<boolean> {
   }
 }
 
+type CopyButtonProps = {
+  /** O que vai para a área de transferência. */
+  text: string;
+  /** Texto do botão, por exemplo "Copiar e-mail". */
+  label: string;
+  /** Como a pessoa acha o texto se a cópia falhar, por exemplo "o endereço". */
+  target: string;
+};
+
 /**
- * Único trecho de cliente da página. O endereço continua visível e com
- * `mailto:` ao lado, então sem JS ou com a cópia bloqueada a pessoa ainda
- * consegue usá-lo.
+ * Único trecho de cliente da página. O texto a copiar continua visível ao
+ * lado, então sem JS ou com a cópia bloqueada a pessoa ainda consegue
+ * selecioná-lo (e o e-mail ainda tem o `mailto:`).
  */
-export const CopyEmailButton = ({ text }: { text: string }) => {
+export const CopyButton = ({ text, label, target }: CopyButtonProps) => {
   const [status, setStatus] = useState<Status>('idle');
   const timeout = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -76,12 +85,12 @@ export const CopyEmailButton = ({ text }: { text: string }) => {
           aria-hidden="true"
           className="size-3.5"
         />
-        Copiar e-mail
+        {label}
       </button>
       <span role="status" aria-live="polite" className="text-sm">
         {status === 'copied' ? 'Copiado!' : null}
         {status === 'failed'
-          ? 'Não consegui copiar. Selecione o endereço acima.'
+          ? `Não consegui copiar. Selecione ${target} acima.`
           : null}
       </span>
     </>
