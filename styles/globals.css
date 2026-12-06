@@ -459,8 +459,18 @@ html.light[data-palette='teal'] {
     box-shadow 180ms ease, transform 380ms var(--ease-elastic);
 }
 
+/*
+ * Mesma lógica do .article-card-glass acima: cards com link aninhado (os do
+ * ArticleListItem, um <div> que nunca recebe foco) usam
+ * :focus-within:not(:focus) para acender com o filho focado, com ou sem
+ * teclado. Cards onde o próprio elemento é o <a>/<button> focável (RadarCard,
+ * not-found.tsx, error.tsx) usam :focus-visible, então um clique de mouse não
+ * deixa o lift/outline colados — como antes de existirem links aninhados em
+ * card. Vale enquanto esses cards não tiverem um link aninhado dentro deles.
+ */
 .interactive-card:hover,
-.interactive-card:focus-within {
+.interactive-card:focus-visible,
+.interactive-card:focus-within:not(:focus) {
   background: var(--site-card-hover);
   border-color: var(--site-border);
   box-shadow: var(--site-card-shadow);
@@ -468,7 +478,8 @@ html.light[data-palette='teal'] {
   will-change: transform;
 }
 
-.interactive-card:focus-within {
+.interactive-card:focus-visible,
+.interactive-card:focus-within:not(:focus) {
   outline: 2px solid color-mix(in srgb, var(--site-primary) 60%, transparent);
   outline-offset: 3px;
 }
@@ -509,13 +520,26 @@ html.light[data-palette='teal'] {
     color-mix(in srgb, var(--site-foreground) 8%, transparent);
 }
 
+/*
+ * focus-within:not(:focus): o card do ArticleListItem nunca recebe foco
+ * (é um <div>, o título/tags são os links de verdade dentro dele), então
+ * :focus-within acende o brilho quando um deles está focado, com ou sem
+ * teclado. Em not-found.tsx/error.tsx o Card É o <a>/<button> focável; ali
+ * :focus-within:not(:focus) nunca casa (o próprio elemento tem foco), então
+ * só :focus-visible entra em jogo, como antes — clique de mouse não acende.
+ * Isso vale enquanto esses cards não tiverem nenhum link aninhado dentro
+ * deles: um link aninhado faria :focus-within:not(:focus) casar de novo no
+ * clique, voltando a acender no mouse.
+ */
 .article-card-glass:hover,
-.article-card-glass:focus-visible {
+.article-card-glass:focus-visible,
+.article-card-glass:focus-within:not(:focus) {
   border-color: color-mix(in srgb, var(--site-primary) 62%, var(--site-border));
 }
 
 .article-card-glass:hover::before,
-.article-card-glass:focus-visible::before {
+.article-card-glass:focus-visible::before,
+.article-card-glass:focus-within:not(:focus)::before {
   opacity: 1;
 }
 
@@ -621,9 +645,16 @@ html.light[data-palette='teal'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  /*
+   * :not(:focus) conta a especificidade de :focus (0,3,0), maior que
+   * :focus-within puro (0,2,0) — por isso esta regra precisa repetir o
+   * mesmo par de seletores do lift em vez de só :focus-within, senão ela
+   * perde a disputa de especificidade e o transform volta a acontecer.
+   */
   .interactive-card,
   .interactive-card:hover,
-  .interactive-card:focus-within,
+  .interactive-card:focus-visible,
+  .interactive-card:focus-within:not(:focus),
   .interactive-row,
   .interactive-row:hover,
   .interactive-row:focus-within {
@@ -1354,7 +1385,11 @@ p.no-margin-top {
   }
 }
 
-@media (min-width: 1024px) {
+/* O espaço lateral só sai quando a tela já sobra em volta da coluna de 1024px
+   (64rem + 1.5rem de cada lado). Com o corte em 1024px, entre 1024px e ~1072px
+   o conteúdo encostava na borda. O navbar e o rodapé usam o mesmo corte
+   (min-[67rem]:px-0). */
+@media (min-width: 67rem) {
   .content {
     padding-left: 0;
     padding-right: 0;

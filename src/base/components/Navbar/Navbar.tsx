@@ -98,7 +98,7 @@ export const Navbar = () => {
   return (
     <>
       <header
-        className={`navbar fixed top-0 left-0 z-40 h-16 w-full px-6 transition-colors duration-300 md:h-20 lg:px-0${
+        className={`navbar fixed top-0 left-0 z-40 h-16 w-full px-6 transition-colors duration-300 md:h-20 min-[67rem]:px-0${
           scrolled ? ' scrolled' : ''
         }`}
       >

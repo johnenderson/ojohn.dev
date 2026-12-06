@@ -1,7 +1,7 @@
-import Link from 'next/link';
 import { FC } from 'react';
 
 import { AlternativeArticle } from '@/base/article/AlternativeArticle';
+import { TagLink } from '@/base/article/TagLink';
 import { CalendarIcon, ClockIcon } from '@/base/article/icons';
 import {
   ArticleAlternative,
@@ -58,15 +58,7 @@ export const Meta: FC<MetaPropTypes> = ({
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
         {tags.map((tag) => (
           <li key={tag}>
-            <Link
-              href={`/blog?tag=${encodeURIComponent(tag)}`}
-              className="block rounded border border-site-border-subtle px-2 py-0.5 font-mono text-[0.6875rem] font-medium leading-5 tracking-wide text-site-body-muted no-underline transition-colors hover:border-site-primary hover:text-site-primary"
-            >
-              <span className="text-site-primary/60" aria-hidden="true">
-                #
-              </span>
-              {tag}
-            </Link>
+            <TagLink tag={tag} />
           </li>
         ))}
       </ul>
