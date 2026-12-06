@@ -47,6 +47,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'monthly',
       priority: 0.4,
     },
+    ...(SECTION_FLAGS.contact
+      ? [
+          {
+            url: `${SITE_URL}/contact`,
+            lastModified: now,
+            changeFrequency: 'monthly' as const,
+            priority: 0.5,
+          },
+        ]
+      : []),
     ...(SECTION_FLAGS.uses
       ? [
           {

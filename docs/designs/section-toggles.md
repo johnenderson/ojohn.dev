@@ -6,8 +6,9 @@
 
 > Migrado da spec `site-navigation/section-toggles` e da change arquivada
 > `2026-09-01-toggle-nav-sections` do OpenSpec, que saiu do projeto. O texto
-> descreve o código como está hoje: depois da change, a seção Uso foi ligada e
-> entrou o `proxy.ts` para devolver 404 de verdade.
+> descreve o código como está hoje: depois da change, a seção Uso foi ligada,
+> entrou o `proxy.ts` para devolver 404 de verdade e a página `/contact` foi
+> criada e ligada, com o `proxy.ts` passando a mapear cada rota para a sua flag.
 
 ## Visão geral
 
@@ -34,7 +35,8 @@ rota acessível e indexável, com o menu dizendo que ela está "em breve".
 
 - Não é um sistema de feature flags (sem env var, sem painel, sem troca em tempo
   de execução): é um interruptor estático, editado no código.
-- Não cria a página `/contact`.
+- Não define o conteúdo da página `/contact` (`app/contact/page.tsx`): só o
+  interruptor é daqui.
 - Itens sem toggle (Blog, Sobre mim, Agora, Colofão) não participam e estão
   sempre ativos.
 
@@ -72,18 +74,19 @@ Nenhuma.
 ## Plano técnico
 
 - **`src/lib/section-flags.ts`:** objeto literal tipado `SECTION_FLAGS`
-  (`{ contact: false, uses: true }`) e o tipo `SectionKey` derivado dele. Uma
+  (`{ contact: true, uses: true }`) e o tipo `SectionKey` derivado dele. Uma
   chave que não existe quebra a compilação.
 - **`src/base/components/Navbar/Navbar.tsx`:** cada item de `navLinks` pode ter
   `section: SectionKey`. O estado desativado é calculado no render
   (`section ? !SECTION_FLAGS[section] : false`), igual no desktop e no mobile.
-- **`proxy.ts`:** reescreve a rota de uma seção desligada para `/404` com status
-  404 antes de renderizar. O `notFound()` dentro da página saía com status 200,
-  porque o `loading.tsx` da raiz já tinha começado o stream (soft-404). O
-  `config.matcher` precisa ser literal: uma seção com rota própria só é
-  bloqueada se estiver nele.
-- **Páginas:** `app/uses/page.tsx` mantém `if (!SECTION_FLAGS.uses) notFound()`
-  como segunda barreira.
+- **`proxy.ts`:** mapeia cada rota alternável para a sua flag (`ROUTE_FLAGS`:
+  `/uses` → `uses`, `/contact` → `contact`) e reescreve a rota de uma seção
+  desligada para `/404` com status 404 antes de renderizar. O `notFound()`
+  dentro da página saía com status 200, porque o `loading.tsx` da raiz já tinha
+  começado o stream (soft-404). O `config.matcher` precisa ser literal: uma
+  seção com rota própria só é bloqueada se estiver nele.
+- **Páginas:** `app/uses/page.tsx` e `app/contact/page.tsx` mantêm
+  `if (!SECTION_FLAGS.<seção>) notFound()` como segunda barreira.
 - **`app/sitemap.ts`:** inclui a URL da seção só quando ela está ligada.
 - **Links internos:** quem aponta para uma seção alternável checa a flag antes
   de montar o link (ex.: `exploreLinks` em `app/me/page.tsx`).
@@ -120,7 +123,8 @@ Nenhuma.
 - `src/base/components/Navbar/Navbar.tsx`: chave `section` nos itens
   alternáveis.
 - `proxy.ts`: 404 real para rotas de seções desligadas (`config.matcher`).
-- `app/uses/page.tsx`: `notFound()` como segunda barreira.
+- `app/uses/page.tsx` e `app/contact/page.tsx`: `notFound()` como segunda
+  barreira.
 - `app/sitemap.ts`: entrada condicional.
 
 ### Verificação
