@@ -40,6 +40,12 @@ const pages = {
     description: 'Máquinas, periféricos e ferramentas do meu dia a dia.',
     badge: SITE_NAME,
   },
+  contact: {
+    eyebrow: 'Contato',
+    title: 'Fale comigo',
+    description: 'E-mail, LinkedIn e Discord, de acordo com o assunto.',
+    badge: SITE_NAME,
+  },
   colophon: {
     eyebrow: 'Colofão',
     title: 'Como este site é feito',

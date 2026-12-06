@@ -34,7 +34,8 @@ rota acessível e indexável, com o menu dizendo que ela está "em breve".
 
 - Não é um sistema de feature flags (sem env var, sem painel, sem troca em tempo
   de execução): é um interruptor estático, editado no código.
-- Não cria a página `/contact`.
+- Não define o conteúdo da página `/contact`: ela existe desde a branch
+  `feat/contact-page`, e só o interruptor é daqui.
 - Itens sem toggle (Blog, Sobre mim, Agora, Colofão) não participam e estão
   sempre ativos.
 
@@ -77,13 +78,14 @@ Nenhuma.
 - **`src/base/components/Navbar/Navbar.tsx`:** cada item de `navLinks` pode ter
   `section: SectionKey`. O estado desativado é calculado no render
   (`section ? !SECTION_FLAGS[section] : false`), igual no desktop e no mobile.
-- **`proxy.ts`:** reescreve a rota de uma seção desligada para `/404` com status
-  404 antes de renderizar. O `notFound()` dentro da página saía com status 200,
-  porque o `loading.tsx` da raiz já tinha começado o stream (soft-404). O
-  `config.matcher` precisa ser literal: uma seção com rota própria só é
-  bloqueada se estiver nele.
-- **Páginas:** `app/uses/page.tsx` mantém `if (!SECTION_FLAGS.uses) notFound()`
-  como segunda barreira.
+- **`proxy.ts`:** mapeia cada rota alternável para a sua flag (`ROUTE_FLAGS`:
+  `/uses` → `uses`, `/contact` → `contact`) e reescreve a rota de uma seção
+  desligada para `/404` com status 404 antes de renderizar. O `notFound()`
+  dentro da página saía com status 200, porque o `loading.tsx` da raiz já tinha
+  começado o stream (soft-404). O `config.matcher` precisa ser literal: uma
+  seção com rota própria só é bloqueada se estiver nele.
+- **Páginas:** `app/uses/page.tsx` e `app/contact/page.tsx` mantêm
+  `if (!SECTION_FLAGS.<seção>) notFound()` como segunda barreira.
 - **`app/sitemap.ts`:** inclui a URL da seção só quando ela está ligada.
 - **Links internos:** quem aponta para uma seção alternável checa a flag antes
   de montar o link (ex.: `exploreLinks` em `app/me/page.tsx`).
@@ -120,7 +122,8 @@ Nenhuma.
 - `src/base/components/Navbar/Navbar.tsx`: chave `section` nos itens
   alternáveis.
 - `proxy.ts`: 404 real para rotas de seções desligadas (`config.matcher`).
-- `app/uses/page.tsx`: `notFound()` como segunda barreira.
+- `app/uses/page.tsx` e `app/contact/page.tsx`: `notFound()` como segunda
+  barreira.
 - `app/sitemap.ts`: entrada condicional.
 
 ### Verificação
