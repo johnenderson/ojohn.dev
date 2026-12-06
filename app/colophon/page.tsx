@@ -35,6 +35,7 @@ import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 import type { Metadata } from 'next';
 
 import {
+  cypressLogo,
   mdxLogo,
   nextjsLogo,
   riotGamesLogo,
@@ -307,6 +308,12 @@ const workflow: Item[] = [
     href: 'https://typicode.github.io/husky',
     icon: faDog,
     desc: 'roda Prettier, ESLint e a checagem de tipos antes de cada commit.',
+  },
+  {
+    name: 'Cypress',
+    href: 'https://www.cypress.io',
+    icon: cypressLogo,
+    desc: 'testa no navegador os cliques e o foco de teclado das páginas principais.',
   },
   {
     name: 'SonarCloud',

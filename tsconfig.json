@@ -38,6 +38,8 @@
   ],
   "exclude": [
     "node_modules",
-    "packages"
+    "packages",
+    "cypress",
+    "cypress.config.ts"
   ]
 }
