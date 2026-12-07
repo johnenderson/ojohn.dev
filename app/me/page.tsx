@@ -73,14 +73,15 @@ const facts: Fact[] = [
   { label: 'Educação', value: 'Uninove', detail: '2020 - 2025' },
 ];
 
-// Os mesmos temas citados no último parágrafo da atuação profissional.
+// Resumo do que o texto da atuação profissional cita como estudo e objetivo.
 const studyTopics = [
-  'System design',
+  'System design e arquitetura de software',
   'Sistemas distribuídos',
+  'Cloud native, Kubernetes e AWS',
+  'Go (Golang)',
+  'Observabilidade (Datadog)',
+  'Confiabilidade e SRE',
   'Segurança',
-  'Observabilidade',
-  'Confiabilidade',
-  'SRE',
 ];
 
 type Goal = {
