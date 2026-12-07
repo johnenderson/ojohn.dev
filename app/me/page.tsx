@@ -73,13 +73,15 @@ const facts: Fact[] = [
   { label: 'Educação', value: 'Uninove', detail: '2020 - 2025' },
 ];
 
-// Os mesmos temas citados no último parágrafo da atuação profissional.
+// Resumo do que o texto da atuação profissional cita como estudo e objetivo.
 const studyTopics = [
-  'Engenharia de software',
-  'Arquitetura',
-  'Observabilidade',
-  'Confiabilidade',
-  'SRE',
+  'System design e arquitetura de software',
+  'Sistemas distribuídos',
+  'Cloud native, Kubernetes e AWS',
+  'Go (Golang)',
+  'Observabilidade (Datadog)',
+  'Confiabilidade e SRE',
+  'Segurança',
 ];
 
 type Goal = {
@@ -477,32 +479,43 @@ export default async function Page() {
                         Itaú Unibanco
                       </InlineLink>
                     </strong>
-                    , atuando na comunidade de{' '}
+                    , na comunidade de{' '}
                     <strong className="font-semibold text-site-foreground">
                       Gerir Finanças
                     </strong>
-                    , responsável por soluções voltadas para clientes pessoa
+                    , responsável por soluções voltadas a clientes pessoa
                     jurídica.
                   </p>
 
                   <p className="m-0">
-                    Meu principal papel dentro da squad é contribuir para a
-                    confiabilidade de jornadas críticas que transacionam bilhões
-                    e, em alguns cenários, trilhões de reais mensalmente.
+                    Meu principal papel na squad é contribuir para a
+                    confiabilidade de jornadas críticas que movimentam bilhões
+                    de reais por mês e que, em alguns cenários, podem chegar a
+                    trilhões.
                   </p>
 
                   <p className="m-0">
-                    Grande parte do meu trabalho está relacionada à criação e
-                    evolução de soluções seguras, resilientes e aderentes às
-                    diretrizes, aos mandates e aos requisitos de compliance do
-                    banco.
+                    Trabalho principalmente com Java e Spring Boot, e tenho como
+                    objetivo evoluir em Go (Golang), Kubernetes e tecnologias
+                    cloud native.
+                  </p>
+
+                  <p className="m-0">
+                    Grande parte do meu trabalho envolve criar e evoluir
+                    soluções seguras e resilientes. É um grande desafio, pois o
+                    banco possui uma arquitetura de microsserviços muito
+                    complexa, com centenas de serviços e milhares de endpoints.
+                    A governança também é muito forte, e precisamos garantir que
+                    tudo o que vai para produção atenda às diretrizes, aos
+                    mandates e aos requisitos de segurança e compliance.
                   </p>
 
                   <p className="m-0">
                     Também tenho direcionado meus estudos e minha atuação para
-                    temas como engenharia de software, arquitetura,
-                    observabilidade, confiabilidade e práticas de{' '}
-                    <InlineLink href="https://sre.google/">SRE</InlineLink>.
+                    system design, sistemas distribuídos, segurança,
+                    observabilidade (Datadog), confiabilidade e práticas de{' '}
+                    <InlineLink href="https://sre.google/">SRE</InlineLink>,
+                    temas essenciais no meu dia a dia.
                   </p>
                 </Prose>
 
