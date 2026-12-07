@@ -12,8 +12,9 @@ const pages = {
   home: {
     eyebrow: SITE_NAME,
     title: 'John Enderson',
-    description: 'O John Backend Developer',
-    badge: 'Java • Spring Boot • AWS',
+    description:
+      'Engenheiro de Software com foco em arquitetura, confiabilidade e observabilidade.',
+    badge: 'Java • Spring Boot',
   },
   blog: {
     eyebrow: 'Blog',
