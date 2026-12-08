@@ -159,7 +159,6 @@ The MDX renderer supports:
 
 - GitHub Flavored Markdown tables and lists via `remark-gfm`
 - Syntax highlighting via Shiki
-- Math with `<InlineMath>` and `<BlockMath>`
 - `<Admonition>`, `<Info>`, `<Note>`, `<Tip>`, `<Warning>`, and `<Danger>`
 - `<Image>` (article body images — see below)
 - `<PostAndDate>`
@@ -174,9 +173,7 @@ Example:
 ```mdx
 Intro paragraph.
 
-<InlineMath math="E = mc^2" />
-
-<BlockMath math="\int_0^\infty e^{-x^2} dx = \frac{\sqrt{\pi}}{2}" />
+<Info>A callout.</Info>
 ```
 
 ### Images

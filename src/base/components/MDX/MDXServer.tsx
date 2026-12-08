@@ -5,7 +5,6 @@ import remarkGfm from 'remark-gfm';
 
 import { TweetEmbed } from './TweetEmbedClient';
 import { codeBlockMetaTransformer } from './codeBlockMeta';
-import { SafeBlockMath, SafeInlineMath } from './mdxMath';
 import { ArticleImage } from '@/base/article/ArticleImage';
 import {
   Admonition,
@@ -34,8 +33,6 @@ const components = {
   SmoothRender,
   SideBySideVideos,
   Warning,
-  InlineMath: SafeInlineMath,
-  BlockMath: SafeBlockMath,
   Venn,
 };
 

@@ -4,7 +4,6 @@ import { serialize } from 'next-mdx-remote/serialize';
 import TweetEmbed from 'react-tweet-embed';
 import remarkGfm from 'remark-gfm';
 
-import { SafeBlockMath, SafeInlineMath } from './mdxMath';
 import { codeBlockMetaTransformer } from '@/base/components/MDX/codeBlockMeta';
 import { PostAndDate } from '@/base/components/PostAndDate';
 import { SideBySideImages } from '@/base/components/SideBySideImages';
@@ -41,8 +40,6 @@ const components = {
   TweetEmbed,
   SmoothRender,
   SideBySideVideos,
-  InlineMath: SafeInlineMath,
-  BlockMath: SafeBlockMath,
   Venn,
 };
 
