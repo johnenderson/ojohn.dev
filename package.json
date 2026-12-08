@@ -76,6 +76,7 @@
     ]
   },
   "resolutions": {
-    "**/@types/react": "^19"
+    "**/@types/react": "^19",
+    "**/katex": "^0.18.2"
   }
 }

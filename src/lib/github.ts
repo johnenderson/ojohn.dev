@@ -1,5 +1,7 @@
 import { unstable_cache } from 'next/cache';
 
+import { safeHttpsUrl } from '@/lib/safe-url';
+
 const GITHUB_GRAPHQL_URL = 'https://api.github.com/graphql';
 const GITHUB_API_URL = 'https://api.github.com';
 const DEFAULT_GITHUB_USERNAME = 'johnenderson';
@@ -387,7 +389,7 @@ const mapEvent = (event: GithubEvent): GithubFeedItem | null => {
         type: 'pr',
         label,
         repo,
-        url: event.payload?.pull_request?.html_url ?? repoUrl,
+        url: safeHttpsUrl(event.payload?.pull_request?.html_url) ?? repoUrl,
         at,
       };
     }
@@ -398,7 +400,7 @@ const mapEvent = (event: GithubEvent): GithubFeedItem | null => {
           ? `Release ${event.payload.release.tag_name}`
           : 'Nova release',
         repo,
-        url: event.payload?.release?.html_url ?? repoUrl,
+        url: safeHttpsUrl(event.payload?.release?.html_url) ?? repoUrl,
         at,
       };
     case 'WatchEvent':
@@ -425,7 +427,7 @@ const mapEvent = (event: GithubEvent): GithubFeedItem | null => {
         label:
           event.payload?.action === 'closed' ? 'Issue fechada' : 'Issue aberta',
         repo,
-        url: event.payload?.issue?.html_url ?? repoUrl,
+        url: safeHttpsUrl(event.payload?.issue?.html_url) ?? repoUrl,
         at,
       };
     default:
