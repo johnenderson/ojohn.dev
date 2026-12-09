@@ -2,17 +2,17 @@ import { getSpotifyAccessToken } from './auth';
 import {
   SPOTIFY_API_URL,
   type SpotifyApiTrack,
+  type SpotifyExternalUrls,
   type SpotifyImage,
   getLargestImage,
+  getSpotifyUrl,
 } from './shared';
 
 // As buscas são determinísticas e mudam pouco; cacheamos a resposta por 24h.
 const SEARCH_REVALIDATE_SECONDS = 60 * 60 * 24;
 
 type SpotifyArtist = {
-  external_urls?: {
-    spotify?: string;
-  };
+  external_urls?: SpotifyExternalUrls;
   id?: string;
   name?: string;
   images?: SpotifyImage[];
@@ -156,7 +156,7 @@ export const getSpotifyArtistImage = async (
 
     return {
       imageUrl,
-      spotifyUrl: artist.external_urls?.spotify ?? null,
+      spotifyUrl: getSpotifyUrl(artist),
     };
   } catch {
     return null;
@@ -185,7 +185,7 @@ const pickBestMatch = (
 
   return {
     imageUrl,
-    spotifyUrl: best.external_urls?.spotify ?? null,
+    spotifyUrl: getSpotifyUrl(best),
   };
 };
 

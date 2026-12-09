@@ -56,6 +56,14 @@ module.exports = {
             key: 'Strict-Transport-Security',
             value: 'max-age=63072000; includeSubDomains',
           },
+          // CSP parcial, só com diretivas que não dependem de nonce/hash.
+          // `script-src` fica de fora de propósito: o layout tem um script
+          // inline (tema) e exigiria hash ou nonce.
+          {
+            key: 'Content-Security-Policy',
+            value:
+              "base-uri 'self'; object-src 'none'; form-action 'self'; frame-ancestors 'self'",
+          },
           {
             key: 'Permissions-Policy',
             value: 'camera=(), microphone=(), geolocation=()',
