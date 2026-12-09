@@ -1,6 +1,7 @@
 import {
   DEFAULT_PROFILE_URL,
   type SpotifyApiTrack,
+  type SpotifyExternalUrls,
   type SpotifyImage,
   getCoverImage,
   getLargestImage,
@@ -56,7 +57,7 @@ type SpotifyApiShow = {
   id?: string;
   name?: string;
   publisher?: string;
-  external_urls?: { spotify?: string };
+  external_urls?: SpotifyExternalUrls;
   images?: SpotifyImage[];
 };
 
@@ -66,7 +67,7 @@ type SpotifyApiEpisode = {
   name?: string | null;
   duration_ms?: number | null;
   release_date?: string | null;
-  external_urls?: { spotify?: string };
+  external_urls?: SpotifyExternalUrls;
   images?: SpotifyImage[];
   resume_point?: { resume_position_ms?: number; fully_played?: boolean };
   show?: SpotifyApiShow;

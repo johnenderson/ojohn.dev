@@ -2,6 +2,7 @@ import { getSpotifyAccessToken } from './auth';
 import {
   SPOTIFY_API_URL,
   type SpotifyApiTrack,
+  type SpotifyExternalUrls,
   type SpotifyImage,
   getLargestImage,
   getSpotifyUrl,
@@ -11,9 +12,7 @@ import {
 const SEARCH_REVALIDATE_SECONDS = 60 * 60 * 24;
 
 type SpotifyArtist = {
-  external_urls?: {
-    spotify?: string;
-  };
+  external_urls?: SpotifyExternalUrls;
   id?: string;
   name?: string;
   images?: SpotifyImage[];

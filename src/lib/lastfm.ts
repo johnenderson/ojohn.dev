@@ -9,6 +9,7 @@ export type LastfmTag = {
 };
 
 const LASTFM_API_URL = 'https://ws.audioscrobbler.com/2.0/';
+const DEFAULT_PROFILE_URL = 'https://www.last.fm/user/johnenderson';
 
 function normalizeToArray<T>(value: T | T[] | undefined): T[] {
   if (Array.isArray(value)) return value;
@@ -99,7 +100,7 @@ const getImageUrl = (images: LastfmApiImage[] | undefined) => {
 
   if (!url || isLastfmPlaceholderImage(url)) return null;
 
-  return url;
+  return safeHttpsUrl(url);
 };
 
 const getTrackArtistName = (track: LastfmApiTrack) =>
@@ -109,7 +110,7 @@ const mapTrack = (track: LastfmApiTrack): MusicTrack => ({
   name: track.name ?? 'Faixa desconhecida',
   artist: getTrackArtistName(track),
   album: track.album?.['#text'] || null,
-  url: safeHttpsUrl(track.url) ?? 'https://www.last.fm/user/johnenderson',
+  url: safeHttpsUrl(track.url) ?? DEFAULT_PROFILE_URL,
   imageUrl: getImageUrl(track.image),
   imageSource: null,
   spotifyUrl: null,
@@ -123,7 +124,7 @@ const mapTrack = (track: LastfmApiTrack): MusicTrack => ({
 const mapArtist = (artist: LastfmApiArtist): MusicArtist => {
   return {
     name: artist.name ?? 'Artista desconhecido',
-    url: safeHttpsUrl(artist.url) ?? 'https://www.last.fm/user/johnenderson',
+    url: safeHttpsUrl(artist.url) ?? DEFAULT_PROFILE_URL,
     imageUrl: null,
     imageSource: null,
     spotifyUrl: null,

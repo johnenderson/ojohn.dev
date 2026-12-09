@@ -16,23 +16,27 @@ const TOKEN_TTL_MS = 50 * 60 * 1000;
 
 export type SpotifyImage = { url?: string; width?: number; height?: number };
 
+/** Links públicos de um item, como a Web API devolve. */
+export type SpotifyExternalUrls = { spotify?: string };
+
 /** Faixa como a Web API devolve (busca, recentes e tocando agora). */
 export type SpotifyApiTrack = {
   name?: string;
   duration_ms?: number;
-  external_urls?: { spotify?: string };
+  external_urls?: SpotifyExternalUrls;
   album?: { name?: string; images?: SpotifyImage[] };
   artists?: { name?: string }[];
 };
 
 /** Link do item no Spotify; `null` se faltar ou não for `https:`. */
 export const getSpotifyUrl = (item: {
-  external_urls?: { spotify?: string };
+  external_urls?: SpotifyExternalUrls;
 }): string | null => safeHttpsUrl(item.external_urls?.spotify);
 
 export const getLargestImage = (images: SpotifyImage[] | undefined) =>
-  [...(images ?? [])].sort((a, b) => (b.width ?? 0) - (a.width ?? 0))[0]?.url ??
-  null;
+  safeHttpsUrl(
+    [...(images ?? [])].sort((a, b) => (b.width ?? 0) - (a.width ?? 0))[0]?.url,
+  );
 
 // Para capas pequenas (56–80px), a menor imagem a partir de 128px basta.
 export const getCoverImage = (images: SpotifyImage[] | undefined) => {
@@ -40,9 +44,8 @@ export const getCoverImage = (images: SpotifyImage[] | undefined) => {
     (a, b) => (a.width ?? 0) - (b.width ?? 0),
   );
 
-  return (
-    (sorted.find((image) => (image.width ?? 0) >= 128) ?? sorted.at(-1))?.url ??
-    null
+  return safeHttpsUrl(
+    (sorted.find((image) => (image.width ?? 0) >= 128) ?? sorted.at(-1))?.url,
   );
 };
 

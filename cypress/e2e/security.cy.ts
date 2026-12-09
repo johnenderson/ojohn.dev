@@ -1,8 +1,10 @@
 // Endurecimento de segurança: o header CSP e o filtro de links externos.
+// `safeHttpsUrl` é um módulo puro, testado aqui como unidade (ver "Writing
+// tests" no DEVELOPMENT.md).
 import { safeHttpsUrl } from '../../src/lib/safe-url';
 
 describe('Segurança', () => {
-  it('envia a CSP em todas as rotas', () => {
+  it('envia a CSP nas rotas principais', () => {
     for (const path of ['/', '/blog', '/contact']) {
       cy.request(path)
         .its('headers.content-security-policy')

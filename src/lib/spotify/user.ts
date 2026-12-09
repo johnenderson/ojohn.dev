@@ -2,6 +2,7 @@ import {
   DEFAULT_PROFILE_URL,
   SPOTIFY_API_URL,
   type SpotifyApiTrack,
+  type SpotifyExternalUrls,
   type SpotifyImage,
   createTokenReader,
   getCoverImage,
@@ -44,7 +45,7 @@ export const CURRENTLY_PLAYING_PATH =
 
 type SpotifyApiArtist = {
   name?: string;
-  external_urls?: { spotify?: string };
+  external_urls?: SpotifyExternalUrls;
   images?: SpotifyImage[];
 };
 
