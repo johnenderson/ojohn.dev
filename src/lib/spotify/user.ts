@@ -6,10 +6,10 @@ import {
   createTokenReader,
   getCoverImage,
   getLargestImage,
+  getSpotifyUrl,
   joinNames,
 } from './shared';
 import { cacheGetOrLoad } from '@/lib/redis';
-import { safeHttpsUrl } from '@/lib/safe-url';
 import type { MusicArtist, MusicStats, MusicTrack } from '@/types/Music';
 
 /**
@@ -124,7 +124,7 @@ const mapTrack = (
   track: SpotifyApiTrack,
   extra: Pick<MusicTrack, 'nowPlaying' | 'playedAt'>,
 ): MusicTrack => {
-  const url = safeHttpsUrl(track.external_urls?.spotify) ?? DEFAULT_PROFILE_URL;
+  const url = getSpotifyUrl(track) ?? DEFAULT_PROFILE_URL;
 
   return {
     name: track.name ?? 'Faixa desconhecida',
@@ -191,7 +191,7 @@ const loadTopArtists = async (): Promise<MusicArtist[]> => {
   );
 
   return (data?.items ?? []).map((artist) => {
-    const spotifyUrl = safeHttpsUrl(artist.external_urls?.spotify) ?? null;
+    const spotifyUrl = getSpotifyUrl(artist);
 
     return {
       name: artist.name ?? 'Artista desconhecido',

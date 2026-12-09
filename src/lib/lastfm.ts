@@ -1,4 +1,5 @@
 import { getLastfmUsername } from '@/lib/music-provider';
+import { safeHttpsUrl } from '@/lib/safe-url';
 import { getSpotifyArtistImage, getSpotifyTrackImage } from '@/lib/spotify';
 import { MusicArtist, MusicStats, MusicTrack } from '@/types/Music';
 
@@ -108,7 +109,7 @@ const mapTrack = (track: LastfmApiTrack): MusicTrack => ({
   name: track.name ?? 'Faixa desconhecida',
   artist: getTrackArtistName(track),
   album: track.album?.['#text'] || null,
-  url: track.url ?? 'https://www.last.fm/user/johnenderson',
+  url: safeHttpsUrl(track.url) ?? 'https://www.last.fm/user/johnenderson',
   imageUrl: getImageUrl(track.image),
   imageSource: null,
   spotifyUrl: null,
@@ -122,7 +123,7 @@ const mapTrack = (track: LastfmApiTrack): MusicTrack => ({
 const mapArtist = (artist: LastfmApiArtist): MusicArtist => {
   return {
     name: artist.name ?? 'Artista desconhecido',
-    url: artist.url ?? 'https://www.last.fm/user/johnenderson',
+    url: safeHttpsUrl(artist.url) ?? 'https://www.last.fm/user/johnenderson',
     imageUrl: null,
     imageSource: null,
     spotifyUrl: null,

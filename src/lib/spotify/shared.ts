@@ -1,5 +1,7 @@
 import { unstable_rethrow } from 'next/navigation';
 
+import { safeHttpsUrl } from '@/lib/safe-url';
+
 /**
  * Peças comuns às integrações com o Spotify: token (catálogo público em
  * `auth.ts`, dados do usuário em `user.ts`), imagens e o formato das faixas.
@@ -22,6 +24,11 @@ export type SpotifyApiTrack = {
   album?: { name?: string; images?: SpotifyImage[] };
   artists?: { name?: string }[];
 };
+
+/** Link do item no Spotify; `null` se faltar ou não for `https:`. */
+export const getSpotifyUrl = (item: {
+  external_urls?: { spotify?: string };
+}): string | null => safeHttpsUrl(item.external_urls?.spotify);
 
 export const getLargestImage = (images: SpotifyImage[] | undefined) =>
   [...(images ?? [])].sort((a, b) => (b.width ?? 0) - (a.width ?? 0))[0]?.url ??

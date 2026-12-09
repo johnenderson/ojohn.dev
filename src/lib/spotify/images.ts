@@ -4,8 +4,8 @@ import {
   type SpotifyApiTrack,
   type SpotifyImage,
   getLargestImage,
+  getSpotifyUrl,
 } from './shared';
-import { safeHttpsUrl } from '@/lib/safe-url';
 
 // As buscas são determinísticas e mudam pouco; cacheamos a resposta por 24h.
 const SEARCH_REVALIDATE_SECONDS = 60 * 60 * 24;
@@ -157,7 +157,7 @@ export const getSpotifyArtistImage = async (
 
     return {
       imageUrl,
-      spotifyUrl: safeHttpsUrl(artist.external_urls?.spotify) ?? null,
+      spotifyUrl: getSpotifyUrl(artist),
     };
   } catch {
     return null;
@@ -186,7 +186,7 @@ const pickBestMatch = (
 
   return {
     imageUrl,
-    spotifyUrl: safeHttpsUrl(best.external_urls?.spotify) ?? null,
+    spotifyUrl: getSpotifyUrl(best),
   };
 };
 

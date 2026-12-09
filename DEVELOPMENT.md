@@ -247,6 +247,7 @@ Failed runs save screenshots to `cypress/screenshots/` (ignored by git).
 | `article-cards.cy.ts` | Blog cards: title and card edge open the article, a tag filters the blog, no link inside another link.                                          |
 | `focus.cy.ts`         | Keyboard focus shows one ring on the card; a mouse click leaves nothing lit on the 404 page (`/rota-que-nao-existe`), `/error-test` and `/now`. |
 | `contact.cy.ts`       | `/contact`: channel destinations, copy buttons (mouse, keyboard, failure notice), headings, metadata and OG image, sitemap, 320px layout.       |
+| `security.cy.ts`      | The `Content-Security-Policy` header and the `https:`-only filter for external links (`src/lib/safe-url.ts`).                                   |
 
 The tests pick cards and tags from `/blog` instead of hard-coding slugs, and
 don't depend on any integration from `.env`. `navigation.cy.ts` uses the first

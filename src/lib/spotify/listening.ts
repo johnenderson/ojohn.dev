@@ -4,6 +4,7 @@ import {
   type SpotifyImage,
   getCoverImage,
   getLargestImage,
+  getSpotifyUrl,
   joinNames,
 } from './shared';
 import {
@@ -15,7 +16,6 @@ import {
   fetchSpotifyUserStatus,
 } from './user';
 import { cacheGetOrLoad } from '@/lib/redis';
-import { safeHttpsUrl } from '@/lib/safe-url';
 import type {
   SpotifyEpisode,
   SpotifyEpisodeProgress,
@@ -93,7 +93,7 @@ const mapNowListening = (
       type: 'track',
       name: track.name ?? 'Faixa desconhecida',
       subtitle: joinNames(track.artists) ?? 'Artista desconhecido',
-      url: safeHttpsUrl(track.external_urls?.spotify) ?? DEFAULT_PROFILE_URL,
+      url: getSpotifyUrl(track) ?? DEFAULT_PROFILE_URL,
       imageUrl: getCoverImage(track.album?.images),
       progressMs: data.progress_ms ?? null,
       durationMs: track.duration_ms ?? null,
@@ -111,7 +111,7 @@ const mapNowListening = (
       type: 'episode',
       name: episode.name ?? 'Episódio desconhecido',
       subtitle: parent?.name ?? 'Podcast',
-      url: safeHttpsUrl(episode.external_urls?.spotify) ?? DEFAULT_PROFILE_URL,
+      url: getSpotifyUrl(episode) ?? DEFAULT_PROFILE_URL,
       imageUrl: getCoverImage(parent?.images ?? episode.images),
       progressMs: data.progress_ms ?? null,
       durationMs: episode.duration_ms ?? null,
@@ -187,7 +187,7 @@ const mapLibraryItem = (
     id: item.id,
     name: item.name,
     subtitle,
-    url: safeHttpsUrl(item.external_urls?.spotify) ?? DEFAULT_PROFILE_URL,
+    url: getSpotifyUrl(item) ?? DEFAULT_PROFILE_URL,
     imageUrl: getLargestImage(item.images),
   };
 };
@@ -205,7 +205,7 @@ const mapEpisode = (
     id: episode.id,
     name: episode.name,
     showName: show?.name ?? 'Podcast',
-    url: safeHttpsUrl(episode.external_urls?.spotify) ?? DEFAULT_PROFILE_URL,
+    url: getSpotifyUrl(episode) ?? DEFAULT_PROFILE_URL,
     imageUrl: getCoverImage(show?.images ?? episode.images),
     durationMs: duration,
     releaseDate: episode.release_date ?? null,

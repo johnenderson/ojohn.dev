@@ -521,7 +521,7 @@ const fetchLastActivity = async (
         repo: push.repo.name,
         message: message || 'Novo commit',
         url:
-          commit.html_url ??
+          safeHttpsUrl(commit.html_url) ??
           `https://github.com/${push.repo.name}/commit/${sha}`,
         at:
           commit.commit?.author?.date ??
@@ -643,7 +643,8 @@ const loadGithubProjects = async (): Promise<GithubProject[]> => {
     .map((node) => ({
       name: node.name!,
       description: node.description ?? null,
-      url: node.url ?? `https://github.com/${username}/${node.name}`,
+      url:
+        safeHttpsUrl(node.url) ?? `https://github.com/${username}/${node.name}`,
       stars: node.stargazerCount ?? 0,
       forks: node.forkCount ?? 0,
       language: node.primaryLanguage?.name
@@ -727,7 +728,9 @@ const loadGithubStarred = async (): Promise<GithubStarredRepo[]> => {
       name: item.repo!.name!,
       fullName: item.repo!.full_name ?? item.repo!.name!,
       description: item.repo?.description ?? null,
-      url: item.repo?.html_url ?? `https://github.com/${item.repo?.full_name}`,
+      url:
+        safeHttpsUrl(item.repo?.html_url) ??
+        `https://github.com/${item.repo?.full_name}`,
       language: item.repo?.language ?? null,
       stars: item.repo?.stargazers_count ?? 0,
       topics: item.repo?.topics ?? [],
