@@ -3,8 +3,8 @@ import type { ReactNode } from 'react';
 import { faCalendarCheck } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
+import { UpdatedAt } from './UpdatedAt';
 import { SectionIcon } from '@/base/components/SectionIcon';
-import { formatRelativeTime } from '@/lib/formatRelativeTime';
 
 /** Estilo único dos links de ação das seções ("Ver todos", "@usuario"…). */
 export const SECTION_ACTION_CLASS =
@@ -63,7 +63,7 @@ export const SectionHeader = ({
           aria-hidden="true"
           className="text-xs"
         />
-        Atualizado {formatRelativeTime(updatedAt)}
+        <UpdatedAt iso={updatedAt} />
       </p>
     ) : null}
   </header>

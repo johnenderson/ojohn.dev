@@ -598,10 +598,12 @@ const loadGithubDev = async (): Promise<GithubDev | null> => {
   ]);
 
   const rhythm = calendar ? computeWeekdayRhythm(calendar.days) : null;
+  // Folga além das linhas do feed: eventos seguidos do mesmo repo viram uma
+  // linha só (`ActivityFeed`), e 6 eventos num repo davam uma linha e nada mais.
   const activity = events
     .map(mapEvent)
     .filter((item): item is GithubFeedItem => item !== null)
-    .slice(0, 6);
+    .slice(0, 30);
 
   // Se nada veio, é instabilidade: lança para não cachear a falha por 30min.
   if (!rhythm && languages.length === 0 && activity.length === 0) {

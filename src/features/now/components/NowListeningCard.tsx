@@ -55,7 +55,8 @@ export const NowListeningCard = ({
         {item.imageUrl ? (
           <Image
             src={item.imageUrl}
-            alt={item.subtitle}
+            // Decorativa: o link já diz o nome e o artista em texto.
+            alt=""
             fill
             unoptimized
             sizes="80px"

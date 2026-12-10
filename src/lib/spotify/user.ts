@@ -157,7 +157,10 @@ export async function getSpotifyRecentStats(): Promise<MusicStats> {
   const [nowPlaying, recent] = await Promise.all([
     getSpotifyNowPlaying().catch(() => null),
     fetchSpotifyUser<RecentlyPlayedResponse>(
-      '/me/player/recently-played?limit=10',
+      // Folga além das 7 linhas da lista: faixas seguidas do mesmo álbum
+      // viram uma linha só (`RecentTracksList`), e um álbum ouvido inteiro
+      // não pode esvaziar o resto.
+      '/me/player/recently-played?limit=30',
       PLAYER_REVALIDATE_SECONDS,
     ),
   ]);
@@ -180,7 +183,7 @@ export async function getSpotifyRecentStats(): Promise<MusicStats> {
   return {
     nowPlaying,
     lastPlayed,
-    tracks: played.slice(1, 7),
+    tracks: played.slice(1),
   };
 }
 

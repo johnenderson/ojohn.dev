@@ -36,7 +36,8 @@ const EpisodeRow = ({
         {episode.imageUrl ? (
           <Image
             src={episode.imageUrl}
-            alt={episode.showName}
+            // Decorativa: o link já diz episódio e programa em texto.
+            alt=""
             fill
             loading="lazy"
             unoptimized
