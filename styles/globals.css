@@ -460,9 +460,13 @@ html.light[data-palette='teal'] {
   vertical-align: top;
 }
 
+/* As letras nunca aparecem cortadas: ao recolher, somem antes de a largura
+   fechar; ao voltar, a largura abre primeiro e elas surgem depois. Com as
+   duas transições juntas, um quadro intermediário mostrava "o" pela metade. */
 .brand-cut {
   overflow: hidden;
-  transition: max-width 420ms cubic-bezier(0.4, 0, 0.2, 1), opacity 300ms ease;
+  transition: max-width 360ms cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 180ms ease 200ms;
 }
 
 .brand-cut-start {
@@ -482,6 +486,8 @@ html.light[data-palette='teal'] {
 .navbar.scrolled .brand-cut {
   max-width: 0;
   opacity: 0;
+  transition: max-width 360ms cubic-bezier(0.4, 0, 0.2, 1) 80ms,
+    opacity 120ms ease;
 }
 
 .navbar.scrolled .brand-j {

@@ -88,35 +88,39 @@ export const socials: Social[] = [
 
 type SocialIconsProps = {
   className?: string;
+  /** Rótulos das redes a mostrar, na ordem de `socials`. Omitido: todas. */
+  only?: string[];
 };
 
-export const SocialIcons: FC<SocialIconsProps> = ({ className = '' }) => (
+export const SocialIcons: FC<SocialIconsProps> = ({ className = '', only }) => (
   <div className={`flex items-center gap-0 ${className}`}>
-    {socials.map(({ href, label, external, rotate, icon }) => {
-      const cls = `p-1.5 text-site-foreground hover:text-site-primary-hover transition-[color,transform] duration-200 ease-elastic hover:scale-115 no-underline ${rotate}`;
-      return external ? (
-        <a
-          key={href}
-          href={href}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={label}
-          aria-label={label}
-          className={cls}
-        >
-          <span aria-hidden="true">{icon}</span>
-        </a>
-      ) : (
-        <Link
-          key={href}
-          href={href}
-          title={label}
-          aria-label={label}
-          className={cls}
-        >
-          <span aria-hidden="true">{icon}</span>
-        </Link>
-      );
-    })}
+    {socials
+      .filter(({ label }) => !only || only.includes(label))
+      .map(({ href, label, external, rotate, icon }) => {
+        const cls = `p-1.5 text-site-foreground hover:text-site-primary-hover transition-[color,transform] duration-200 ease-elastic hover:scale-115 no-underline ${rotate}`;
+        return external ? (
+          <a
+            key={href}
+            href={href}
+            target="_blank"
+            rel="noopener noreferrer"
+            title={label}
+            aria-label={label}
+            className={cls}
+          >
+            <span aria-hidden="true">{icon}</span>
+          </a>
+        ) : (
+          <Link
+            key={href}
+            href={href}
+            title={label}
+            aria-label={label}
+            className={cls}
+          >
+            <span aria-hidden="true">{icon}</span>
+          </Link>
+        );
+      })}
   </div>
 );

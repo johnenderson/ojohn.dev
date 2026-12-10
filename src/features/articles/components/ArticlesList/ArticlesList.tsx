@@ -18,7 +18,7 @@ import {
 
 type Header = 'h1' | 'h2' | false;
 type ArticlesListProps = {
-  /** Destaca o primeiro artigo (capa grande). */
+  /** Na lista agrupada, destaca o primeiro artigo (capa grande) acima dos anos. */
   featureFirst?: boolean;
   filterTag?: string;
   grouped?: boolean;
@@ -103,7 +103,7 @@ export const ArticlesList: FC<ArticlesListProps> = ({
       className={
         header === false
           ? 'mt-8'
-          : 'mt-12 border-t border-site-border-subtle pt-12 md:mt-14 md:pt-14'
+          : 'mt-10 border-t border-site-border-subtle pt-10 md:mt-12 md:pt-12'
       }
     >
       {headerContent}
@@ -145,11 +145,11 @@ export const ArticlesList: FC<ArticlesListProps> = ({
         </div>
       ) : (
         <ul className="m-0 grid list-none gap-3 p-0">
-          {articles.map((article, index) => (
+          {articles.map((article) => (
             <ArticleListItem
               key={article.slug}
               {...toItemProps(article)}
-              variant={featureFirst && index === 0 ? 'feature' : itemVariant}
+              variant={itemVariant}
             />
           ))}
         </ul>

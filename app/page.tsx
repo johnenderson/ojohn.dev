@@ -49,7 +49,7 @@ export default function Page() {
             <About />
             <DevPulse />
             <ProjectsShowcase />
-            <ArticlesList featureFirst />
+            <ArticlesList showTags={false} />
           </div>
         </main>
       </AnimationLayout>

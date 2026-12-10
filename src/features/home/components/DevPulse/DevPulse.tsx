@@ -1,7 +1,6 @@
 import Link from 'next/link';
 
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
-import { faFire } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
 import { formatRelativeTime } from '@/lib/formatRelativeTime';
@@ -26,18 +25,14 @@ export async function DevPulse() {
 
   if (!pulse) return null;
 
-  const {
-    username,
-    totalContributions,
-    currentStreak,
-    longestStreak,
-    lastActivity,
-  } = pulse;
+  // A sequência de dias (currentStreak) ficou de fora: zerava nas férias e
+  // lia como métrica de vaidade. O último commit é o dado que mostra o ritmo.
+  const { username, totalContributions, lastActivity } = pulse;
 
   return (
     <section id="dev-pulse" aria-label="Pulso de dev" className="mt-8 md:mt-10">
-      <dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-site-border-muted bg-site-border-subtle md:grid-cols-[auto_auto_auto_minmax(0,1fr)]">
-        <div className={`${CELL_CLASS} col-span-2 md:col-span-1`}>
+      <dl className="m-0 grid grid-cols-2 gap-px overflow-hidden rounded-md border border-site-border-muted bg-site-border-subtle md:grid-cols-[auto_auto_minmax(0,1fr)]">
+        <div className={CELL_CLASS}>
           <dt className={LABEL_CLASS}>GitHub</dt>
           <dd className={VALUE_CLASS}>
             <Link
@@ -57,23 +52,13 @@ export async function DevPulse() {
         </div>
 
         <div className={CELL_CLASS}>
-          <dt className={LABEL_CLASS}>Sequência</dt>
+          <dt className={LABEL_CLASS}>Contribuições</dt>
           <dd className={VALUE_CLASS}>
-            <FontAwesomeIcon
-              icon={faFire}
-              aria-hidden="true"
-              className="self-center text-sm text-site-primary"
-            />
-            {currentStreak} {currentStreak === 1 ? 'dia' : 'dias'}
+            {formatNumber(totalContributions)}
             <span className="text-xs font-normal text-site-body-muted">
-              recorde {longestStreak}
+              em 12 meses
             </span>
           </dd>
-        </div>
-
-        <div className={CELL_CLASS}>
-          <dt className={LABEL_CLASS}>Contribuições no último ano</dt>
-          <dd className={VALUE_CLASS}>{formatNumber(totalContributions)}</dd>
         </div>
 
         <div className={`${CELL_CLASS} col-span-2 md:col-span-1`}>
