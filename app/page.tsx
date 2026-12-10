@@ -9,8 +9,9 @@ import { Hero } from '@/features/home/components/Hero';
 import { ProjectsShowcase } from '@/features/home/components/Projects';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 
-const HOME_TITLE = 'John Enderson - O John Backend Developer';
-const HOME_DESCRIPTION = 'Site pessoal — artigos, notas e experimentos.';
+const HOME_TITLE = 'John Enderson — Engenheiro de Software';
+const HOME_DESCRIPTION =
+  'Engenheiro de Software com foco em backend, arquitetura, confiabilidade e observabilidade. Escrevo sobre tecnologia e experiências práticas.';
 const HOME_OG_IMAGE = `${SITE_URL}/og/site/home`;
 
 export const metadata: Metadata = {

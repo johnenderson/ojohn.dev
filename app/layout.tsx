@@ -3,7 +3,6 @@ import { Geist_Mono, IBM_Plex_Sans } from 'next/font/google';
 import '../styles/globals.css';
 import { config } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
-import 'katex/dist/katex.min.css';
 import type { Metadata, Viewport } from 'next';
 
 import { DevPerformanceMeasurePatch } from './components/DevPerformanceMeasurePatch';

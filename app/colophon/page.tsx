@@ -27,7 +27,6 @@ import {
   faPlug,
   faScaleBalanced,
   faServer,
-  faSquareRootVariable,
   faTerminal,
   faUserShield,
 } from '@fortawesome/free-solid-svg-icons';
@@ -187,12 +186,6 @@ const stack: Item[] = [
     href: 'https://shiki.style',
     icon: faHighlighter,
     desc: 'o destaque dos blocos de código, no tema Rosé Pine Moon.',
-  },
-  {
-    name: 'KaTeX',
-    href: 'https://katex.org',
-    icon: faSquareRootVariable,
-    desc: 'a matemática, quando aparece.',
   },
   {
     name: 'next/og',

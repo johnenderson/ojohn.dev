@@ -11,13 +11,13 @@ export const About: FC = () => (
   <section id="about" className="mt-5 flex flex-col gap-4">
     <div>
       <p className="no-margin-top text-site-foreground">
-        Desenvolvedor backend
+        Engenheiro de Software
       </p>
       <p className="no-margin max-w-2xl text-site-body">
-        Crio coisas com Java e Spring Boot, subo infraestrutura com Terraform e
-        AWS.
+        Desenvolvo sistemas backend com Java e Spring Boot, com foco em
+        arquitetura, confiabilidade e observabilidade.
         <br />
-        Atualmente trabalho no{' '}
+        Atualmente, trabalho em jornadas financeiras críticas no{' '}
         <Link
           href="https://www.linkedin.com/company/itau/"
           target="_blank"
@@ -26,7 +26,7 @@ export const About: FC = () => (
         >
           Itaú Unibanco
         </Link>
-        ✌️.
+        . ✌️
       </p>
     </div>
     <div className="flex flex-wrap items-center gap-3">
