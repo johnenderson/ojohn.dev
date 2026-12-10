@@ -57,8 +57,8 @@ const MenuIcon = () => (
   </svg>
 );
 
-// O J com o ponto final num quadrado da cor da paleta: o mesmo desenho do
-// favicon (src/lib/favicon.ts). Cores e animação em styles/globals.css
+// O j com o pingo da cor da paleta: o mesmo desenho do favicon
+// (src/lib/favicon.ts). Cores e animação em styles/globals.css
 // (.brand-mark-*), pelos tokens do tema.
 const BrandMark = () => (
   <svg
@@ -69,12 +69,14 @@ const BrandMark = () => (
     className="size-[1.1em] shrink-0"
   >
     <rect className="brand-mark-tile" width="24" height="24" rx="5.5" />
-    <path
-      className="brand-mark-glyph"
-      pathLength={1}
-      d="M13.2 5.2v8.3a4.6 4.6 0 0 1-4.6 4.6 4.6 4.6 0 0 1-3.1-1.2"
+    <path className="brand-mark-glyph" d="M14.25 10.5v6a3 3 0 0 1-3 3h-3" />
+    <rect
+      className="brand-mark-dot"
+      x="12.75"
+      y="3.5"
+      width="3"
+      height="3.25"
     />
-    <circle className="brand-mark-dot" cx="18.4" cy="17.6" r="2.1" />
   </svg>
 );
 

@@ -114,9 +114,10 @@ const applyFavicon = () => {
   const style = getComputedStyle(globalThis.document.documentElement);
   const colors: FaviconColors = {
     background: style.getPropertyValue('--site-background').trim(),
+    foreground: style.getPropertyValue('--site-foreground').trim(),
     accent: style.getPropertyValue('--site-primary').trim(),
   };
-  if (!colors.background || !colors.accent) return;
+  if (!colors.background || !colors.foreground || !colors.accent) return;
 
   const key = JSON.stringify(colors);
   if (key === currentFaviconKey) return;

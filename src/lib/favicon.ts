@@ -1,28 +1,36 @@
 /**
- * Favicon animado do site: um J que se desenha num quadrado da cor da paleta,
- * com o ponto final que pisca (o mesmo ponto do "ojohn.dev" na navbar e do
- * "John Enderson." da home). O quadrado colorido se destaca na aba, escura ou
- * clara, e o J e o ponto usam a cor de fundo do site.
+ * Favicon animado do site: um j cujo pingo é um pixel da cor da paleta (o
+ * mesmo acento do ponto de "ojohn.dev" na navbar e do "John Enderson." da
+ * home). O pingo dá alguns pulinhos depois que a página carrega e para. O
+ * quadrado usa o fundo do site e o j, a cor do texto, então o ícone acompanha
+ * o tema.
+ *
+ * O primeiro quadro já é o ícone completo: o Chrome e o Safari não animam
+ * favicon e mostram só esse quadro; o Firefox anima.
  *
  * Um favicon é um arquivo à parte e não enxerga as variáveis CSS da página,
  * então as cores entram como argumento. O ThemeProvider chama esta função com
  * os tokens da paleta e do tema ativos e troca o href do <link rel="icon">.
  *
  * `public/icon.svg` é o resultado desta função com DEFAULT_FAVICON_COLORS
- * (primeira carga, Safari, sem JavaScript). Se mudar o desenho ou as cores
- * padrão, gere o arquivo de novo.
+ * (primeira carga, Safari, sem JavaScript), e `public/favicon.ico` e
+ * `public/apple-touch-icon.png` são o mesmo desenho parado. Se mudar o
+ * desenho ou as cores padrão, gere os três de novo.
  */
 
 export type FaviconColors = {
-  /** O J e o ponto: --site-background. */
+  /** O quadrado: --site-background. */
   background: string;
-  /** O quadrado do ícone: --site-primary. */
+  /** O j: --site-foreground. */
+  foreground: string;
+  /** O pingo: --site-primary. */
   accent: string;
 };
 
 /** Paleta lima, tema escuro: os tokens de :root em styles/globals.css. */
 export const DEFAULT_FAVICON_COLORS: FaviconColors = {
   background: '#0a0b10',
+  foreground: '#f2f4fa',
   accent: '#c3f06b',
 };
 
@@ -35,21 +43,19 @@ const safe = (value: string, fallback: string) =>
 
 export const faviconSvg = (colors: FaviconColors) => {
   const background = safe(colors.background, DEFAULT_FAVICON_COLORS.background);
+  const foreground = safe(colors.foreground, DEFAULT_FAVICON_COLORS.foreground);
   const accent = safe(colors.accent, DEFAULT_FAVICON_COLORS.accent);
 
   return [
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">',
-    `<rect width="24" height="24" rx="5.5" fill="${accent}"/>`,
+    `<rect width="24" height="24" rx="5.5" fill="${background}"/>`,
     '<style>',
-    `.b{fill:none;stroke:${background};stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s cubic-bezier(.3,.7,.2,1) .1s forwards}`,
-    `.d{fill:${background};transform-box:fill-box;transform-origin:center;transform:scale(0);animation:pop .45s cubic-bezier(.3,1.6,.5,1) .8s forwards,caret 1.6s ease-in-out 1.4s infinite}`,
-    '@keyframes draw{to{stroke-dashoffset:0}}',
-    '@keyframes pop{to{transform:scale(1)}}',
-    '@keyframes caret{0%,55%{opacity:1}75%,100%{opacity:.25}}',
-    '@media (prefers-reduced-motion:reduce){.b{animation:none;stroke-dashoffset:0}.d{animation:none;transform:scale(1)}}',
+    '.d{transform-box:fill-box;transform-origin:50% 100%;animation:hop 1.4s ease-in-out .6s 3}',
+    '@keyframes hop{0%,64%,100%{transform:none}22%{transform:translateY(-4px)}40%{transform:scale(1.3,.65)}52%{transform:translateY(-1px)}}',
+    '@media (prefers-reduced-motion:reduce){.d{animation:none}}',
     '</style>',
-    '<path class="b" pathLength="1" d="M13.2 5.2v8.3a4.6 4.6 0 0 1-4.6 4.6 4.6 4.6 0 0 1-3.1-1.2"/>',
-    '<circle class="d" cx="18.4" cy="17.6" r="2.1"/>',
+    `<path d="M14.25 10.5v6a3 3 0 0 1-3 3h-3" fill="none" stroke="${foreground}" stroke-width="3"/>`,
+    `<rect class="d" x="12.75" y="3.5" width="3" height="3.25" fill="${accent}"/>`,
     '</svg>',
   ].join('');
 };
