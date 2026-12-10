@@ -259,12 +259,14 @@ export default async function NowPage() {
   const musicProfileUrl = getMusicProfileUrl();
   const starsUrl = `https://github.com/${getGithubUsername()}?tab=stars`;
 
-  const hasListeningSidebar =
-    listeningLibrary.queue.length > 0 ||
-    listeningLibrary.shows.length > 0 ||
-    listeningLibrary.audiobooks.length > 0;
+  // Música tocando não conta: ela aparece na seção de música, e o "Ouvindo
+  // agora" de Nos fones só mostra podcast e audiolivro.
   const hasListeningSection =
-    hasListeningContent(listeningLibrary) || Boolean(nowListening);
+    hasListeningContent(listeningLibrary) ||
+    (nowListening !== null && nowListening.type !== 'track');
+  const library = [...listeningLibrary.audiobooks, ...listeningLibrary.shows];
+  const hasEpisodeLists =
+    listeningLibrary.inProgress.length > 0 || listeningLibrary.queue.length > 0;
   const topGame = steam.games[0];
 
   // A célula de música vem depois do Radar; ela é ao vivo no cliente
@@ -480,18 +482,16 @@ export default async function NowPage() {
               </section>
             </div>
 
-            {musicProfileUrl ? (
-              <div className="mt-6 flex justify-end">
-                <Link
-                  href={musicProfileUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={SECTION_ACTION_CLASS}
-                >
-                  Ver no {getMusicProviderLabel()} →
-                </Link>
-              </div>
-            ) : null}
+            <div className="mt-6 flex justify-end">
+              <Link
+                href={musicProfileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={SECTION_ACTION_CLASS}
+              >
+                Ver no {getMusicProviderLabel()} →
+              </Link>
+            </div>
           </section>
 
           {hasListeningSection ? (
@@ -514,66 +514,54 @@ export default async function NowPage() {
                 updatedAt={renderedAt}
               />
 
-              <div
-                className={`grid gap-12 ${
-                  hasListeningSidebar ? 'lg:grid-cols-[1fr_32rem]' : ''
-                }`}
-              >
-                <div className="flex min-w-0 flex-col gap-10">
-                  <section aria-labelledby="now-listening-title">
-                    <SubsectionTitle id="now-listening-title">
-                      Ouvindo agora
-                    </SubsectionTitle>
-                    <div className="max-w-md">
-                      <NowListeningCard initial={nowListening} />
-                    </div>
-                  </section>
+              {/* Mesmo desenho da seção de música: listas lado a lado e,
+                  embaixo, uma faixa de capas na largura toda. */}
+              <div className="flex flex-col gap-12">
+                <NowListeningCard initial={nowListening} />
 
-                  {listeningLibrary.inProgress.length > 0 && (
-                    <section aria-labelledby="in-progress-title">
-                      <SubsectionTitle id="in-progress-title">
-                        Em andamento
-                      </SubsectionTitle>
-                      <EpisodeProgressList
-                        episodes={listeningLibrary.inProgress}
-                      />
-                    </section>
-                  )}
-                </div>
-
-                {hasListeningSidebar && (
-                  <div className="flex min-w-0 flex-col gap-10">
-                    {listeningLibrary.audiobooks.length > 0 && (
-                      <section aria-labelledby="audiobooks-title">
-                        <SubsectionTitle id="audiobooks-title">
-                          Na estante
+                {hasEpisodeLists && (
+                  <div className="grid gap-12 lg:grid-cols-2">
+                    {listeningLibrary.inProgress.length > 0 && (
+                      <section
+                        aria-labelledby="in-progress-title"
+                        className="min-w-0"
+                      >
+                        <SubsectionTitle id="in-progress-title">
+                          Em andamento
                         </SubsectionTitle>
-                        <CoverGrid items={listeningLibrary.audiobooks} />
-                      </section>
-                    )}
-
-                    {listeningLibrary.shows.length > 0 && (
-                      <section aria-labelledby="shows-title">
-                        <SubsectionTitle id="shows-title">
-                          Programas que acompanho
-                        </SubsectionTitle>
-                        <CoverGrid items={listeningLibrary.shows} />
+                        <EpisodeProgressList
+                          episodes={listeningLibrary.inProgress}
+                        />
                       </section>
                     )}
 
                     {listeningLibrary.queue.length > 0 && (
-                      <section aria-labelledby="queue-title">
+                      <section
+                        aria-labelledby="queue-title"
+                        className="min-w-0"
+                      >
                         <SubsectionTitle id="queue-title">
                           Na fila
                         </SubsectionTitle>
                         <EpisodeQueueList episodes={listeningLibrary.queue} />
                       </section>
                     )}
-
-                    <SpotifyAttribution>Dados via Spotify</SpotifyAttribution>
                   </div>
                 )}
+
+                {library.length > 0 && (
+                  <section aria-labelledby="library-title">
+                    <SubsectionTitle id="library-title">
+                      Na estante
+                    </SubsectionTitle>
+                    <CoverGrid items={library} />
+                  </section>
+                )}
               </div>
+
+              <SpotifyAttribution className="mt-6">
+                Dados via Spotify
+              </SpotifyAttribution>
             </section>
           ) : null}
 

@@ -6,20 +6,21 @@
 export type MusicProvider = 'spotify' | 'lastfm';
 
 const DEFAULT_LASTFM_USERNAME = 'johnenderson';
+// Perfil público do John, como o usuário do Last.fm acima. Antes o padrão
+// era open.spotify.com, que levava o visitante à home do Spotify.
+const DEFAULT_SPOTIFY_PROFILE_URL = 'https://open.spotify.com/user/1246075046';
 
 export const getLastfmUsername = (): string =>
   process.env.LASTFM_USERNAME || DEFAULT_LASTFM_USERNAME;
 
-type ProviderInfo = { label: string; getProfileUrl: () => string | null };
+type ProviderInfo = { label: string; getProfileUrl: () => string };
 
-// `||` nos links: uma variável vazia (como vem no .env.example) conta como
-// ausente.
+// `||` nos links: uma variável vazia (como vem no .env.example) cai no padrão.
 const PROVIDERS: Record<MusicProvider, ProviderInfo> = {
   spotify: {
     label: 'Spotify',
-    // Sem perfil configurado, nada de link: cair em open.spotify.com levava
-    // o visitante para a home do Spotify, não para o perfil.
-    getProfileUrl: () => process.env.SPOTIFY_PROFILE_URL || null,
+    getProfileUrl: () =>
+      process.env.SPOTIFY_PROFILE_URL || DEFAULT_SPOTIFY_PROFILE_URL,
   },
   lastfm: {
     label: 'Last.fm',
@@ -33,6 +34,5 @@ export const getMusicProvider = (): MusicProvider =>
 export const getMusicProviderLabel = (): string =>
   PROVIDERS[getMusicProvider()].label;
 
-/** Link do perfil no serviço de música; `null` se não houver um configurado. */
-export const getMusicProfileUrl = (): string | null =>
+export const getMusicProfileUrl = (): string =>
   PROVIDERS[getMusicProvider()].getProfileUrl();
