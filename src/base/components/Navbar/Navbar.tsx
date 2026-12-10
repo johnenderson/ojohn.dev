@@ -57,41 +57,34 @@ const MenuIcon = () => (
   </svg>
 );
 
-// O j com o pingo da cor da paleta: o mesmo desenho do favicon
-// (src/lib/favicon.ts). Cores e animação em styles/globals.css
-// (.brand-mark-*), pelos tokens do tema.
-const BrandMark = () => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 24"
-    aria-hidden="true"
-    focusable="false"
-    className="size-[1.1em] shrink-0"
-  >
-    <rect className="brand-mark-tile" width="24" height="24" rx="5.5" />
-    <path className="brand-mark-glyph" d="M14.25 10.5v6a3 3 0 0 1-3 3h-3" />
-    <rect
-      className="brand-mark-dot"
-      x="12.75"
-      y="3.5"
-      width="3"
-      height="3.25"
-    />
-  </svg>
-);
-
-// Marca do site: o ícone animado e o wordmark com o ponto em teal — mesma
-// assinatura do "John Enderson." no hero da home.
+// Marca do site: o wordmark com o pingo do j como um pixel da cor da paleta e
+// o ponto colorido, a mesma assinatura do "John Enderson." da home. Ao rolar a
+// página (.navbar.scrolled), as outras letras recolhem e sobra o j num
+// quadrado, o mesmo desenho do favicon (src/lib/favicon.ts). As letras
+// recolhidas continuam no DOM, então o nome acessível do link segue
+// "ojohn.dev". Estilos em styles/globals.css (.brand-*).
 const Logo = () => {
+  const jIndex = SITE_NAME.indexOf('j');
   const dotIndex = SITE_NAME.indexOf('.');
-  if (dotIndex === -1) return <>{SITE_NAME}</>;
+  if (jIndex === -1 || dotIndex < jIndex) return <>{SITE_NAME}</>;
 
   return (
-    <>
-      {SITE_NAME.slice(0, dotIndex)}
-      <span className="text-site-primary">.</span>
-      {SITE_NAME.slice(dotIndex + 1)}
-    </>
+    <span className="brand">
+      <span className="brand-cut brand-cut-start">
+        {SITE_NAME.slice(0, jIndex)}
+      </span>
+      <span className="brand-j">
+        <span className="brand-jj">
+          <span className="brand-jg">j</span>
+          <span className="brand-px" aria-hidden="true" />
+        </span>
+      </span>
+      <span className="brand-cut brand-cut-end">
+        {SITE_NAME.slice(jIndex + 1, dotIndex)}
+        <span className="text-site-primary">.</span>
+        {SITE_NAME.slice(dotIndex + 1)}
+      </span>
+    </span>
   );
 };
 
@@ -131,12 +124,9 @@ export const Navbar = () => {
         <div className="mx-auto flex size-full max-w-5xl items-center md:grid md:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/"
-            className="inline-flex items-center gap-2 justify-self-start text-2xl font-bold tracking-normal text-site-foreground no-underline transition-opacity hover:opacity-70"
+            className="justify-self-start text-2xl font-bold tracking-normal text-site-foreground no-underline transition-opacity hover:opacity-70"
           >
-            <BrandMark />
-            <span>
-              <Logo />
-            </span>
+            <Logo />
           </Link>
 
           <nav className="hidden h-full items-center md:flex">

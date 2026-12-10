@@ -442,28 +442,72 @@ html.light[data-palette='teal'] {
   }
 }
 
-/* Marca da navbar (BrandMark): o j com o pingo da cor da paleta, as mesmas
-   formas do favicon (src/lib/favicon.ts). O estado parado é o padrão; o pingo
-   pula duas vezes ao carregar e de novo ao passar o mouse, só para quem não
-   pediu menos movimento. As cores vêm dos tokens, então acompanham tema e
-   paleta. */
-.brand-mark-tile {
-  fill: var(--site-card);
+/* Marca da navbar (Logo): "ojohn.dev" com o pingo do j como um pixel da cor
+   da paleta. O j da fonte é recortado acima da haste para o pingo redondo não
+   aparecer quando o pixel pula (a fonte carregada não tem o ȷ sem pingo). As
+   medidas em em vêm da IBM Plex Sans 700: o pingo fica entre .58em e .75em
+   acima da linha de base, a haste começa em .525em e o ascent é 1.03em. Ao
+   rolar, "o" e "ohn.dev" recolhem (larguras medidas: .564em e 3.749em) e o j
+   ganha o quadrado do favicon. O pixel pula duas vezes ao carregar e de novo
+   no hover, só para quem não pediu menos movimento. */
+.brand {
+  white-space: nowrap;
 }
 
-.brand-mark-glyph {
-  fill: none;
-  stroke: var(--site-foreground);
-  stroke-width: 3;
+.brand-cut,
+.brand-j {
+  display: inline-block;
+  vertical-align: top;
 }
 
-.brand-mark-dot {
-  fill: var(--site-primary);
-  transform-box: fill-box;
+.brand-cut {
+  overflow: hidden;
+  transition: max-width 420ms cubic-bezier(0.4, 0, 0.2, 1), opacity 300ms ease;
+}
+
+.brand-cut-start {
+  max-width: 0.6em;
+}
+
+.brand-cut-end {
+  max-width: 3.8em;
+}
+
+.brand-j {
+  border-radius: 0.22em;
+  transition: background-color 420ms ease,
+    padding 420ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.navbar.scrolled .brand-cut {
+  max-width: 0;
+  opacity: 0;
+}
+
+.navbar.scrolled .brand-j {
+  background-color: var(--site-card);
+  padding: 0 0.22em;
+}
+
+.brand-jj {
+  position: relative;
+}
+
+.brand-jg {
+  clip-path: polygon(-1em 0.475em, 2em 0.475em, 2em 3em, -1em 3em);
+}
+
+.brand-px {
+  position: absolute;
+  top: 0.262em;
+  left: 0.045em;
+  width: 0.195em;
+  height: 0.195em;
+  background-color: var(--site-primary);
   transform-origin: 50% 100%;
 }
 
-@keyframes brand-mark-hop {
+@keyframes brand-hop {
   0%,
   64%,
   100% {
@@ -471,7 +515,7 @@ html.light[data-palette='teal'] {
   }
 
   22% {
-    transform: translateY(-4px);
+    transform: translateY(-0.35em);
   }
 
   40% {
@@ -479,23 +523,13 @@ html.light[data-palette='teal'] {
   }
 
   52% {
-    transform: translateY(-1px);
-  }
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .brand-mark-dot {
-    animation: brand-mark-hop 1.4s ease-in-out 600ms 2;
-  }
-
-  a:hover > svg > .brand-mark-dot {
-    animation: brand-mark-hop-hover 1.4s ease-in-out;
+    transform: translateY(-0.08em);
   }
 }
 
 /* Mesmos quadros com outro nome: trocar o nome da animação no hover é o que
    faz o navegador recomeçar o pulo. */
-@keyframes brand-mark-hop-hover {
+@keyframes brand-hop-hover {
   0%,
   64%,
   100% {
@@ -503,7 +537,7 @@ html.light[data-palette='teal'] {
   }
 
   22% {
-    transform: translateY(-4px);
+    transform: translateY(-0.35em);
   }
 
   40% {
@@ -511,7 +545,17 @@ html.light[data-palette='teal'] {
   }
 
   52% {
-    transform: translateY(-1px);
+    transform: translateY(-0.08em);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-px {
+    animation: brand-hop 1.4s ease-in-out 600ms 2;
+  }
+
+  a:hover .brand-px {
+    animation: brand-hop-hover 1.4s ease-in-out;
   }
 }
 
