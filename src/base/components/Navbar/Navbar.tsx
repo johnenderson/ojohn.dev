@@ -57,18 +57,34 @@ const MenuIcon = () => (
   </svg>
 );
 
-// Marca do site: o wordmark com o ponto em teal, sem ícone — mesma
-// assinatura do "John Enderson." no hero da home.
+// Marca do site: o wordmark com o pingo do j como um pixel da cor da paleta e
+// o ponto colorido, a mesma assinatura do "John Enderson." da home. Ao rolar a
+// página (.navbar.scrolled), as outras letras recolhem e sobra o j num
+// quadrado, o mesmo desenho do favicon (src/lib/favicon.ts). As letras
+// recolhidas continuam no DOM, então o nome acessível do link segue
+// "ojohn.dev". Estilos em styles/globals.css (.brand-*).
 const Logo = () => {
+  const jIndex = SITE_NAME.indexOf('j');
   const dotIndex = SITE_NAME.indexOf('.');
-  if (dotIndex === -1) return <>{SITE_NAME}</>;
+  if (jIndex === -1 || dotIndex < jIndex) return <>{SITE_NAME}</>;
 
   return (
-    <>
-      {SITE_NAME.slice(0, dotIndex)}
-      <span className="text-site-primary">.</span>
-      {SITE_NAME.slice(dotIndex + 1)}
-    </>
+    <span className="brand">
+      <span className="brand-cut brand-cut-start">
+        {SITE_NAME.slice(0, jIndex)}
+      </span>
+      <span className="brand-j">
+        <span className="brand-jj">
+          <span className="brand-jg">j</span>
+          <span className="brand-px" aria-hidden="true" />
+        </span>
+      </span>
+      <span className="brand-cut brand-cut-end">
+        {SITE_NAME.slice(jIndex + 1, dotIndex)}
+        <span className="text-site-primary">.</span>
+        {SITE_NAME.slice(dotIndex + 1)}
+      </span>
+    </span>
   );
 };
 

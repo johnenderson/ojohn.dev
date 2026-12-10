@@ -10,6 +10,12 @@ import {
   useState,
 } from 'react';
 
+import {
+  DEFAULT_FAVICON_COLORS,
+  faviconDataUri,
+  type FaviconColors,
+} from '@/lib/favicon';
+
 export type Theme = 'system' | 'light' | 'dark';
 
 /**
@@ -81,6 +87,47 @@ const applyThemeColor = () => {
   }
 };
 
+// O favicon é um arquivo à parte e não enxerga as variáveis CSS: regera o SVG
+// com as cores da paleta e do tema em vigor e troca o href do <link>. Só troca
+// quando as cores mudam de fato — cada troca reinicia a animação do ícone — e
+// parte do padrão porque public/icon.svg já é a versão lima/escuro.
+const DEFAULT_FAVICON_KEY = JSON.stringify(DEFAULT_FAVICON_COLORS);
+const DEFAULT_FAVICON_HREF = '/icon.svg';
+let currentFaviconKey = DEFAULT_FAVICON_KEY;
+// null enquanto o ícone é o padrão do <head>; depois, o href que deve valer.
+let currentFaviconHref: string | null = null;
+
+const findFaviconLink = () =>
+  globalThis.document.head.querySelector<HTMLLinkElement>(
+    'link[rel="icon"][type="image/svg+xml"]',
+  );
+
+const syncFaviconLink = () => {
+  if (currentFaviconHref === null) return;
+  const link = findFaviconLink();
+  if (link && link.getAttribute('href') !== currentFaviconHref) {
+    link.setAttribute('href', currentFaviconHref);
+  }
+};
+
+const applyFavicon = () => {
+  const style = getComputedStyle(globalThis.document.documentElement);
+  const colors: FaviconColors = {
+    background: style.getPropertyValue('--site-background').trim(),
+    foreground: style.getPropertyValue('--site-foreground').trim(),
+    accent: style.getPropertyValue('--site-primary').trim(),
+  };
+  if (!colors.background || !colors.foreground || !colors.accent) return;
+
+  const key = JSON.stringify(colors);
+  if (key === currentFaviconKey) return;
+
+  currentFaviconKey = key;
+  currentFaviconHref =
+    key === DEFAULT_FAVICON_KEY ? DEFAULT_FAVICON_HREF : faviconDataUri(colors);
+  syncFaviconLink();
+};
+
 const applyTheme = (theme: Theme) => {
   const resolvedTheme = theme === 'system' ? getSystemTheme() : theme;
   const root = globalThis.document.documentElement;
@@ -89,6 +136,7 @@ const applyTheme = (theme: Theme) => {
   root.classList.add(resolvedTheme);
   root.style.colorScheme = resolvedTheme;
   applyThemeColor();
+  applyFavicon();
 
   return resolvedTheme;
 };
@@ -96,6 +144,7 @@ const applyTheme = (theme: Theme) => {
 const applyPalette = (palette: Palette) => {
   globalThis.document.documentElement.dataset.palette = palette;
   applyThemeColor();
+  applyFavicon();
 };
 
 type ThemeProviderProps = Readonly<{
@@ -110,6 +159,19 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
   useEffect(() => {
     applyPalette(currentPalette);
   }, [currentPalette]);
+
+  // Na navegação o Next recria o <link rel="icon"> dos metadados e o href
+  // volta para /icon.svg; reaplica o ícone da paleta quando isso acontece.
+  useEffect(() => {
+    const observer = new MutationObserver(syncFaviconLink);
+    observer.observe(globalThis.document.head, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['href'],
+    });
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     applyTheme(currentTheme);
