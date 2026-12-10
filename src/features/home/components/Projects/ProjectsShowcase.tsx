@@ -15,6 +15,25 @@ import { getGithubProjects, getGithubUsername } from '@/lib/github';
 const formatCount = (n: number) =>
   n >= 1000 ? `${(n / 1000).toFixed(1)}k` : String(n);
 
+/**
+ * Descrições curtas, em português, dos repositórios fixados no GitHub. A do
+ * GitHub vem como está (em inglês, com emoji, vazia ou longa demais para uma
+ * linha) e serve só de reserva para um repositório que não esteja aqui.
+ */
+const PROJECT_DESCRIPTIONS: Record<string, string> = {
+  'ojohn.dev':
+    'Este site: blog e página pessoal em Next.js, React e TypeScript.',
+  'challenge-itau':
+    'Desafio de PIX em Spring Boot: antifraude, fila para o Banco Central e MongoDB.',
+  'async-request-reply':
+    'Building block em Spring Boot para o padrão Async Request-Reply, com SSE ou polling.',
+  scheduler:
+    'Agendamento de tarefas com Spring Boot e Quartz, persistido em PostgreSQL.',
+};
+
+const describe = (project: GithubProject) =>
+  PROJECT_DESCRIPTIONS[project.name] ?? project.description ?? '';
+
 function ProjectRow({ project }: Readonly<{ project: GithubProject }>) {
   return (
     <li>
@@ -29,7 +48,7 @@ function ProjectRow({ project }: Readonly<{ project: GithubProject }>) {
         </span>
 
         <span className="line-clamp-2 min-w-0 flex-1 text-sm leading-snug text-site-body-muted sm:line-clamp-1">
-          {project.description ?? ''}
+          {describe(project)}
         </span>
 
         <span className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-site-body-muted">
@@ -89,7 +108,7 @@ export async function ProjectsShowcase() {
   return (
     <section
       id="projects"
-      className="mt-12 border-t border-site-border-subtle pt-12 md:mt-14 md:pt-14"
+      className="mt-10 border-t border-site-border-subtle pt-10 md:mt-12 md:pt-12"
     >
       <SectionHeader
         icon={
@@ -107,7 +126,9 @@ export async function ProjectsShowcase() {
             rel="noopener noreferrer"
             className={SECTION_ACTION_CLASS}
           >
-            Ver todos no GitHub →
+            {/* No celular, o rótulo longo empurrava o título para duas linhas. */}
+            Ver todos<span className="hidden sm:inline">&nbsp;no GitHub</span>
+            &nbsp;→
           </Link>
         }
       />

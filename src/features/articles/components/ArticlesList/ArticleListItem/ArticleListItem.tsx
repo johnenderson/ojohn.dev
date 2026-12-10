@@ -4,7 +4,6 @@ import { FC, ReactNode } from 'react';
 
 import { ArticleIcon } from '@/base/article/ArticleIcon/ArticleIcon';
 import { TagLink } from '@/base/article/TagLink';
-import { CalendarIcon, ClockIcon } from '@/base/article/icons';
 import { Card } from '@/base/components/Card';
 import { formatArticleDate } from '@/features/articles/lib/articles';
 
@@ -18,20 +17,8 @@ type PostPropType = {
   showTags?: boolean;
   tags: string[];
   title: string;
-  variant?: 'default' | 'compact' | 'feature' | 'hero';
+  variant?: 'default' | 'compact' | 'hero';
 };
-
-/** Capa em destaque: empilhada no mobile, ao lado do texto a partir de md. */
-const FeatureCover = ({ cover, title }: { cover: string; title: string }) => (
-  <Image
-    src={cover}
-    alt={`Capa do artigo ${title}`}
-    width={640}
-    height={360}
-    sizes="(min-width: 768px) 320px, 100vw"
-    className="aspect-video w-full shrink-0 rounded-md border border-site-border-subtle object-cover transition-transform duration-300 group-hover:scale-[1.02] md:w-80"
-  />
-);
 
 const CardCover = ({ cover, title }: { cover: string; title: string }) => (
   <Image
@@ -76,17 +63,13 @@ const MetaLine = ({
   formattedDate: string;
   minutes: number;
 }) => (
-  <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-medium text-site-body-muted">
-    <span className="flex items-center gap-1.5">
-      <CalendarIcon />
-      <time dateTime={datetime}>{formattedDate}</time>
+  <p className="m-0 mt-2 text-xs font-medium text-site-body-muted">
+    <time dateTime={datetime}>{formattedDate}</time>
+    <span aria-hidden="true" className="mx-1.5 text-site-border">
+      ·
     </span>
-    <span className="flex items-center gap-1.5">
-      <span className="text-site-border">•</span>
-      <ClockIcon />
-      <span>{minutes} min de leitura</span>
-    </span>
-  </div>
+    {minutes} min de leitura
+  </p>
 );
 
 // Mesmas tags do topo do artigo: links para o blog filtrado. Ficam acima do
@@ -119,7 +102,7 @@ export const ArticleListItem: FC<PostPropType> = ({
   const isCompact = variant === 'compact';
   const formattedDate = formatArticleDate(datetime);
 
-  // Destaque do blog. A home usa 'feature', que continua como está.
+  // Destaque do blog. A home não destaca nenhum: todos os cards são 'default'.
   if (variant === 'hero') {
     return (
       <li>
@@ -180,46 +163,6 @@ export const ArticleListItem: FC<PostPropType> = ({
     );
   }
 
-  if (variant === 'feature') {
-    return (
-      <li>
-        <Card interactive className="article-card-glass group p-4 sm:p-5">
-          <div className="article-card-content flex flex-col gap-5 md:flex-row md:items-center">
-            {cover ? <FeatureCover cover={cover} title={title} /> : null}
-
-            <div className="min-w-0 flex-1">
-              <div className="flex items-start gap-2.5">
-                {icon ? <ArticleIcon icon={icon} size="sm" /> : null}
-                <h3
-                  className={`${titleClassName} text-balance text-xl font-bold leading-snug`}
-                >
-                  <TitleLink
-                    href={link}
-                    inset="after:-inset-4 sm:after:-inset-5"
-                  >
-                    {title}
-                  </TitleLink>
-                </h3>
-              </div>
-
-              <MetaLine
-                datetime={datetime}
-                formattedDate={formattedDate}
-                minutes={minutes}
-              />
-
-              <p className="mb-0 mt-3 text-pretty text-sm leading-6 text-site-body">
-                {description}
-              </p>
-
-              {showTags && tags.length > 0 && <TagList tags={tags} />}
-            </div>
-          </div>
-        </Card>
-      </li>
-    );
-  }
-
   // Lista do blog: só o ícone identifica o artigo. A capa grande fica no
   // destaque ('hero'); repetir a miniatura aqui duplicava a identidade do card.
   if (isCompact) {
@@ -256,12 +199,19 @@ export const ArticleListItem: FC<PostPropType> = ({
     );
   }
 
+  // Card da home, igual para todos os artigos. A identidade do artigo é uma só
+  // por largura: a miniatura da capa a partir de sm e, abaixo disso, onde ela
+  // não cabe ao lado do texto, o ícone.
   return (
     <li>
       <Card interactive className="article-card-glass group p-5">
         <div className="article-card-content">
           <div className="flex items-start gap-2.5">
-            {icon ? <ArticleIcon icon={icon} size="sm" /> : null}
+            {icon ? (
+              <span className={`flex shrink-0 ${cover ? 'sm:hidden' : ''}`}>
+                <ArticleIcon icon={icon} size="sm" />
+              </span>
+            ) : null}
             <div className="min-w-0 flex-1">
               <h3
                 className={`${titleClassName} text-lg font-bold leading-snug`}

@@ -42,13 +42,15 @@ export const SectionHeader = ({
   <header className={`mb-6 flex flex-col gap-y-2 ${className}`}>
     <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <SectionIcon>{icon}</SectionIcon>
+      {/* flex-basis auto: sem espaço para título e ação numa linha, a ação
+          desce para a linha de baixo em vez de quebrar o título em dois. */}
       <h2
         id={id}
-        className="m-0 min-w-0 flex-1 text-balance text-xl font-bold tracking-normal text-site-foreground sm:text-2xl"
+        className="m-0 min-w-0 flex-[1_1_auto] text-balance text-xl font-bold tracking-normal text-site-foreground sm:text-2xl"
       >
         {title}
       </h2>
-      {action ? <div className="shrink-0">{action}</div> : null}
+      {action ? <div className="ml-auto shrink-0">{action}</div> : null}
     </div>
 
     {subtitle ? (

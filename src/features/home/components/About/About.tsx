@@ -4,13 +4,12 @@ import { FC } from 'react';
 import { faNewspaper, faUser } from '@fortawesome/free-solid-svg-icons';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
 
-import { Divider } from '@/base/components/Divider';
 import { SocialIcons } from '@/base/components/SocialIcons';
 
 export const About: FC = () => (
   <section id="about" className="mt-5 flex flex-col gap-4">
-    <div>
-      <p className="no-margin-top text-site-foreground">
+    <div className="flex flex-col gap-2">
+      <p className="m-0 text-xl font-semibold leading-snug text-site-foreground sm:text-2xl">
         Engenheiro de Software
       </p>
       <p className="no-margin max-w-2xl text-site-body">
@@ -26,7 +25,7 @@ export const About: FC = () => (
         >
           Itaú Unibanco
         </Link>
-        . ✌️
+        .{' '}✌️
       </p>
     </div>
     <div className="flex flex-wrap items-center gap-3">
@@ -49,7 +48,7 @@ export const About: FC = () => (
         Sobre mim
       </Link>
     </div>
-    <SocialIcons />
-    <Divider />
+    {/* RSS e Instagram ficam só no rodapé; aqui, os perfis profissionais. */}
+    <SocialIcons only={['GitHub', 'LinkedIn']} />
   </section>
 );
