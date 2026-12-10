@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { ReactNode } from 'react';
 
 import { PageWrapper } from '../components/PageWrapper';
 import {
@@ -59,9 +60,17 @@ import { getSteamGames } from '@/lib/steam';
 
 const NOW_TITLE = 'Fazendo agora';
 const NOW_DESCRIPTION =
-  'Um recorte do que anda ocupando minha cabeça fora dos commits.';
+  'Um recorte do que anda ocupando minha cabeça, dentro e fora dos commits.';
+/**
+ * Última revisão manual da página (Radar e textos). Os blocos automáticos
+ * têm data própria; esta diz se o que foi escrito à mão ainda vale.
+ * Atualize ao mexer no RADAR ou nos textos.
+ */
+const NOW_REVISED_AT = '2026-12-10';
+const NOW_ABOUT_URL = 'https://nownownow.com/about';
 const RADAR_DESCRIPTION =
   'Cursos e assuntos que estão ocupando meus estudos no momento.';
+const CODE_TITLE = 'Com a mão no código';
 const CODE_DESCRIPTION =
   'Meus padrões de commit, a stack que mais uso e o que andei publicando no GitHub.';
 const LISTENING_DESCRIPTION =
@@ -71,6 +80,10 @@ const HEADPHONES_DESCRIPTION =
 const PLAYING_DESCRIPTION =
   'Às vezes eu sumo em algum jogo por uns dias. Aqui ficam os que andei jogando mais.';
 const MATHEUS_FIDELIS_BLOG_URL = 'https://fidelissauro.dev/';
+// O curso de EKS não tem página pública (o link da LINUXtips pede login):
+// o card dele aponta para o blog do autor.
+const SYSTEM_DESIGN_COURSE_URL =
+  'https://linuxtips.io/descomplicando-o-system-design/';
 const STEAM_PROFILE_URL =
   'https://steamcommunity.com/profiles/76561198796212584/';
 const NOW_URL = `${SITE_URL}/now`;
@@ -117,21 +130,77 @@ const HeadphonesIcon = () => (
   </svg>
 );
 
-const WEEKDAY_NAMES = [
-  'Domingo',
-  'Segunda',
-  'Terça',
-  'Quarta',
-  'Quinta',
-  'Sexta',
-  'Sábado',
+type RadarItem = {
+  label: string;
+  title: string;
+  /** Nome curto do assunto, para o resumo do topo ("EKS"). */
+  topic: string;
+  author: string;
+  href: string;
+  body: ReactNode;
+};
+
+/** Fonte única do que estou estudando: alimenta o resumo e os cards. */
+const RADAR: RadarItem[] = [
+  {
+    label: 'Curso',
+    title: 'Descomplicando o EKS',
+    topic: 'EKS',
+    author: 'Matheus Fidelis',
+    href: MATHEUS_FIDELIS_BLOG_URL,
+    body: (
+      <>
+        Fazendo o curso do <strong>Matheus Fidelis</strong> para deixar
+        Kubernetes na AWS menos misterioso. Sem o Descomplicando o EKS, o EKS
+        até hoje estaria complicado.
+      </>
+    ),
+  },
+  {
+    label: 'Curso',
+    title: 'System Design',
+    topic: 'System Design',
+    author: 'Matheus Fidelis',
+    href: SYSTEM_DESIGN_COURSE_URL,
+    body: (
+      <>
+        Também estou fazendo o curso de <strong>System Design</strong> do{' '}
+        <strong>Matheus Fidelis</strong> para organizar melhor decisões,
+        trade-offs e arquitetura antes do código começar a gritar. Esse curso
+        tem me ajudado muito a evoluir, mesmo que eu ainda esteja engatinhando
+        nos estudos.
+      </>
+    ),
+  },
 ];
 
-const getBusiestWeekday = (rhythm: number[] | null | undefined) => {
-  if (!rhythm) return null;
-  const max = Math.max(...rhythm);
-  return max > 0 ? WEEKDAY_NAMES[rhythm.indexOf(max)] : null;
+const joinPtBr = (items: string[]) =>
+  new Intl.ListFormat('pt-BR', { type: 'conjunction' }).format(items);
+
+const getRadarSummary = (): NowSummaryItem | null => {
+  if (RADAR.length === 0) return null;
+
+  const authors = joinPtBr([...new Set(RADAR.map((item) => item.author))]);
+  const kind = RADAR.length > 1 ? 'Cursos' : 'Curso';
+
+  return {
+    label: 'Estudando',
+    value: joinPtBr(RADAR.map((item) => item.topic)),
+    detail: `${kind} de ${authors}`,
+    href: '#radar',
+  };
 };
+
+/** "10 de dezembro de 2026", lido direto da data (sem fuso puxando o dia). */
+const formatRevisedAt = (isoDate: string) =>
+  new Date(`${isoDate}T12:00:00Z`).toLocaleDateString('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+
+const STARRED_MAX_AGE_MS = 60 * 24 * 60 * 60 * 1000;
 
 export default async function NowPage() {
   const [
@@ -167,47 +236,52 @@ export default async function NowPage() {
     })),
   ]);
 
-  const hasDevData = Boolean(
-    dev && (dev.rhythm || dev.languages.length > 0 || dev.activity.length > 0),
-  );
-
   // Momento em que a página foi gerada — teto real de "atualizado há X" para
   // as seções sem cache próprio (GitHub, música): elas buscam ao vivo a
   // cada regeneração da página (revalidate acima), então "agora" aqui É a
   // última sincronização.
-  const renderedAt = new Date().toISOString();
+  const renderedAtDate = new Date();
+  const renderedAt = renderedAtDate.toISOString();
+
+  // Numa página de "agora", estrela de meses atrás não é mais notícia. Sem
+  // nenhuma recente, o bloco some (`StarredRepos` não renderiza lista vazia).
+  const recentStarred = starred.filter(
+    (repo) =>
+      renderedAtDate.getTime() - Date.parse(repo.starredAt) <=
+      STARRED_MAX_AGE_MS,
+  );
+
+  const hasDevData = Boolean(
+    dev && (dev.rhythm || dev.languages.length > 0 || dev.activity.length > 0),
+  );
 
   const isSpotify = getMusicProvider() === 'spotify';
   const musicProfileUrl = getMusicProfileUrl();
   const starsUrl = `https://github.com/${getGithubUsername()}?tab=stars`;
 
-  const hasListeningSidebar =
-    listeningLibrary.queue.length > 0 ||
-    listeningLibrary.shows.length > 0 ||
-    listeningLibrary.audiobooks.length > 0;
+  // Música tocando não conta: ela aparece na seção de música, e o "Ouvindo
+  // agora" de Nos fones só mostra podcast e audiolivro.
   const hasListeningSection =
-    hasListeningContent(listeningLibrary) || Boolean(nowListening);
-  const busiestWeekday = getBusiestWeekday(dev?.rhythm);
+    hasListeningContent(listeningLibrary) ||
+    (nowListening !== null && nowListening.type !== 'track');
+  const library = [...listeningLibrary.audiobooks, ...listeningLibrary.shows];
+  const hasEpisodeLists =
+    listeningLibrary.inProgress.length > 0 || listeningLibrary.queue.length > 0;
   const topGame = steam.games[0];
 
-  // A célula de música fica entre estas e a de jogos; ela é ao vivo no
-  // cliente (`ListeningSummaryCell`), as demais são do render (ISR).
-  const leadingSummary: NowSummaryItem[] = [
-    {
-      label: 'Estudando',
-      value: 'EKS e System Design',
-      detail: 'Cursos do Matheus Fidelis',
-      href: '#radar',
-    },
-  ];
-  if (busiestWeekday) {
-    leadingSummary.push({
-      label: 'Pico no código',
-      value: busiestWeekday,
-      detail: 'Dia com mais contribuições no ano',
-      href: '#codigo',
-    });
-  }
+  // A célula de música vem depois do Radar; ela é ao vivo no cliente
+  // (`ListeningSummaryCell`), as demais são do render (ISR).
+  const radarSummary = getRadarSummary();
+  const latestEpisode = listeningLibrary.inProgress[0];
+  const episodeSummary: NowSummaryItem | null =
+    hasListeningSection && latestEpisode
+      ? {
+          label: 'Em andamento',
+          value: latestEpisode.name,
+          detail: latestEpisode.showName,
+          href: '#nos-fones',
+        }
+      : null;
   const gameSummary: NowSummaryItem | null = lolLiveGame
     ? {
         label: 'Em partida',
@@ -231,18 +305,39 @@ export default async function NowPage() {
     <PageWrapper>
       <main id="main">
         <div className="content">
-          <PageTitle title="Fazendo agora" subtitle={NOW_DESCRIPTION} />
+          <PageTitle
+            title={NOW_TITLE}
+            subtitle={NOW_DESCRIPTION}
+            meta={
+              <>
+                <span>
+                  Atualizado em{' '}
+                  <time dateTime={NOW_REVISED_AT}>
+                    {formatRevisedAt(NOW_REVISED_AT)}
+                  </time>
+                </span>
+                <span aria-hidden="true">·</span>
+                <a
+                  href={NOW_ABOUT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-site-primary underline-offset-4 hover:text-site-primary-hover hover:underline"
+                >
+                  O que é uma página now?
+                </a>
+              </>
+            }
+          />
 
           <div className="mb-14">
             <NowSummary>
-              {leadingSummary.map((item) => (
-                <NowSummaryCell key={item.label} item={item} />
-              ))}
+              {radarSummary ? <NowSummaryCell item={radarSummary} /> : null}
               <ListeningSummaryCell
                 initialStats={musicStats}
                 initialListening={nowListening}
                 hasListeningSection={hasListeningSection}
               />
+              {episodeSummary ? <NowSummaryCell item={episodeSummary} /> : null}
               {gameSummary ? <NowSummaryCell item={gameSummary} /> : null}
             </NowSummary>
           </div>
@@ -266,26 +361,16 @@ export default async function NowPage() {
             />
 
             <div className="grid gap-4 md:grid-cols-2">
-              <RadarCard
-                label="Curso"
-                title="Descomplicando o EKS"
-                href={MATHEUS_FIDELIS_BLOG_URL}
-              >
-                Fazendo o curso do <strong>Matheus Fidelis</strong> para deixar
-                Kubernetes na AWS menos misterioso. Sem o Descomplicando o EKS,
-                o EKS até hoje estaria complicado.
-              </RadarCard>
-              <RadarCard
-                label="Curso"
-                title="System Design"
-                href={MATHEUS_FIDELIS_BLOG_URL}
-              >
-                Também estou fazendo o curso de <strong>System Design</strong>{' '}
-                do <strong>Matheus Fidelis</strong> para organizar melhor
-                decisões, trade-offs e arquitetura antes do código começar a
-                gritar. Esse curso tem me ajudado muito a evoluir, mesmo que eu
-                ainda esteja engatinhando nos estudos.
-              </RadarCard>
+              {RADAR.map((item) => (
+                <RadarCard
+                  key={item.title}
+                  label={item.label}
+                  title={item.title}
+                  href={item.href}
+                >
+                  {item.body}
+                </RadarCard>
+              ))}
             </div>
           </section>
 
@@ -304,7 +389,7 @@ export default async function NowPage() {
                   />
                 }
                 id="code-title"
-                title="Código"
+                title={CODE_TITLE}
                 subtitle={CODE_DESCRIPTION}
                 updatedAt={renderedAt}
               />
@@ -322,12 +407,12 @@ export default async function NowPage() {
                     <ActivityFeed items={dev?.activity ?? []} />
                   </div>
                 </div>
-                <StarredRepos repos={starred} allHref={starsUrl} />
+                <StarredRepos repos={recentStarred} allHref={starsUrl} />
               </div>
             </section>
           ) : null}
 
-          {!hasDevData && starred.length > 0 && (
+          {!hasDevData && recentStarred.length > 0 && (
             <section
               id="codigo"
               aria-labelledby="starred-title"
@@ -342,10 +427,10 @@ export default async function NowPage() {
                   />
                 }
                 id="starred-title"
-                title="Código"
+                title={CODE_TITLE}
                 updatedAt={renderedAt}
               />
-              <StarredRepos repos={starred} allHref={starsUrl} />
+              <StarredRepos repos={recentStarred} allHref={starsUrl} />
             </section>
           )}
 
@@ -429,66 +514,54 @@ export default async function NowPage() {
                 updatedAt={renderedAt}
               />
 
-              <div
-                className={`grid gap-12 ${
-                  hasListeningSidebar ? 'lg:grid-cols-[1fr_32rem]' : ''
-                }`}
-              >
-                <div className="flex min-w-0 flex-col gap-10">
-                  <section aria-labelledby="now-listening-title">
-                    <SubsectionTitle id="now-listening-title">
-                      Ouvindo agora
-                    </SubsectionTitle>
-                    <div className="max-w-md">
-                      <NowListeningCard initial={nowListening} />
-                    </div>
-                  </section>
+              {/* Mesmo desenho da seção de música: listas lado a lado e,
+                  embaixo, uma faixa de capas na largura toda. */}
+              <div className="flex flex-col gap-12">
+                <NowListeningCard initial={nowListening} />
 
-                  {listeningLibrary.inProgress.length > 0 && (
-                    <section aria-labelledby="in-progress-title">
-                      <SubsectionTitle id="in-progress-title">
-                        Em andamento
-                      </SubsectionTitle>
-                      <EpisodeProgressList
-                        episodes={listeningLibrary.inProgress}
-                      />
-                    </section>
-                  )}
-                </div>
-
-                {hasListeningSidebar && (
-                  <div className="flex min-w-0 flex-col gap-10">
-                    {listeningLibrary.audiobooks.length > 0 && (
-                      <section aria-labelledby="audiobooks-title">
-                        <SubsectionTitle id="audiobooks-title">
-                          Na estante
+                {hasEpisodeLists && (
+                  <div className="grid gap-12 lg:grid-cols-2">
+                    {listeningLibrary.inProgress.length > 0 && (
+                      <section
+                        aria-labelledby="in-progress-title"
+                        className="min-w-0"
+                      >
+                        <SubsectionTitle id="in-progress-title">
+                          Em andamento
                         </SubsectionTitle>
-                        <CoverGrid items={listeningLibrary.audiobooks} />
-                      </section>
-                    )}
-
-                    {listeningLibrary.shows.length > 0 && (
-                      <section aria-labelledby="shows-title">
-                        <SubsectionTitle id="shows-title">
-                          Programas que acompanho
-                        </SubsectionTitle>
-                        <CoverGrid items={listeningLibrary.shows} />
+                        <EpisodeProgressList
+                          episodes={listeningLibrary.inProgress}
+                        />
                       </section>
                     )}
 
                     {listeningLibrary.queue.length > 0 && (
-                      <section aria-labelledby="queue-title">
+                      <section
+                        aria-labelledby="queue-title"
+                        className="min-w-0"
+                      >
                         <SubsectionTitle id="queue-title">
                           Na fila
                         </SubsectionTitle>
                         <EpisodeQueueList episodes={listeningLibrary.queue} />
                       </section>
                     )}
-
-                    <SpotifyAttribution>Dados via Spotify</SpotifyAttribution>
                   </div>
                 )}
+
+                {library.length > 0 && (
+                  <section aria-labelledby="library-title">
+                    <SubsectionTitle id="library-title">
+                      Na estante
+                    </SubsectionTitle>
+                    <CoverGrid items={library} />
+                  </section>
+                )}
               </div>
+
+              <SpotifyAttribution className="mt-6">
+                Dados via Spotify
+              </SpotifyAttribution>
             </section>
           ) : null}
 
@@ -540,7 +613,8 @@ export default async function NowPage() {
                 rel="noopener noreferrer"
                 className={SECTION_ACTION_CLASS}
               >
-                {steam.games.length > 0 ? 'Ver no Steam' : 'Steam fica aqui'} →
+                {steam.games.length > 0 ? 'Ver na Steam' : 'A Steam fica aqui'}{' '}
+                →
               </Link>
             </div>
           </section>

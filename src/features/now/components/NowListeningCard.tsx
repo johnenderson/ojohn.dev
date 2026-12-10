@@ -4,13 +4,17 @@ import Image from 'next/image';
 import Link from 'next/link';
 
 import { ListeningProgress, formatRemaining } from './ListeningProgress';
+import { SubsectionTitle } from './SubsectionTitle';
 import { LiveDot } from '@/base/components/LiveDot';
 import { MusicFallback } from '@/features/now/components/MusicFallback';
 import { useNowListening } from '@/features/now/hooks/useLiveListening';
 import type { SpotifyNowListening } from '@/types/Spotify';
 
-const TYPE_LABEL: Record<SpotifyNowListening['type'], string> = {
-  track: 'Música',
+type EpisodeListening = SpotifyNowListening & {
+  type: Exclude<SpotifyNowListening['type'], 'track'>;
+};
+
+const TYPE_LABEL: Record<EpisodeListening['type'], string> = {
   episode: 'Podcast',
   chapter: 'Audiolivro',
 };
@@ -18,7 +22,15 @@ const TYPE_LABEL: Record<SpotifyNowListening['type'], string> = {
 const CARD_CLASS =
   'rounded-md border border-site-border-muted bg-site-card p-4 sm:p-5';
 
-/** Card "Ouvindo agora": música, podcast ou audiolivro, ao vivo no cliente. */
+const isEpisode = (
+  item: SpotifyNowListening | null,
+): item is EpisodeListening => item !== null && item.type !== 'track';
+
+/**
+ * Bloco "Ouvindo agora" da seção Nos fones, ao vivo no cliente. Só aparece
+ * com podcast ou audiolivro tocando: música já está na seção de música, e
+ * um card de silêncio só ocupava espaço.
+ */
 export const NowListeningCard = ({
   initial,
 }: {
@@ -26,25 +38,26 @@ export const NowListeningCard = ({
 }) => {
   const item = useNowListening(initial);
 
-  if (!item) {
-    return (
-      <div className={CARD_CLASS}>
-        <p className="m-0 text-site-body-muted">
-          Fones em silêncio agora. Quando tiver música, podcast ou audiolivro
-          tocando, aparece aqui.
-        </p>
-      </div>
-    );
-  }
+  if (!isEpisode(item)) return null;
 
-  // Música passa rápido e o card só reconsulta a cada minuto: barra só para
-  // episódio e capítulo, que duram o bastante para ela fazer sentido.
-  const hasProgress =
-    item.type !== 'track' &&
-    item.progressMs !== null &&
-    item.durationMs !== null;
+  const hasProgress = item.progressMs !== null && item.durationMs !== null;
 
   return (
+    <section aria-labelledby="now-listening-title">
+      <SubsectionTitle id="now-listening-title">Ouvindo agora</SubsectionTitle>
+      <EpisodeCard item={item} hasProgress={hasProgress} />
+    </section>
+  );
+};
+
+const EpisodeCard = ({
+  item,
+  hasProgress,
+}: {
+  item: EpisodeListening;
+  hasProgress: boolean;
+}) => (
+  <div className="max-w-md">
     <Link
       href={item.url}
       target="_blank"
@@ -55,7 +68,8 @@ export const NowListeningCard = ({
         {item.imageUrl ? (
           <Image
             src={item.imageUrl}
-            alt={item.subtitle}
+            // Decorativa: o link já diz o episódio e o programa em texto.
+            alt=""
             fill
             unoptimized
             sizes="80px"
@@ -90,5 +104,5 @@ export const NowListeningCard = ({
         ) : null}
       </div>
     </Link>
-  );
-};
+  </div>
+);

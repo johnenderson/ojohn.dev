@@ -21,9 +21,12 @@ export const CoverCard = ({
   />
 );
 
-/** Grade de 3 colunas de capas da biblioteca. */
+/**
+ * Faixa de capas da biblioteca (audiolivros e programas juntos), na largura
+ * da seção: capas menores, em quantas colunas couberem.
+ */
 export const CoverGrid = ({ items }: { items: SpotifyLibraryItem[] }) => (
-  <div className="grid grid-cols-3 gap-3">
+  <div className="grid grid-cols-4 gap-3 sm:grid-cols-6 lg:grid-cols-8">
     {items.map((item, index) => (
       <CoverCard key={item.id} item={item} index={index} />
     ))}

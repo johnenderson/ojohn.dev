@@ -36,7 +36,8 @@ const EpisodeRow = ({
         {episode.imageUrl ? (
           <Image
             src={episode.imageUrl}
-            alt={episode.showName}
+            // Decorativa: o link já diz episódio e programa em texto.
+            alt=""
             fill
             loading="lazy"
             unoptimized
@@ -49,7 +50,8 @@ const EpisodeRow = ({
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
         <div className="min-w-0">
-          <p className="m-0 truncate font-bold leading-5 text-site-foreground transition-colors group-hover:text-site-primary-hover">
+          {/* Títulos de podcast são longos: duas linhas antes de cortar. */}
+          <p className="m-0 line-clamp-2 font-bold leading-5 text-site-foreground transition-colors group-hover:text-site-primary-hover">
             {episode.name}
           </p>
           <p className="m-0 truncate text-sm leading-5 text-site-body-muted">
@@ -62,7 +64,8 @@ const EpisodeRow = ({
   </li>
 );
 
-const LIST_CLASS = 'm-0 flex max-w-md list-none flex-col gap-1 p-0';
+// Sem largura máxima: as listas ocupam cada uma uma coluna da seção.
+const LIST_CLASS = 'm-0 flex list-none flex-col gap-1 p-0';
 
 /** "Em andamento": episódios começados, com capa do programa e progresso. */
 export const EpisodeProgressList = ({

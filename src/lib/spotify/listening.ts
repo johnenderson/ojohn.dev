@@ -37,7 +37,9 @@ import type {
  */
 
 // Versão nas chaves (como steam.ts e lol.ts): mude ao alterar o formato salvo.
-const LIBRARY_CACHE_KEY = 'spotify:listening-library:v1';
+// v3: programas sem os audiolivros; fila sem o capítulo seguinte de um
+// livro em andamento.
+const LIBRARY_CACHE_KEY = 'spotify:listening-library:v3';
 // Se algum endpoint falhou, o resultado parcial vale pouco tempo (como o
 // `CACHE_TTL_CHAMPIONS_PARTIAL` de lol.ts) para não congelar a falha por 1h.
 const PARTIAL_LIBRARY_TTL_SECONDS = 5 * 60;
@@ -292,6 +294,18 @@ const getSavedAudiobooks = async () => {
 const byReleaseDateDesc = (a: SpotifyEpisode, b: SpotifyEpisode) =>
   (b.releaseDate ?? '').localeCompare(a.releaseDate ?? '');
 
+// "institucional.ifood.com.br/carreiras", "www.x.com": endereço sem espaços.
+const URL_LIKE = /^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/i;
+
+/**
+ * Editora de um programa, para o subtítulo da capa. Alguns programas põem
+ * um link no lugar do nome, que na página viraria texto solto: esses saem.
+ */
+const getPublisher = (show: SpotifyApiShow) => {
+  const publisher = show.publisher?.trim();
+  return publisher && !URL_LIKE.test(publisher) ? publisher : null;
+};
+
 /**
  * Programas seguidos, audiolivros salvos, episódios em andamento e a fila
  * (o episódio mais novo ainda não começado de cada programa). Cada parte
@@ -341,17 +355,33 @@ const loadListeningLibrary = async (): Promise<LoadedLibrary> => {
     .sort(byReleaseDateDesc)
     .slice(0, MAX_IN_PROGRESS);
 
+  // O id de um audiolivro também responde em `/me/shows` (ver
+  // `checkAudiobookId`): sem filtrar, o livro aparecia de novo em
+  // "Programas que acompanho".
+  const audiobookIds = new Set(audiobooks.map((book) => book.id));
+  const showsInProgress = new Set(
+    inProgress.map((episode) => episode.showName),
+  );
+
+  // O capítulo seguinte de um livro em andamento só repete o "Em andamento".
+  // Num podcast, o próximo episódio é outro assunto e fica na fila.
+  const isNextChapterOfBookInProgress = (show: SpotifyApiShow) =>
+    Boolean(show.id && audiobookIds.has(show.id)) &&
+    showsInProgress.has(show.name ?? '');
+
   // Um por programa, para um programa prolífico não ocupar a fila inteira.
   // Programas parados entram também: a data de lançamento fica visível.
   const queue = showEpisodes
-    .map(
-      (episodes, index) =>
-        episodes
-          .filter(isUnstarted)
-          .map((episode) => mapEpisode(episode, showsToScan[index]))
-          .filter(isPresent)
-          .sort(byReleaseDateDesc)[0],
-    )
+    .map((episodes, index) => {
+      const show = showsToScan[index];
+      if (isNextChapterOfBookInProgress(show)) return null;
+
+      return episodes
+        .filter(isUnstarted)
+        .map((episode) => mapEpisode(episode, show))
+        .filter(isPresent)
+        .sort(byReleaseDateDesc)[0];
+    })
     .filter(isPresent)
     .sort(byReleaseDateDesc)
     .slice(0, MAX_QUEUE);
@@ -361,7 +391,8 @@ const loadListeningLibrary = async (): Promise<LoadedLibrary> => {
       inProgress,
       queue,
       shows: shows
-        .map((show) => mapLibraryItem(show, show.publisher || null))
+        .filter((show) => !show.id || !audiobookIds.has(show.id))
+        .map((show) => mapLibraryItem(show, getPublisher(show)))
         .filter(isPresent)
         .slice(0, MAX_SHOWS),
       audiobooks: audiobooks.slice(0, MAX_AUDIOBOOKS),

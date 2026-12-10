@@ -1,5 +1,3 @@
-import { DEFAULT_PROFILE_URL as DEFAULT_SPOTIFY_PROFILE_URL } from '@/lib/spotify/shared';
-
 /**
  * Qual serviço alimenta a música do site, com nome e link do perfil. Fica
  * separado de `music.ts` para quem só precisa disso (ex.: a imagem OG) não
@@ -8,6 +6,9 @@ import { DEFAULT_PROFILE_URL as DEFAULT_SPOTIFY_PROFILE_URL } from '@/lib/spotif
 export type MusicProvider = 'spotify' | 'lastfm';
 
 const DEFAULT_LASTFM_USERNAME = 'johnenderson';
+// Perfil público do John, como o usuário do Last.fm acima. Antes o padrão
+// era open.spotify.com, que levava o visitante à home do Spotify.
+const DEFAULT_SPOTIFY_PROFILE_URL = 'https://open.spotify.com/user/1246075046';
 
 export const getLastfmUsername = (): string =>
   process.env.LASTFM_USERNAME || DEFAULT_LASTFM_USERNAME;
