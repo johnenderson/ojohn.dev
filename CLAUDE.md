@@ -32,6 +32,24 @@ EGM artifact directory: .dev/egm
 
 Rascunhos, checklists e relatórios do EGM ficam em `.dev/egm/`, fora do git.
 
+## Skills de agente
+
+As skills ficam em `.agents/skills/` (ignorada pelo git) e `.claude/skills/`
+tem symlinks para elas. O que é versionado são os symlinks e o
+`skills-lock.json`, que registra a origem e o hash de cada skill.
+
+- **Clone novo:** os symlinks vêm quebrados. Rode
+  `npx skills experimental_install` para restaurar as skills a partir do
+  `skills-lock.json`.
+- **Atualizar:** `npx skills update`. Atenção: `npx skills check` também
+  atualiza, não só verifica. Commite o `skills-lock.json` junto, em uma
+  branch de manutenção (`chore/...`).
+- **Instalar ou remover:** `npx skills add <owner/repo>` e
+  `npx skills remove <skill>`.
+- O lock só cobre skills instaladas pelo `npx skills`. As do OpenSpec
+  (`openspec-*`) são atualizadas com `openspec update`, e as dos plugins
+  (`egm`, `vercel`) com `claude plugin update <plugin>`.
+
 ## Colofão
 
 A página `/colophon` descreve a stack, a hospedagem, as integrações, a
