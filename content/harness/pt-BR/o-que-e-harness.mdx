@@ -1,0 +1,124 @@
+---
+title: "Harness — Você provavelmente já utiliza e nem sabe"
+description: "O que é o Harness por trás de ferramentas como Claude Code e Codex, onde entra o Harness Engineering e como o Steering ajuda a direcionar o comportamento do agente."
+date: "2026-12-29"
+likesId: "hrn5w8qd"
+icon: "/harness/icon.webp"
+tags: ["ia", "agentes", "harness-engineering", "claude-code"]
+coverImage:
+  src: "/harness/cover.webp"
+  width: 1200
+  height: 630
+  alt: "Um pedido entra no harness, a camada que envolve o modelo com contexto, ferramentas, permissões e execução; o resultado passa por validações e volta em laranja como feedback"
+---
+
+Se você já utilizou alguma ferramenta de desenvolvimento assistido por inteligência artificial, provavelmente já teve contato com um conceito chamado Harness, mesmo sem saber.
+
+Ferramentas como Claude Code (Anthropic), Codex (OpenAI), Devin (Cognition) e OpenCode  materializam esse conceito de diferentes formas, disponibilizando uma camada de execução ao redor de um modelo de linguagem.
+
+Mas você já parou para pensar no que acontece quando pede para uma dessas ferramentas implementar uma funcionalidade?
+
+Como ela consegue navegar pelo seu projeto, identificar arquivos, executar comandos, alterar códigos, rodar testes e corrigir eventuais erros encontrados durante a execução?
+
+É aqui que entra o Harness.
+
+## Afinal, o que é Harness?
+
+Podemos entender o Harness como a camada de software que coordena a execução de um agente de inteligência artificial.
+
+Entre suas responsabilidades, podemos encontrar:
+
+- Gerenciamento de contexto.
+- Disponibilização de ferramentas.
+- Controle de permissões.
+- Execução de comandos.
+- Gerenciamento do estado da execução.
+- Coleta de resultados e feedback.
+
+<Image
+  src="/harness/o-que-e-harness/mapa.webp"
+  alt="Mapa do harness: o modelo no centro, ligado a contexto, ferramentas, permissões, execução, estado e feedback, com o feedback voltando em laranja para o modelo"
+  caption="O modelo é uma peça dentro do harness, que cuida de tudo ao redor dele."
+/>
+
+É essa estrutura que permite ao modelo interagir com o ambiente e tomar novas decisões a partir dos resultados obtidos.
+
+## E onde entra o Harness Engineering?
+
+Imagine que você abra uma das ferramentas citadas anteriormente e solicite a seguinte tarefa.
+
+> Crie uma calculadora utilizando Java.
+
+Provavelmente, em poucos instantes, você terá uma implementação funcional.
+
+Agora, imagine que essa calculadora faça parte de uma aplicação financeira existente, com decisões arquiteturais, regras de negócio, padrões de desenvolvimento e requisitos de qualidade previamente estabelecidos.
+
+Algumas perguntas começam a surgir.
+
+- Qual arquitetura o projeto utiliza?
+- Como devemos representar valores monetários?
+- Quais regras de arredondamento devemos seguir?
+- Quais bibliotecas estão disponíveis?
+- Como devemos implementar os testes?
+- Como validar se a implementação está correta?
+
+Boa parte dessas informações pode estar distribuída pelo código, pela documentação ou até mesmo restrita ao conhecimento dos integrantes do time.
+
+E é justamente aqui que entra o Harness Engineering.
+
+Como engenheiros de software, passamos a ter também a responsabilidade de projetar, preparar e evoluir as condições necessárias para que nossos agentes executem suas tarefas com maior confiabilidade.
+
+Isso envolve disponibilizar o contexto adequado, fornecer as ferramentas necessárias, estabelecer instruções, definir restrições e implementar mecanismos de validação e feedback.
+
+## O que queremos alcançar?
+
+Quando aplicamos práticas de Harness Engineering, buscamos alguns benefícios.
+
+- Reduzir o consumo desnecessário de tokens.
+- Diminuir o esforço de exploração do projeto.
+- Reduzir o retrabalho.
+- Aumentar a previsibilidade das execuções.
+- Garantir maior aderência aos padrões arquiteturais.
+- Aumentar a consistência e a qualidade das entregas.
+
+Quanto menos o agente precisar redescobrir decisões que já tomamos como engenheiros, mais poderá se concentrar na tarefa que precisa executar.
+
+## Steering — Direcionando o comportamento do agente
+
+Uma das práticas que podemos utilizar dentro do Harness Engineering é o Steering.
+
+Em tradução livre, podemos entender Steering como o direcionamento do comportamento do agente.
+
+Voltando ao exemplo da nossa calculadora, poderíamos estabelecer algumas instruções no próprio repositório.
+
+```md
+## Convenções de desenvolvimento
+
+- Utilize Java 25.
+- Utilize BigDecimal para operações monetárias.
+- Utilize RoundingMode.HALF_EVEN para arredondamentos.
+- Implemente testes utilizando JUnit 5.
+- Respeite a arquitetura existente.
+- Execute ./mvnw verify antes de concluir a tarefa.
+```
+
+Essas instruções ajudam o agente a compreender as decisões que já foram tomadas pelo time.
+
+Mas como podemos garantir que essas orientações sejam respeitadas?
+
+Podemos implementar testes automatizados, regras arquiteturais com ArchUnit, análises estáticas e validações na pipeline de integração contínua.
+
+Dessa forma, além de orientar o agente, conseguimos identificar desvios e fornecer feedback para que ele possa corrigir sua própria implementação.
+
+Esse é um dos fundamentos do Harness Engineering.
+
+## Resumindo
+
+| Conceito                | Responsabilidade                                         |
+| ----------------------- | -------------------------------------------------------- |
+| **LLM**                 | Interpretar informações e produzir respostas e decisões. |
+| **Harness**             | Coordenar a execução do agente.                          |
+| **Harness Engineering** | Projetar, avaliar e evoluir essa estrutura de execução.  |
+| **Steering**            | Direcionar o comportamento do agente.                    |
+| **Guardrails**          | Estabelecer limites e restrições.                        |
+| **Feedback loops**      | Permitir que o agente identifique e corrija desvios.     |
