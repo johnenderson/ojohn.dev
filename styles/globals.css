@@ -1707,18 +1707,18 @@ article table {
 }
 
 tr {
-  background-color: var(--color-canvas-default);
-  border-top: 1px solid var(--color-border-muted);
+  background-color: transparent;
+  border-top: 1px solid var(--site-border-muted);
 }
 
 tr:nth-child(2n) {
-  background-color: var(--color-canvas-subtle);
+  background-color: var(--site-card);
 }
 
 td,
 th {
   padding: 6px 13px;
-  border: 1px solid var(--color-border-default);
+  border: 1px solid var(--site-border-muted);
 }
 
 th {
