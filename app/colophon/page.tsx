@@ -338,6 +338,23 @@ const credits: Item[] = [
     ),
   },
   {
+    name: 'System design',
+    translate: true,
+    desc: (
+      <>
+        Textos e desenhos adaptados do{' '}
+        <A href="https://armantik.com/lab/system-design-casebook.html">
+          System Design Casebook
+        </A>
+        , de Arman Ajabkhani, armantik.com, em{' '}
+        <A href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">
+          CC BY 4.0
+        </A>
+        .
+      </>
+    ),
+  },
+  {
     name: 'Fontes',
     translate: true,
     desc: 'SIL Open Font License.',

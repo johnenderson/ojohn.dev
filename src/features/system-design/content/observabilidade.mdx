@@ -1,0 +1,91 @@
+## Visão geral
+
+Monitoramento diz que algo está errado. Observabilidade permite perguntar por quê, sobre falhas que ninguém previu, olhando de fora um sistema em execução.
+
+Um serviço emite três sinais. **Métricas** são números baratos ao longo do tempo que respondem "está saudável?". **Logs** são registros detalhados de eventos. **Traces** seguem uma requisição por todos os serviços. A força está em juntá-los pelo mesmo trace ID.
+
+## Conceitos
+
+- **Logging:** registre eventos importantes de forma estruturada (JSON), com trace ID, e amostre os ruidosos: logs são o sinal mais caro.
+- **Métricas:** requisições por segundo, taxa de erro, p99, profundidade de fila. Baratas, mostram o quê, raramente o porquê.
+- **Tracing distribuído:** cada serviço registra um span (início, duração, pai), e eles formam uma árvore que mostra onde o tempo foi.
+- **Correlation ID:** criado na entrada, passado em toda chamada (cabeçalho `traceparent`) e gravado em todo log.
+- **Monitoramento:** sinais conhecidos contra o esperado: latência, tráfego, erros e saturação, mais sondas externas.
+- **Alertas:** acorde alguém quando o usuário sofre ou vai sofrer. Alerte sintomas, como o error budget queimando, não toda causa.
+- **Banco de séries temporais:** feito para números com horário. Prometheus e InfluxDB.
+
+| Sinal    | Responde                            | Custo                             | Ferramentas                  |
+| -------- | ----------------------------------- | --------------------------------- | ---------------------------- |
+| Métricas | Está saudável? Quanto, quão rápido? | Barato e fixo por série           | Prometheus, CloudWatch       |
+| Logs     | O que aconteceu neste evento?       | Caro em volume; amostre e expire  | Loki, Elasticsearch          |
+| Traces   | Onde esta requisição gastou tempo?  | Intermediário, em geral amostrado | OpenTelemetry, Jaeger, Tempo |
+
+## No quadro
+
+### Lendo o trace
+
+Alerte no que o usuário sente e deixe o trace mostrar onde o tempo foi.
+
+<Drawing id="obs-1" caption="Trace de um checkout lento" />
+
+1. O checkout leva 1,06 s, acima da meta de 500 ms, e o alerta dispara.
+2. Cada serviço é uma barra no trace.
+3. Pagamentos leva 930 ms, e estoque e notificações só começam depois.
+
+**A pegadinha:** a média de cada serviço pode parecer normal com 1 em 100 checkouts lento. Gráfico de p99, e guarde os traces lentos ao amostrar.
+
+### Um ID une os sinais
+
+Crie um ID na borda, passe em toda chamada e grave em todo log.
+
+<Drawing id="obs-2" caption="O mesmo trace ID em todos os serviços" />
+
+1. O gateway cria o trace ID do checkout.
+2. Ele segue no `traceparent` até pedidos, pagamentos e estoque.
+3. Uma busca pelo ID encontra tudo que aquele checkout fez.
+
+**A pegadinha:** o ID se perde no primeiro salto que descarta o cabeçalho, e mensagens em fila também precisam dele.
+
+## Na entrevista
+
+- Cite os quatro sinais que vai acompanhar e um ou dois alertas ligados ao SLO.
+- Diga como o ID viaja: criado na borda, em toda chamada e mensagem, em toda linha de log.
+- Cuidado com cardinalidade: métrica rotulada por usuário cria milhões de séries. Detalhe por usuário vai em log e trace.
+
+## Em Java
+
+```yaml title="application.yml"
+management:
+  tracing:
+    sampling:
+      probability: 0.1
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+```
+
+Com o Micrometer Tracing, o Spring Boot já inclui `traceId` e `spanId` nos logs. A propagação entre serviços usa o cabeçalho `traceparent`, do W3C.
+
+Publique histograma quando for agregar percentis entre instâncias: a média de p99 de cada instância não é o p99 do serviço.
+
+## Valores iniciais
+
+O Spring Boot amostra 10% das requisições por padrão. Comece pelos quatro sinais do livro de SRE do Google: **latência, tráfego, erros e saturação**.
+
+## Checklist
+
+- Do alerta, chego ao trace e dele aos logs?
+- O contexto atravessa fila, agendamento e thread assíncrona?
+- Os alertas levam a uma ação?
+- Algum log grava senha, token ou dado pessoal?
+
+## Na prática
+
+_A preencher: um caso que vivi, o que quebrou e o que mudei._
+
+## Fontes
+
+- [Spring Boot: tracing](https://docs.spring.io/spring-boot/reference/actuator/tracing.html) e [métricas](https://docs.spring.io/spring-boot/reference/actuator/metrics.html)
+- [W3C Trace Context](https://www.w3.org/TR/trace-context/)
+- [Google SRE: monitorando sistemas distribuídos](https://sre.google/sre-book/monitoring-distributed-systems/)

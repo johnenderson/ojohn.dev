@@ -1,0 +1,101 @@
+## Visão geral
+
+Muitos sistemas lentos são poucas consultas lentas. Aprenda a ler o que o banco faz, reutilize conexões e aqueça o cache antes dos usuários.
+
+Antes de réplicas ou shards, olhe a consulta. Um índice ausente transforma a busca de 10 linhas numa varredura de um milhão. Outros dois culpados ficam fora da consulta: uma query por linha e conexão aberta a cada requisição.
+
+## Conceitos
+
+- **Plano de execução:** os passos que o banco escolheu. `EXPLAIN` mostra; `EXPLAIN ANALYZE` executa e mede.
+- **Otimização:** índice que casa com filtro e ordenação, só as colunas necessárias, sem função sobre coluna indexada.
+- **N+1:** uma consulta para a lista e mais uma por item: 51 idas para 50 pedidos.
+- **Pool de conexões:** manter conexões abertas e emprestá-las, sem pagar TCP, TLS, login e processo a cada vez.
+- **Aquecimento de cache:** encher antes do tráfego, para um restart não mandar tudo ao banco.
+
+| Problema                 | Como aparece                   | Correção                                    |
+| ------------------------ | ------------------------------ | ------------------------------------------- |
+| Índice ausente           | Seq scan em tabela grande      | Índice que casa com o filtro                |
+| Índice no formato errado | Index scan seguido de descarte | Índice composto cobrindo filtro e ordem     |
+| N+1                      | Dezenas de consultas iguais    | Join ou um `IN`                             |
+| Sem pool                 | Tempo gasto conectando         | Pool de 10 a 20 por instância, ou PgBouncer |
+| Cache frio               | Carga dispara após o deploy    | Aquecer com as chaves quentes               |
+
+Uma conexão custa alguns milissegundos e alguns MB. Um pool de 10 a 20 por instância costuma vencer um maior, porque o banco só executa ao mesmo tempo algo perto do número de núcleos.
+
+## No quadro
+
+### Case o índice com o filtro
+
+<Drawing id="db-1" caption="Uma consulta, três situações de índice" />
+
+1. A consulta quer os pedidos do cliente 42 nos últimos 30 dias: 10 linhas em 1.000.000.
+2. Sem índice, lê tudo: uns 400 ms.
+3. Com `(customer_id)`, lê 100 e descarta 90: uns 2 ms.
+4. Com `(customer_id, created_at)`, lê só as 10: uns 0,3 ms.
+
+**A pegadinha:** cada índice pesa na escrita e no disco, e a ordem das colunas importa.
+
+### N+1
+
+Busque os relacionados numa consulta, não uma por linha.
+
+<Drawing id="db-2" caption="51 consultas contra um join" />
+
+1. Uma consulta carrega 50 pedidos; o lazy loading faz mais 50.
+2. A 1 ms por ida, são 51 ms, e cresce com a página.
+3. Um join traz tudo em cerca de 1 ms.
+
+**A pegadinha:** o ORM esconde. Com 5 linhas de teste parece bom; conte consultas por requisição nos testes.
+
+## Na entrevista
+
+- Peça os planos das consultas mais lentas antes de escalar o banco.
+- Índices custam escrita e espaço: indexe o que você consulta.
+- Diga como a aplicação fala com o banco: pool, sem N+1 no caminho quente e cache aquecido.
+
+## Em Java
+
+```sql
+EXPLAIN (ANALYZE, BUFFERS)
+SELECT id, total FROM pedido
+WHERE cliente_id = 42 AND criado_em >= now() - interval '30 days';
+
+CREATE INDEX CONCURRENTLY idx_pedido_cliente_data ON pedido (cliente_id, criado_em);
+```
+
+<Warning title="ANALYZE executa de verdade">
+
+`EXPLAIN ANALYZE` roda a consulta. Em `UPDATE` ou `DELETE`, faça dentro de uma transação e desfaça com `ROLLBACK`.
+
+</Warning>
+
+```java title="PedidoRepository.java"
+@EntityGraph(attributePaths = "cliente")
+List<Pedido> findByStatus(Status status);
+```
+
+## Valores iniciais
+
+No HikariCP, o padrão é `maximumPoolSize` 10, `connectionTimeout` de 30 s e `maxLifetime` de 30 min. O `maxLifetime` precisa ser menor que o limite imposto pelo banco ou pela rede.
+
+Para o tamanho do pool, a wiki do HikariCP sugere começar perto de `núcleos do banco × 2 + discos` e ajustar medindo. A conta vale para o total que chega ao banco, somando as instâncias da aplicação.
+
+## Checklist
+
+- Olhei o plano real da consulta, com dados de volume parecido?
+- O índice cobre o filtro e a ordenação?
+- Sei quantas consultas um request dispara?
+- A soma dos pools cabe no `max_connections`?
+- A transação fica aberta durante chamada remota?
+
+## Na prática
+
+_A preencher: um caso que vivi, o que quebrou e o que mudei._
+
+Leitura relacionada: [como investigar uma query lenta com Datadog](/blog/datadog/query-lenta-dbm-apm).
+
+## Fontes
+
+- [PostgreSQL: usando EXPLAIN](https://www.postgresql.org/docs/current/using-explain.html), [índices compostos](https://www.postgresql.org/docs/current/indexes-multicolumn.html) e [CREATE INDEX](https://www.postgresql.org/docs/current/sql-createindex.html)
+- [HikariCP](https://github.com/brettwooldridge/HikariCP) e [About Pool Sizing](https://github.com/brettwooldridge/HikariCP/wiki/About-Pool-Sizing)
+- [Spring Data JPA: métodos de consulta](https://docs.spring.io/spring-data/jpa/reference/jpa/query-methods.html)

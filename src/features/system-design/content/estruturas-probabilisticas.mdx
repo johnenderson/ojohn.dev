@@ -1,0 +1,95 @@
+## Visão geral
+
+Algumas perguntas não exigem resposta exata: já vi esta URL? Quantas pessoas diferentes visitaram hoje? Estruturas probabilísticas respondem com uma fração da memória e um erro que você escolhe.
+
+Lembrar um bilhão de URLs visitadas custa cerca de 100 GB. Um Bloom filter responde com uns 1,2 GB, errando 1% das vezes e só numa direção. Contar um bilhão de visitantes exatos exige guardar cada ID; um HyperLogLog chega a cerca de 1% de erro com 12 KB.
+
+## Conceitos
+
+- **Bloom filter:** vetor de bits e algumas funções de hash. Algum bit em 0: nunca foi adicionado. Todos em 1: provavelmente foi.
+- **Falso positivo:** um "sim" errado, porque outros itens ligaram os mesmos bits. Nunca há falso "não".
+- **HyperLogLog:** contador de distintos que guarda, por registrador, a maior sequência de zeros vista nos hashes. Repetir um item não muda nada.
+
+| Estrutura        | Responde                | Erro                  | Memória                   | Onde aparece                 |
+| ---------------- | ----------------------- | --------------------- | ------------------------- | ---------------------------- |
+| Bloom filter     | Já vi isto?             | Alguns falsos sim     | Uns 10 bits por item a 1% | Crawlers, bancos LSM, caches |
+| HyperLogLog      | Quantos distintos?      | Cerca de 1% com 12 KB | Fixa                      | Redis `PFCOUNT`, analytics   |
+| Count-min sketch | Quantas vezes apareceu? | Conta um pouco a mais | Fixa                      | Tendências                   |
+| Conjunto exato   | Tudo                    | Nenhum                | Cresce com os itens       | Dados pequenos, dinheiro     |
+
+## No quadro
+
+### Adicionar e testar
+
+<Drawing id="prob-1" caption="Bloom filter de 32 bits" />
+
+1. Adicionar: aplique k hashes e ligue os k bits.
+2. Testar: olhe os mesmos bits.
+3. Algum em 0: certamente não está. Todos em 1: provavelmente está.
+
+**A pegadinha:** outros itens podem ligar todos os bits, então o "sim" pode errar. O "não", nunca.
+
+### Dimensionamento
+
+Uns 10 bits por item compram 1% de erro, seja qual for o tamanho do item.
+
+<Drawing id="prob-2" caption="Bits e hashes conforme a taxa de erro" />
+
+1. Escolha o erro aceitável e o total esperado.
+2. O erro define os bits por item; estes, o número de hashes.
+3. Ponha o filtro na frente do armazenamento exato.
+
+**A pegadinha:** passar do volume previsto enche os bits e o erro dispara. Não dá para encolher; reconstrói-se.
+
+### Contar pelo hash mais raro
+
+<Drawing id="prob-3" caption="HyperLogLog com 64 registradores" />
+
+1. Os primeiros 6 bits do hash escolhem um de 64 registradores.
+2. Contam-se os zeros no começo do restante.
+3. Cada registrador guarda o máximo visto; sequências longas indicam muitos visitantes.
+4. Os 64 máximos viram uma estimativa: 780 para 1.000 visitantes.
+
+**A pegadinha:** é estimativa. Com 64 registradores o erro é de uns 13%; implementações reais usam 12 KB. E só conta, não lista.
+
+## Na entrevista
+
+- Em "já visto?" sobre bilhões de chaves, ponha um Bloom filter antes do armazenamento exato.
+- Para únicos por dia, HyperLogLog, e lembre que sketches se somam.
+- Diga o erro e sua direção.
+
+## Em Java
+
+```java title="Dedup.java"
+BloomFilter<String> vistos =
+    BloomFilter.create(Funnels.stringFunnel(UTF_8), 1_000_000, 0.01);
+
+if (!vistos.mightContain(url)) {
+  vistos.put(url);
+  processar(url);
+}
+```
+
+```text
+PFADD visitantes:2027-01-01 user42
+PFCOUNT visitantes:2027-01-01
+```
+
+## Valores iniciais
+
+No Guava, sem informar a taxa, o filtro usa 3% de falsos positivos. No Redis, o HyperLogLog usa até 12 KB por chave, com erro padrão de 0,81%.
+
+## Checklist
+
+- O erro é aceitável, e em qual direção?
+- Qual o volume máximo esperado?
+- O filtro precisa sobreviver a um reinício ou ser compartilhado?
+
+## Na prática
+
+_A preencher: um caso que vivi, o que quebrou e o que mudei._
+
+## Fontes
+
+- [Guava: BloomFilter](https://guava.dev/releases/snapshot-jre/api/docs/com/google/common/hash/BloomFilter.html)
+- [Redis: HyperLogLog](https://redis.io/docs/latest/develop/data-types/probabilistic/hyperloglogs/)

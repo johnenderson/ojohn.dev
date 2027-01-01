@@ -1,0 +1,83 @@
+## Visão geral
+
+A fila fica entre produtor e consumidor para que nenhum espere o outro. Absorve rajadas, deixa cada lado escalar sozinho e preserva o trabalho quando um consumidor cai.
+
+## Dois formatos
+
+- **Fila de mensagens** (RabbitMQ, SQS): cada mensagem vai a um consumidor e é apagada após a confirmação. Boa para tarefas.
+- **Log ou stream** (Kafka, Kinesis, Pulsar): mensagens ficam por dias em partições ordenadas. Vários grupos leem no próprio offset e podem reler. Bom para eventos que vários sistemas precisam.
+
+## Garantias de entrega
+
+"No máximo uma vez" pode perder mensagens. "Pelo menos uma vez" pode duplicar e é o padrão. "Exatamente uma vez", na prática, é entrega pelo menos uma vez com consumidor idempotente que ignora IDs já processados.
+
+A ordem só vale dentro de uma partição, então particione pela chave cuja ordem importa, como `order_id`. Depois de N falhas, mande a mensagem para a fila de descarte em vez de travar a partição.
+
+## No quadro
+
+### A fila absorve um pico
+
+A fila segura o que os consumidores ainda não conseguem, e o pico vira espera em vez de erro.
+
+<Drawing id="queues-1" caption="Pico de três vezes absorvido pela fila" />
+
+1. Chegam 400 mensagens por segundo e seis consumidores fazem 100 cada: 600 no total.
+2. De 20 s a 35 s a chegada triplica para 1.200. A fila cresce 600 por segundo e chega a 9.000.
+3. Quem chega no auge espera 9.000 ÷ 600 = 15 s.
+4. A sobra de 200 por segundo escoa a fila, vazia aos 79 s.
+
+**A pegadinha:** a fila só compra tempo. Se a chegada ficar acima de 600, ela cresce para sempre; acompanhe a profundidade e some consumidores antes.
+
+### Ordem por chave e descarte
+
+Particione pela chave cuja ordem importa e separe a mensagem que insiste em falhar.
+
+<Drawing id="queues-2" caption="Partições por chave e fila de descarte" />
+
+1. Com `order_id` como chave, todo evento do pedido 17 vai para a partição P1.
+2. Em P1, o consumidor lê criado, pago e enviado nessa ordem. Entre partições não há ordem.
+3. A mensagem que falha 3 vezes vai para o descarte e o resto segue.
+
+**A pegadinha:** a entrega é pelo menos uma vez, então "pago" pode chegar duas vezes. Guarde os IDs processados, e alguém precisa olhar o descarte.
+
+## Em Java
+
+```java title="KafkaConfig.java"
+@Bean
+DefaultErrorHandler errorHandler(KafkaTemplate<Object, Object> template) {
+  var recoverer = new DeadLetterPublishingRecoverer(template);
+  return new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
+}
+```
+
+Isso dá 3 tentativas, com 1 s entre elas, e depois manda para o tópico `-dlt`. Por padrão a mensagem vai para a mesma partição, então o tópico de descarte precisa ter pelo menos o mesmo número de partições.
+
+```sql
+-- consumidor idempotente: grave na mesma transação do efeito
+INSERT INTO mensagem_processada (id) VALUES (?) ON CONFLICT DO NOTHING;
+-- se nenhuma linha entrou, a mensagem é repetida: não faça nada
+```
+
+## Valores iniciais
+
+Sem configuração, o Spring Kafka tenta 10 vezes sem espera e só registra o erro. Defina o tratamento antes de ir para produção.
+
+No produtor, `acks=all` e idempotência são o padrão nas versões atuais. No consumidor, `enable.auto.commit` é `true` por padrão no cliente puro; no Spring Kafka, entenda o `AckMode` em uso.
+
+## Checklist
+
+- Processar a mesma mensagem duas vezes é seguro?
+- Qual é a chave de partição, e há chave muito mais quente que as outras?
+- Quem olha o tópico de descarte, e como reprocessar?
+- Há alerta de lag?
+- Gravar no banco e publicar usam outbox?
+
+## Na prática
+
+_A preencher: um caso que vivi, o que quebrou e o que mudei._
+
+## Fontes
+
+- [Spring Kafka: tratamento de erros](https://docs.spring.io/spring-kafka/reference/kafka/annotation-error-handling.html)
+- [Kafka: configurações do produtor](https://kafka.apache.org/41/configuration/producer-configs/) e [do consumidor](https://kafka.apache.org/41/configuration/consumer-configs/)
+- [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html)

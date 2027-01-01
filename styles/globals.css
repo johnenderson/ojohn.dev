@@ -1935,3 +1935,61 @@ html.light .article-hero::after {
   font-family: var(--font-geist-mono), 'Geist Mono', monospace;
   font-weight: 500;
 }
+
+/* Desenhos de /system-design: traço (s*), texto (t*) e ponto (d*) por cor.
+   O sufixo l marca o traço claro. */
+.sd-drawing {
+  --sd-b: #4c9be8;
+  --sd-g: #3fae74;
+  --sd-r: #e5676b;
+  --sd-o: #d99a2b;
+}
+.sd-drawing path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sd-drawing .sk {
+  stroke: var(--site-foreground);
+}
+.sd-drawing .sm {
+  stroke: var(--site-body-muted);
+}
+.sd-drawing :is(.sb, .sbl) {
+  stroke: var(--sd-b);
+}
+.sd-drawing :is(.sg, .sgl) {
+  stroke: var(--sd-g);
+}
+.sd-drawing :is(.sr, .srl) {
+  stroke: var(--sd-r);
+}
+.sd-drawing :is(.so, .sol) {
+  stroke: var(--sd-o);
+}
+.sd-drawing :is(.sbl, .sgl, .srl, .sol) {
+  opacity: 0.45;
+}
+.sd-drawing .tk,
+.sd-drawing .dk {
+  fill: var(--site-foreground);
+}
+.sd-drawing .tm {
+  fill: var(--site-body-muted);
+}
+.sd-drawing .tb,
+.sd-drawing .db {
+  fill: var(--sd-b);
+}
+.sd-drawing .tg,
+.sd-drawing .dg {
+  fill: var(--sd-g);
+}
+.sd-drawing .tr,
+.sd-drawing .dr {
+  fill: var(--sd-r);
+}
+.sd-drawing .to,
+.sd-drawing .do {
+  fill: var(--sd-o);
+}

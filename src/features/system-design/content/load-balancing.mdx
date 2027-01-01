@@ -1,0 +1,93 @@
+## Visão geral
+
+O balanceador recebe cada requisição num endereço público e a encaminha a um servidor saudável. Ele dá escala horizontal (basta somar servidores) e failover (para de enviar tráfego a quem falha no health check).
+
+## Camada 4 ou camada 7
+
+Balanceadores de **camada 4** roteiam conexões TCP ou UDP por IP e porta. São rápidos e independentes de protocolo, mas não enxergam URLs nem cabeçalhos.
+
+Os de **camada 7** falam HTTP: mandam `/api` e `/images` para grupos diferentes, terminam TLS e repetem com segurança requisições que permitem. Exemplos: NGINX, Envoy, HAProxy e AWS ALB.
+
+## Mantendo confiável
+
+Health checks chamam um endpoint como `/healthz` a cada poucos segundos e tiram do rodízio quem falha.
+
+O balanceador não pode virar o novo ponto único de falha: use um par ativo e reserva que compartilha um IP flutuante, ou vários balanceadores atrás do DNS.
+
+| Algoritmo                | Como escolhe                                 | Bom para                                             | Cuidado                                               |
+| ------------------------ | -------------------------------------------- | ---------------------------------------------------- | ----------------------------------------------------- |
+| Round robin              | Próximo da lista                             | Servidores iguais, requisições curtas e parecidas    | Ignora a carga, e o lento acumula trabalho            |
+| Round robin ponderado    | Maiores recebem mais vezes                   | Hardware misto                                       | Pesos são estáticos                                   |
+| Menos conexões           | Quem tem menos requisições abertas           | Requisições longas ou desiguais: uploads, WebSockets | Os nós do balanceador precisam compartilhar contagens |
+| Duas escolhas aleatórias | Sorteia dois e usa o menos carregado         | Frotas grandes com muitos balanceadores              | Quase ótimo, raramente é problema                     |
+| Hash de IP ou chave      | O mesmo cliente cai sempre no mesmo servidor | Caches, sessão fixa                                  | Chaves concentradas; use consistent hashing           |
+
+## No quadro
+
+Quatro servidores, duas requisições novas por tick e o servidor C três vezes mais lento.
+
+### Round robin
+
+Round robin reparte requisições, não trabalho, então o servidor lento acumula fila.
+
+<Drawing
+  id="lb-1"
+  caption="Round robin com o servidor C três vezes mais lento"
+/>
+
+1. Chegam duas requisições por tick, entregues a A, B, C e D em rodízio.
+2. A, B e D terminam no ritmo normal e mantêm cerca de 3 abertas.
+3. C demora o triplo, mas recebe a mesma fatia, e segura cerca de 9.
+4. Quem cai em C espera atrás dessa fila.
+
+**A pegadinha:** round robin só funciona com servidores e requisições parecidos. Use pesos para servidores maiores e evite com requisições longas ou desiguais.
+
+### Menos conexões
+
+Envie cada requisição nova ao servidor com menos requisições abertas.
+
+<Drawing
+  id="lb-2"
+  caption="Menos conexões com o servidor C três vezes mais lento"
+/>
+
+1. O balanceador conta as abertas: A 3, B 3, C 4 e D 3.
+2. A nova vai para um dos menos ocupados.
+3. C fica com as suas por mais tempo, então recebe cerca de 1 em 8.
+4. Todos ficam perto de 3, sem ajustar pesos.
+
+**A pegadinha:** com vários nós de balanceador, cada um vê só as próprias contagens. Compartilhe-as ou sorteie dois servidores e escolha o menos ocupado.
+
+## Em Java
+
+```java title="ClientConfig.java"
+@Bean
+@LoadBalanced
+RestClient.Builder restClientBuilder() {
+  return RestClient.builder();
+}
+// depois: http://estoque/itens resolve para uma das instâncias
+```
+
+Esse é o balanceamento no cliente, do Spring Cloud. No Kubernetes, um Service comum já distribui conexões; para balancear cada requisição gRPC é preciso algo na camada 7, como um proxy ou um Service headless com balanceamento no cliente.
+
+## Valores iniciais
+
+Comece com round robin se instâncias e requisições são parecidas. Se a duração varia muito, prefira **menos requisições ativas**; a variante que sorteia duas e escolhe a melhor funciona bem em frotas grandes.
+
+## Checklist
+
+- A aplicação é sem estado?
+- O health check reflete a capacidade de atender?
+- O próprio balanceador tem redundância?
+- Conexões persistentes se redistribuem quando escalo?
+
+## Na prática
+
+_A preencher: um caso que vivi, o que quebrou e o que mudei._
+
+## Fontes
+
+- [Envoy: algoritmos de balanceamento](https://www.envoyproxy.io/docs/envoy/latest/intro/arch_overview/upstream/load_balancing/load_balancers)
+- [Spring Cloud LoadBalancer](https://docs.spring.io/spring-cloud-commons/reference/spring-cloud-commons/loadbalancer.html)
+- [Kubernetes: Services](https://kubernetes.io/docs/concepts/services-networking/service/)

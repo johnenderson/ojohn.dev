@@ -1,0 +1,91 @@
+## Visão geral
+
+A maioria dos incidentes começa com uma mudança. Deploy seguro assume que a versão nova pode estar quebrada e limita quantos descobrem antes de ela ser desfeita.
+
+O objetivo são passos pequenos, observáveis e reversíveis: pouco tráfego, comparação com a versão antiga nas métricas que importam, e então ampliar ou voltar automaticamente.
+
+## Conceitos
+
+- **Rolling:** troca instâncias aos poucos, cada uma passando no health check. Sem máquinas extras, mas as versões convivem.
+- **Blue/green:** dois ambientes; o balanceador vira tudo de uma vez e volta igualmente rápido.
+- **Canary:** 1%, 5%, 25%, comparando erro e latência antes de avançar.
+- **Feature flag:** chave lida em execução; o código vai desligado e desliga em segundos.
+- **Rollback:** voltar à última versão boa. Pratique: um que exige desfazer migração não é rápido.
+
+| Estratégia   | Expostos primeiro | Rollback                     | Custo extra                |
+| ------------ | ----------------- | ---------------------------- | -------------------------- |
+| Rolling      | Fatia crescente   | Republicar a antiga: minutos | Versões misturadas         |
+| Blue/green   | Todos de uma vez  | Virar o tráfego: segundos    | Segundo ambiente           |
+| Canary       | Pequena fatia     | Devolver a fatia: segundos   | Boas métricas e comparação |
+| Feature flag | Quem a flag mirar | Desligar: segundos           | Código a remover depois    |
+
+## No quadro
+
+A mesma versão 2, com bug, publicada como canary e como blue/green.
+
+### Canary
+
+<Drawing id="deploy-1" caption="Canary barra o bug em 1%" />
+
+1. A versão 2 falha em 10%. O plano é 1%, 5%, 25% e 100%, com 100.000 requisições por etapa.
+2. Em 1%, são 1.000 requisições na v2 e 100 pegam o bug.
+3. O limite é 1,1%: a fatia volta para a v1 em segundos.
+
+**A pegadinha:** a checagem vale o que a métrica vale. Bug que grava dado errado, sem erro nem lentidão, passa.
+
+### Blue/green
+
+Torna desfazer instantâneo, não o estrago menor.
+
+<Drawing id="deploy-2" caption="Blue/green atinge todos de uma vez" />
+
+1. Blue roda a v1; green recebe a v2 e é testado.
+2. Todo o tráfego vira: 100.000 requisições, 10.000 com bug.
+3. Voltar leva segundos, mas todos já viram.
+
+**A pegadinha:** exige um segundo ambiente, e as versões dividem o banco. Mude o esquema em etapas.
+
+## Na entrevista
+
+- Diga como um release ruim é detectado e desfeito.
+- Separe publicar código de liberar função.
+- Mude o banco em passos que as duas versões aguentem.
+
+## Em Java
+
+Mudança de esquema em etapas (expandir, migrar, contrair): adicione a coluna, publique código que escreve nas duas, migre os dados, passe a ler da nova e só depois remova a antiga.
+
+```yaml title="application.yml"
+spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 20s
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+```
+
+O encerramento gracioso já vem habilitado no Spring Boot atual. As probes ficam em `/actuator/health/liveness` e `/actuator/health/readiness`.
+
+## Valores iniciais
+
+No Deployment do Kubernetes, `maxSurge` e `maxUnavailable` são 25% por padrão. Garanta que o tempo de encerramento do pod seja maior que o da aplicação.
+
+## Checklist
+
+- A versão anterior funciona com o esquema novo?
+- Sei qual métrica diz para voltar, e quem decide?
+- Voltar exige desfazer migração?
+- A liveness olha só o próprio processo?
+- As flags têm dono e data para sair?
+
+## Na prática
+
+_A preencher: um caso que vivi, o que quebrou e o que mudei._
+
+## Fontes
+
+- [Spring Boot: graceful shutdown](https://docs.spring.io/spring-boot/reference/web/graceful-shutdown.html) e [probes](https://docs.spring.io/spring-boot/reference/actuator/endpoints.html)
+- [Kubernetes: Deployments](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+- [Parallel change](https://martinfowler.com/bliki/ParallelChange.html), [canary release](https://martinfowler.com/bliki/CanaryRelease.html) e [feature toggles](https://martinfowler.com/articles/feature-toggles.html)

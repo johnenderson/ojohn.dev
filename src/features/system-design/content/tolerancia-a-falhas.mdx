@@ -1,0 +1,141 @@
+## Visão geral
+
+Toda dependência vai ficar lenta ou cair em algum momento. Um serviço tolerante a falhas percebe rápido, limita o quanto a falha o alcança e continua fazendo o que ainda funciona.
+
+A falha perigosa raramente é a dependência fora do ar, que responde com erro em um milissegundo. É a lenta: cada requisição esperando segura uma thread, as threads acabam, e requisições que nem tocam nela entram na fila. Muitos incidentes em cascata começam assim.
+
+## Conceitos
+
+- **Timeout:** o máximo que se espera antes de desistir. Toda chamada de rede precisa de um, pouco acima do p99 da dependência. Muitas bibliotecas esperam para sempre por padrão.
+- **Orçamento de retry:** teto para repetições, como no máximo 10% de tráfego extra.
+- **Bulkhead:** um grupo separado e limitado de threads ou conexões por dependência, como os compartimentos de um navio.
+- **Load shedding:** recusar trabalho novo de propósito, com um 503 rápido, quando já há mais do que se termina a tempo.
+- **Degradação graciosa:** entregar uma versão menor: preços em cache, sem recomendações, recibo por e-mail depois.
+
+| Padrão            | O que evita                           | O que custa                                    |
+| ----------------- | ------------------------------------- | ---------------------------------------------- |
+| Timeout           | Threads presas para sempre            | Erro rápido no lugar de sucesso lento          |
+| Retry com backoff | Uma oscilação derrubar a requisição   | Carga extra; só em operação idempotente        |
+| Circuit breaker   | Chamar quem está claramente fora      | Aberto, recusa chamadas que poderiam dar certo |
+| Bulkhead          | Uma dependência usar todas as threads | Capacidade reservada fica ociosa               |
+| Load shedding     | Fila tão longa que tudo atrasa        | Algumas recebem 503 na hora                    |
+| Degradação        | Página inteira falhar por uma parte   | Um fallback para construir e testar            |
+
+## No quadro
+
+Um servidor com 40 threads e um provedor de pagamento que passa a responder em 5 s.
+
+### Um provedor lento, todas as threads
+
+<Drawing id="fault-1" caption="O provedor lento consome todas as threads" />
+
+1. Cada requisição usa uma thread: busca por 100 ms, checkout por 100 ms mais o provedor.
+2. Com o provedor em 5 s, cada checkout segura a thread por 5,1 s.
+3. 20 checkouts por segundo pedem 102 threads. Há 40, e o checkout leva todas.
+4. A busca espera atrás na mesma fila.
+
+**A pegadinha:** a busca nunca chama o provedor, mas só 6,7% respondem em até 1 s.
+
+### Uma parede e um relógio
+
+Dê a cada dependência seu próprio limite e pare de esperar num prazo.
+
+<Drawing id="fault-2" caption="Bulkhead e timeout contendo o dano" />
+
+1. O checkout usa no máximo 10 threads; a busca fica com 30.
+2. A busca precisa só de 2 e responde 100% em até 1 s.
+3. O checkout enche as 10 e o resto falha rápido.
+4. Com timeout de 1 s, nenhuma thread fica presa por 5 s.
+
+**A pegadinha:** parede e relógio salvam a busca, não o checkout. Decida o que ele diz ao usuário enquanto o provedor está lento.
+
+### Circuit breaker
+
+Quando as chamadas seguem falhando, pare de fazê-las por um tempo.
+
+<Drawing id="fault-3" caption="Fechado, aberto e meio aberto" />
+
+1. Fechado: as chamadas passam e as falhas são contadas.
+2. Falhas demais: abre, e as chamadas falham na hora.
+3. Após a espera, meio aberto, deixa passar um teste.
+4. Teste ok fecha; falha reabre.
+
+**A pegadinha:** aberto, também recusa chamadas que teriam funcionado. Tenha um fallback e uma espera curta.
+
+### Experimente
+
+Janela de 10 chamadas, avaliação a partir da quinta, limite de 50% e 3 chamadas de teste.
+
+<CircuitBreakerSim />
+
+## Na entrevista
+
+- Para cada seta do diagrama, diga o que acontece quando o outro lado está **lento**, e cite o timeout.
+- Retries se multiplicam: três camadas com três tentativas viram 27. Repita em uma camada só, com backoff, jitter e orçamento.
+- Diga o que pode degradar e o que não. O recibo pode esperar; saldo errado, não.
+
+## Em Java
+
+```java title="PagamentoClient.java"
+HttpClient http = HttpClient.newBuilder()
+    .connectTimeout(Duration.ofMillis(500))
+    .build();
+
+HttpRequest request = HttpRequest.newBuilder(uri)
+    .timeout(Duration.ofSeconds(2))
+    .build();
+
+CircuitBreaker breaker = CircuitBreaker.of("pagamento", CircuitBreakerConfig.custom()
+    .slidingWindowSize(50)
+    .minimumNumberOfCalls(20)
+    .failureRateThreshold(50)
+    .slowCallDurationThreshold(Duration.ofSeconds(1))
+    .waitDurationInOpenState(Duration.ofSeconds(10))
+    .build());
+
+Bulkhead bulkhead = Bulkhead.of("pagamento", BulkheadConfig.custom()
+    .maxConcurrentCalls(20)
+    .build());
+
+Retry retry = Retry.of("pagamento", RetryConfig.custom()
+    .maxAttempts(3)
+    .intervalFunction(IntervalFunction.ofExponentialRandomBackoff(
+        Duration.ofMillis(200), 2.0, 0.5))
+    .ignoreExceptions(CallNotPermittedException.class, BulkheadFullException.class)
+    .build());
+
+Supplier<Resposta> chamada = Decorators.ofSupplier(() -> enviar(request))
+    .withBulkhead(bulkhead)
+    .withCircuitBreaker(breaker)
+    .withRetry(retry)
+    .withFallback(erro -> Resposta.pendente())
+    .decorate();
+```
+
+No `Decorators`, cada `with` envolve o anterior. Aqui o retry fica por fora do circuit breaker, e por isso ignora a rejeição do circuito aberto.
+
+## Valores iniciais
+
+Os números do exemplo são ponto de partida, não recomendação universal. Escolha o timeout a partir da latência alta que você mede (p99 ou p99,9) e do tempo que quem chama ainda aceita esperar.
+
+Padrões do Resilience4j que vale conhecer: circuit breaker com janela de 100 chamadas e mínimo de 100 para avaliar; retry com 3 tentativas (contando a primeira) e espera fixa de 500 ms; bulkhead com 25 chamadas simultâneas e sem espera.
+
+## Checklist
+
+- Toda chamada remota tem timeout de conexão e de resposta?
+- O retry existe em uma camada só, com backoff, jitter e teto?
+- A operação repetida é idempotente?
+- Uma dependência lenta consegue consumir todos os recursos?
+- O fallback é testado?
+- Dá para ver no painel quando o circuito abre e o bulkhead rejeita?
+
+## Na prática
+
+_A preencher: um caso que vivi, o que quebrou e o que mudei._
+
+## Fontes
+
+- [Resilience4j: CircuitBreaker](https://resilience4j.readme.io/docs/circuitbreaker), [Retry](https://resilience4j.readme.io/docs/retry) e [Bulkhead](https://resilience4j.readme.io/docs/bulkhead)
+- [HttpRequest.Builder (Java 21)](https://docs.oracle.com/en/java/javase/21/docs/api/java.net.http/java/net/http/HttpRequest.Builder.html)
+- [AWS: timeouts, retries e backoff com jitter](https://aws.amazon.com/builders-library/timeouts-retries-and-backoff-with-jitter/) e [load shedding](https://aws.amazon.com/builders-library/using-load-shedding-to-avoid-overload/)
+- [JEP 444: Virtual Threads](https://openjdk.org/jeps/444)

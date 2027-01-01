@@ -1,0 +1,101 @@
+## Visão geral
+
+Dividir um sistema em serviços leva a parte difícil para a rede entre eles. Algumas peças tornam essa rede localizável, segura e observável sem cada time reescrever tudo.
+
+Um monólito chama uma função; um microsserviço faz uma chamada de rede que pode ser lenta, falhar ou ir ao lugar errado. Por isso surge um kit padrão, adotado aos poucos, em geral estrangulando um monólito rota por rota.
+
+## Conceitos
+
+- **Monólito:** uma unidade de deploy com tudo. Simples; fica difícil quando muitos times precisam publicar em ritmos próprios.
+- **Microsserviços:** serviços pequenos, donos de uma área e dos seus dados. Times andam sozinhos, ao preço de rede e operação.
+- **BFF:** backend fino para um tipo de cliente, que junta o que a tela precisa numa chamada.
+- **Descoberta de serviço:** registro das instâncias saudáveis. Consul, etcd, DNS do Kubernetes.
+- **Sidecar:** processo auxiliar ao lado da instância, em geral um proxy como o Envoy, que soma retry, timeout, mTLS e métricas.
+- **Service mesh:** os sidecars mais um plano de controle. Istio, Linkerd.
+- **Strangler:** um roteador envia uma rota por vez ao serviço novo até o código antigo não servir nada.
+
+| Peça           | Resolve                                     | Onde fica                  | Cuidado                                   |
+| -------------- | ------------------------------------------- | -------------------------- | ----------------------------------------- |
+| BFF            | Telas fazendo muitas chamadas em rede móvel | Um por tipo de cliente     | Regra de negócio vazando para ele         |
+| API gateway    | Auth, limites e rotas repetidos             | Na borda                   | Virar gargalo ou fila de um time          |
+| Descoberta     | Instâncias que vêm e vão                    | Registro, muitas vezes DNS | Entradas velhas; combine com health check |
+| Sidecar e mesh | Retry, mTLS e métricas em cada linguagem    | Ao lado de cada instância  | Um salto a mais e um plano de controle    |
+
+## No quadro
+
+### Uma requisição pelo encanamento
+
+Cada peça tira um trabalho de todos os serviços.
+
+<Drawing id="micro-1" caption="Do celular ao serviço de pedidos" />
+
+1. O app faz uma chamada ao BFF.
+2. O gateway confere o token, aplica limites e escolhe a rota.
+3. A descoberta conhece 3 instâncias; uma falhou no health check, então devolve 2.
+4. Os sidecars repetem, cifram e medem; o plano de controle manda as regras.
+
+**A pegadinha:** cada caixa é um salto e algo a operar. Com três serviços e um time, uma biblioteca costuma ser melhor.
+
+### Estrangulando o monólito
+
+Ponha um roteador na frente e mova uma rota por vez.
+
+<Drawing id="micro-2" caption="Metade das rotas já migradas" />
+
+1. No começo, o roteador manda tudo ao monólito.
+2. `/catalog` e `/cart` vão para serviços novos.
+3. Quando a última rota sair, o monólito pode ser desligado.
+
+**A pegadinha:** o difícil é o banco compartilhado. Planeje quem é dono de cada tabela e mantenha os dois caminhos atrás de uma flag.
+
+## Dez erros comuns
+
+| Erro                        | Por que dói                                  | Correção                                                 |
+| --------------------------- | -------------------------------------------- | -------------------------------------------------------- |
+| Micro cedo demais           | Custo de sistema distribuído antes da escala | Monólito modular; extraia quando a carga ou o time pedir |
+| Dividir por camada técnica  | Cada funcionalidade atravessa três serviços  | Divida por área de negócio                               |
+| Monólito distribuído        | Serviços só sobem juntos                     | Baixo acoplamento e interfaces versionadas               |
+| Banco compartilhado         | Uma mudança de tabela quebra todos           | Um banco por serviço                                     |
+| Cadeia síncrona tagarela    | Latência soma e disponibilidade cai          | Assíncrono quando der; cadeias curtas                    |
+| Sem timeout, retry infinito | Threads se acumulam e há enxurrada           | Timeout, retry limitado com jitter, breaker              |
+| Transação distribuída       | 2PC é lento e frágil                         | Sagas com compensação                                    |
+| Handler não idempotente     | Cobrança em dobro                            | Chave de idempotência e outbox                           |
+| Quebrar contrato            | Só se descobre em produção                   | Mudanças compatíveis e testes de contrato                |
+| Voar às cegas               | Não se acha onde falhou                      | Trace ID, tracing, métricas e logs centrais              |
+
+## Na entrevista
+
+- Não comece com microsserviços. Diga o que justificaria dividir: times travados, escalas muito diferentes, ritmos de release.
+- Desenhe o gateway e diga o que faz; cite descoberta e health checks.
+- Para migrar, descreva o strangler.
+
+## Em Java
+
+Antes de separar serviços, separe módulos e verifique as fronteiras no build:
+
+```java title="ModulosTest.java"
+@Test
+void modulosRespeitamAsFronteiras() {
+  ApplicationModules.of(Application.class).verify();
+}
+```
+
+Para migrar um monólito, ponha um roteador na frente e mova **uma rota por vez** (strangler fig).
+
+As peças que costumam aparecer: gateway na borda, descoberta de serviço (o DNS do Kubernetes resolve boa parte), BFF por tipo de cliente e service mesh quando há muitos serviços em linguagens diferentes.
+
+## Checklist
+
+- Qual dor concreta a separação resolve?
+- Cada serviço é dono dos próprios dados?
+- Consigo publicar um sem publicar os outros?
+- Há trace entre eles?
+
+## Na prática
+
+_A preencher: um caso que vivi, o que quebrou e o que mudei._
+
+## Fontes
+
+- [Fowler: monólito primeiro](https://martinfowler.com/bliki/MonolithFirst.html) e [strangler fig](https://martinfowler.com/bliki/StranglerFigApplication.html)
+- [Spring Modulith](https://docs.spring.io/spring-modulith/reference/verification.html)

@@ -1,0 +1,109 @@
+## Visão geral
+
+Uma API é uma promessa a todos os clientes que você vai ter. As boas são um pouco sem graça: nomes previsíveis, status honestos, páginas que não se deslocam e requisições seguras de repetir.
+
+A maioria das respostas de system design começa pela API, porque ela fixa o que o sistema faz. Acerte os substantivos (recursos), depois os verbos, depois as bordas: erros, paginação, retries e versões.
+
+## Conceitos
+
+- **Cliente e servidor:** clientes enviam requisições; servidores são donos dos dados. O cliente sabe onde o servidor está; o contrário não é preciso.
+- **REST:** recursos nomeados por URL, como `/users/42/orders`, manipulados por métodos HTTP. Simples, cacheável e entendido por toda ferramenta.
+- **GraphQL:** um endpoint onde o cliente pede exatamente os campos que quer, de vários recursos, numa ida. Ótimo para telas variadas; mais difícil de cachear e de proteger.
+- **gRPC:** chamadas remotas sobre HTTP/2 com contratos em Protobuf. Rápido, tipado e com streaming, comum entre serviços internos. Navegadores precisam de proxy.
+- **Serialização:** transformar objeto em bytes (JSON, Protobuf, Avro). Na leitura, campos desconhecidos devem ser ignorados.
+- **Chave de idempotência:** ID único enviado pelo cliente numa requisição que muda algo. O servidor guarda o resultado e devolve o mesmo na repetição.
+
+## Status HTTP
+
+| Status | Significa                         | Exemplo                    |
+| ------ | --------------------------------- | -------------------------- |
+| 200    | Deu certo, aqui está              | `GET /orders/42`           |
+| 201    | Recurso criado; URL no `Location` | `POST /orders`             |
+| 204    | Deu certo, nada a devolver        | `DELETE /orders/42`        |
+| 400    | Requisição malformada ou inválida | Campo obrigatório ausente  |
+| 401    | Sem credencial válida             | Token expirado             |
+| 403    | Conhecido, mas não permitido      | Ler pedido de outro        |
+| 404    | Não existe                        | `GET /orders/999`          |
+| 409    | Conflito com o estado atual       | Cancelar pedido já enviado |
+| 429    | Devagar; veja `Retry-After`       | Acima do limite            |
+| 500    | Falha do servidor                 | Exceção não tratada        |
+| 503    | Indisponível no momento           | Sobrecarga                 |
+
+## No quadro
+
+### Offset ou cursor
+
+Pagine pelo último item visto, não por contagem de linhas, porque o feed anda.
+
+<Drawing id="api-1" caption="Offset repete itens; cursor não" />
+
+1. A página 1 mostrou os posts 30 a 26. Chegam o 31 e o 32.
+2. `OFFSET 5` pula 32 a 28 e devolve 27 a 23: 27 e 26 aparecem de novo.
+3. O cursor pede `id` menor que 26 e devolve 25 a 21, sem repetir.
+
+**A pegadinha:** o cursor não salta para a página 7 e exige chave de ordenação estável e única. Devolva-o como `next_cursor` opaco.
+
+### Uma tela, três estilos
+
+REST para APIs públicas, gRPC entre serviços, GraphQL quando telas pedem formatos diferentes.
+
+<Drawing id="api-2" caption="REST, GraphQL e gRPC para a mesma tela" />
+
+1. Com REST a tela precisa de três recursos: três idas.
+2. Com GraphQL, uma consulta com os campos exibidos.
+3. Atrás da API, os serviços conversam por gRPC.
+
+**A pegadinha:** GraphQL leva a parte difícil para o servidor. Limite profundidade e custo, e o cache é mais difícil que o de um GET.
+
+## Na entrevista
+
+- Escreva os três ou quatro endpoints principais antes de desenhar caixas; eles decidem o modelo de dados.
+- Use cursor no que cresce, aceite chave de idempotência em todo POST que move dinheiro ou envia mensagem, e diga como um campo novo entra sem quebrar clientes antigos.
+
+## Em Java
+
+```java title="ApiExceptionHandler.java"
+@RestControllerAdvice
+class ApiExceptionHandler extends ResponseEntityExceptionHandler {
+
+  @ExceptionHandler(SaldoInsuficienteException.class)
+  ProblemDetail saldo(SaldoInsuficienteException ex) {
+    ProblemDetail problema = ProblemDetail.forStatus(HttpStatus.CONFLICT);
+    problema.setTitle("Saldo insuficiente");
+    return problema;
+  }
+}
+```
+
+```java title="PedidoRepository.java"
+// paginação por cursor: continua depois do último item visto
+Window<Pedido> findFirst20ByClienteId(Long clienteId, ScrollPosition posicao, Sort sort);
+```
+
+Use `ScrollPosition.keyset()` na primeira página e uma ordenação estável, com desempate por chave única.
+
+## Valores iniciais
+
+Para operações que não podem repetir, aceite um cabeçalho `Idempotency-Key`, guarde chave, corpo e resposta, e devolva a resposta guardada na repetição. Há um rascunho do IETF sobre o cabeçalho, ainda não é RFC.
+
+Pelo HTTP, `GET`, `PUT` e `DELETE` são idempotentes por definição; `POST` e `PATCH` não. A implementação precisa honrar isso.
+
+## Checklist
+
+- Cada `POST` com efeito relevante aceita repetição?
+- Toda listagem tem limite máximo?
+- Os erros seguem `application/problem+json`?
+- Os códigos de status distinguem erro do cliente e do servidor?
+- Como adiciono um campo sem quebrar ninguém?
+
+## Na prática
+
+_A preencher: um caso que vivi, o que quebrou e o que mudei._
+
+## Fontes
+
+- [RFC 9110: semântica HTTP](https://www.rfc-editor.org/rfc/rfc9110.html) e [RFC 9457: Problem Details](https://www.rfc-editor.org/rfc/rfc9457.html)
+- [Spring: respostas de erro](https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-ann-rest-exceptions.html)
+- [Spring Data: scrolling](https://docs.spring.io/spring-data/jpa/reference/repositories/query-methods-details.html)
+- [Use The Index, Luke: sem offset](https://use-the-index-luke.com/no-offset)
+- [Rascunho do Idempotency-Key](https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/)

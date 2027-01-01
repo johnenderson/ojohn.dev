@@ -1,0 +1,93 @@
+## Visão geral
+
+Toda requisição responde três perguntas: quem é, o que pode fazer e como o serviço prova a própria identidade a quem ele chama.
+
+Autenticação prova quem é; autorização decide o que pode. Em empresas com muitas aplicações, a pessoa entra uma vez num provedor de identidade e todas confiam no token. Serviços também têm identidade: senhas de banco e chaves de API são segredos e precisam de casa melhor que o código.
+
+## Conceitos
+
+- **RBAC:** permissões vão para papéis, e pessoas recebem papéis, nunca permissões diretas.
+- **Menor privilégio:** o mínimo necessário, pelo tempo necessário.
+- **SSO:** um login central vale para todas as aplicações, via SAML ou OpenID Connect.
+- **Provedor de identidade:** conhece os usuários, confere senha e segundo fator e emite tokens assinados. Okta, Entra ID, Google Workspace.
+- **Gestão de segredos:** cofre que cifra, controla, registra cada leitura e rotaciona. HashiCorp Vault, AWS Secrets Manager.
+
+| Onde o segredo vive  | Rotação                             | Auditoria                      | Veredito             |
+| -------------------- | ----------------------------------- | ------------------------------ | -------------------- |
+| No código            | Mudança e deploy; fica no histórico | Nenhuma                        | Nunca                |
+| Variável de ambiente | Redeploy ou restart                 | Pouca; aparece em dumps e logs | Começo, não produção |
+| Cofre de segredos    | Automática                          | Toda leitura registrada        | Padrão em produção   |
+
+## No quadro
+
+### Pessoas, papéis, permissões
+
+Dê permissões a papéis e papéis a pessoas, para que uma mudança seja uma linha.
+
+<Drawing id="identity-1" caption="Controle de acesso por papéis" />
+
+1. Leitor lê; editor também edita; admin também exclui e gere usuários.
+2. Omar é leitor, Sara editora e Lin admin.
+3. Sara tenta excluir: editor não pode.
+4. Omar vira editor mudando uma linha.
+
+**A pegadinha:** papéis não expressam "só o autor edita o próprio rascunho". Isso é regra por atributo, checada junto do dado.
+
+### Entrar uma vez
+
+A pessoa entra num lugar só, e as aplicações confiam no token assinado.
+
+<Drawing id="identity-2" caption="SSO entre duas aplicações" />
+
+1. A wiki não tem sessão e redireciona ao provedor.
+2. Ele pede senha e segundo fator.
+3. Devolve um token assinado; a wiki confere e mapeia grupos em papéis.
+4. No sistema de chamados, o token vem sem pedir senha.
+
+**A pegadinha:** o provedor vira a porta de tudo. Precisa ficar no ar, e tokens devem durar pouco.
+
+## Na entrevista
+
+- Separe autenticação (no gateway) de autorização (em cada serviço, perto do dado).
+- Use papéis no caso comum e diga onde falham.
+- Para cada credencial, diga onde vive, quem lê e como rotaciona.
+
+## Em Java
+
+```yaml title="application.yml"
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: https://idp.exemplo.com
+          audiences: https://api.exemplo.com
+```
+
+```java title="PedidoService.java"
+// requer @EnableMethodSecurity
+@PreAuthorize("hasRole('ADMIN') or @pedidos.pertenceA(#id, authentication.name)")
+public Pedido buscar(Long id) {
+  return repository.findById(id).orElseThrow();
+}
+```
+
+## Valores iniciais
+
+Negue por padrão e dê o menor privilégio. Segredos em cofre, com rotação e registro de quem leu; variável de ambiente é um começo, mas pode vazar em diagnóstico.
+
+## Checklist
+
+- Cada endpoint verifica o dono do recurso?
+- Quanto tempo dura um token roubado?
+- Sei trocar cada segredo sem parar o sistema?
+- Logs e erros escondem tokens?
+
+## Na prática
+
+_A preencher: um caso que vivi, o que quebrou e o que mudei._
+
+## Fontes
+
+- [Spring Security: resource server com JWT](https://docs.spring.io/spring-security/reference/servlet/oauth2/resource-server/jwt.html) e [segurança em métodos](https://docs.spring.io/spring-security/reference/servlet/authorization/method-security.html)
+- [OWASP: autorização](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html) e [gestão de segredos](https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html)
