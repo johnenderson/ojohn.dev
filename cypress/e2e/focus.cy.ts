@@ -41,8 +41,8 @@ const outlineOf = (el: HTMLElement) =>
 /**
  * Clica de verdade no card e tira o mouse de cima. Antes de conferir que nada
  * ficou aceso, confere que o elemento é mesmo um card e que o clique o acertou
- * (ele ganhou o foco); sem isso, um clique que erra o alvo, ou um seletor que
- * pega um link comum, passaria sem testar nada.
+ * (ele, ou o link dentro dele, ganhou o foco); sem isso, um clique que erra o
+ * alvo, ou um seletor que pega um link comum, passaria sem testar nada.
  */
 const clickAndLeave = (
   getCard: () => Cypress.Chainable<JQuery<HTMLElement>>,
@@ -53,9 +53,10 @@ const clickAndLeave = (
     expect($card[0].classList.contains('interactive-card'), 'é um card').to.eq(
       true,
     );
-    expect($card[0].ownerDocument.activeElement, 'foco no card').to.eq(
-      $card[0],
-    );
+    expect(
+      $card[0].contains($card[0].ownerDocument.activeElement),
+      'foco no card',
+    ).to.eq(true);
   });
   // A posição do mouse do cypress-real-events fica onde o último comando a
   // deixou; tirá-lo de cima do card evita que o :hover acenda com razão.
@@ -121,6 +122,9 @@ describe('Clique de mouse não deixa o card aceso', () => {
   it('no /now', () => {
     cy.visit('/now');
     // Pela estrutura, não pelo texto: o conteúdo do Radar muda.
-    clickAndLeave(() => cy.get('section:has(#radar-title) a').first());
+    // No Radar o link fica só no título e o ::after cobre o card inteiro.
+    clickAndLeave(() =>
+      cy.get('section:has(#radar-title) .interactive-card').first(),
+    );
   });
 });

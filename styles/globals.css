@@ -583,17 +583,13 @@ html.light[data-palette='teal'] {
 }
 
 /*
- * Mesma lógica do .article-card-glass acima: cards com link aninhado (os do
- * ArticleListItem, um <div> que nunca recebe foco) usam
- * :focus-within:not(:focus) para acender com o filho focado, com ou sem
- * teclado. Cards onde o próprio elemento é o <a>/<button> focável (RadarCard,
- * not-found.tsx, error.tsx) usam :focus-visible, então um clique de mouse não
- * deixa o lift/outline colados — como antes de existirem links aninhados em
- * card. Vale enquanto esses cards não tiverem um link aninhado dentro deles.
+ * O card acende só com foco de teclado, no próprio elemento (cards que são um
+ * <a> ou <button>) ou num link dentro dele (RadarCard, índice do system
+ * design). Um clique de mouse não deixa o lift nem o outline colados.
  */
 .interactive-card:hover,
 .interactive-card:focus-visible,
-.interactive-card:focus-within:not(:focus) {
+.interactive-card:has(:focus-visible) {
   background: var(--site-card-hover);
   border-color: var(--site-border);
   box-shadow: var(--site-card-shadow);
@@ -602,7 +598,7 @@ html.light[data-palette='teal'] {
 }
 
 .interactive-card:focus-visible,
-.interactive-card:focus-within:not(:focus) {
+.interactive-card:has(:focus-visible) {
   outline: 2px solid color-mix(in srgb, var(--site-primary) 60%, transparent);
   outline-offset: 3px;
 }
@@ -768,16 +764,10 @@ html.light[data-palette='teal'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /*
-   * :not(:focus) conta a especificidade de :focus (0,3,0), maior que
-   * :focus-within puro (0,2,0) — por isso esta regra precisa repetir o
-   * mesmo par de seletores do lift em vez de só :focus-within, senão ela
-   * perde a disputa de especificidade e o transform volta a acontecer.
-   */
   .interactive-card,
   .interactive-card:hover,
   .interactive-card:focus-visible,
-  .interactive-card:focus-within:not(:focus),
+  .interactive-card:has(:focus-visible),
   .interactive-row,
   .interactive-row:hover,
   .interactive-row:focus-within {
