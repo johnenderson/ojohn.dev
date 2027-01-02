@@ -45,7 +45,7 @@ const Shape = ({ kind }: { kind: number }) => {
 };
 
 export const DiagramLegend = () => (
-  <figure className="sd-sim my-6 flex flex-col gap-3">
+  <figure className="sd-sim my-6 flex flex-col gap-3 rounded-md border border-site-border-muted bg-site-card p-4">
     <ul className="m-0 flex list-none flex-wrap gap-3 p-0 text-sm">
       {SHAPES.map(([name, detail], kind) => (
         <li key={name} className="m-0 flex flex-col items-center">
