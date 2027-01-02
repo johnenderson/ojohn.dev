@@ -1475,9 +1475,19 @@ p.no-margin-top {
   margin-top: 0;
 }
 
+/* Largura única do site: conteúdo, navbar e rodapé usam o mesmo valor, para
+   as bordas ficarem no mesmo lugar em todas as páginas. */
+:root {
+  --site-width: 80rem;
+}
+
+.site-width {
+  max-width: var(--site-width);
+}
+
 .content {
   width: 100%;
-  max-width: 1024px; /* matches navbar and footer max-w-5xl */
+  max-width: var(--site-width);
   flex: 1;
   font-size: var(--prose-font-size, 18px);
   padding-left: 1.5rem;
@@ -1493,6 +1503,26 @@ p.no-margin-top {
   margin-bottom: 0;
 }
 
+/* Coluna de leitura em `em`, para acompanhar o tamanho de fonte escolhido nas
+   preferências: perto de 75 caracteres por linha. */
+.article-column {
+  max-width: 44em;
+}
+
+/* Páginas de texto corrido fora do blog: só o texto é limitado, os blocos
+   continuam usando a largura toda. */
+.prose-measure :is(p, li) {
+  max-width: 44em;
+}
+
+/* Em telas largas o artigo cresce um ponto acima da preferência, em vez de só
+   ganhar margem. */
+@media (min-width: 1280px) {
+  .content.article-content {
+    font-size: calc(var(--prose-font-size, 18px) + 1px);
+  }
+}
+
 @media (min-width: 768px) {
   .content {
     padding-top: calc(5rem + 2.75rem);
@@ -1504,14 +1534,18 @@ p.no-margin-top {
   }
 }
 
-/* O espaço lateral só sai quando a tela já sobra em volta da coluna de 1024px
-   (64rem + 1.5rem de cada lado). Com o corte em 1024px, entre 1024px e ~1072px
-   o conteúdo encostava na borda. O navbar e o rodapé usam o mesmo corte
-   (min-[67rem]:px-0). */
+/* O espaço lateral só sai quando a tela já sobra em volta da coluna de 80rem
+   (mais 1.5rem de cada lado). Antes disso o conteúdo encostaria na borda.
+   Navbar e rodapé usam o mesmo corte. */
 @media (min-width: 67rem) {
   .content {
     padding-left: 0;
     padding-right: 0;
+  }
+
+  .content,
+  .site-width {
+    max-width: min(var(--site-width), 100% - 3rem);
   }
 }
 
@@ -1934,13 +1968,6 @@ html.light .article-hero::after {
 .article-body .code-block-title {
   font-family: var(--font-geist-mono), 'Geist Mono', monospace;
   font-weight: 500;
-}
-
-/* /system-design: com o TOC ao lado, a seção fica mais larga que .content. */
-@media (min-width: 1280px) {
-  .content.sd-shell {
-    max-width: min(80rem, 100% - 3rem);
-  }
 }
 
 /* Ficha sem TOC: os blocos ocupam a largura livre, o texto continua curto. */

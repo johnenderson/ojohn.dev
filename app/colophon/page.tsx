@@ -464,7 +464,7 @@ export default function ColophonPage() {
     <PageWrapper>
       <main id="main">
         <div className="content">
-          <div className="flex max-w-5xl flex-col items-start">
+          <div className="prose-measure flex w-full flex-col items-start">
             <PageTitle title={COLOPHON_TITLE} subtitle={COLOPHON_DESCRIPTION} />
             <p className="-mt-2 mb-12 text-pretty leading-relaxed text-site-body-muted">
               Nos livros, o colofão é a nota no fim que conta a fonte, o papel e

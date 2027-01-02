@@ -35,7 +35,7 @@ export default function Page() {
         subtitle="Fichas de consulta: fundamentos, método e blocos de construção de sistemas."
       />
 
-      <p className="text-site-body">
+      <p className="max-w-[44rem] text-site-body">
         Aprenda system design do jeito que as entrevistas e as quedas em
         produção ensinam. Comece com um servidor, acrescente cada componente só
         quando um número obrigar e defenda cada escolha com uma estimativa. Cada

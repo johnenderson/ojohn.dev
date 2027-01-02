@@ -16,7 +16,7 @@ export default function Layout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <PageWrapper>
-      <div className="content sd-shell">
+      <div className="content">
         <div className="lg:flex lg:items-start lg:gap-10">
           <Sidebar topics={SIDEBAR_TOPICS} />
           <main id="main" className="min-w-0 flex-1">

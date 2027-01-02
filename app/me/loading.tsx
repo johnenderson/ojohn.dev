@@ -10,7 +10,7 @@ export default function Loading() {
       <Navbar />
       <main id="main">
         <div className="content">
-          <div className="flex max-w-5xl flex-col items-start gap-14">
+          <div className="flex w-full flex-col items-start gap-14">
             <div className="grid w-full gap-8 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-12">
               <div className="mt-10 flex flex-col gap-4">
                 <Skeleton className="h-11 w-48" />

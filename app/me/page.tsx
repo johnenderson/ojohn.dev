@@ -396,7 +396,7 @@ export default async function Page() {
     <PageWrapper>
       <main id="main">
         <div className="content">
-          <div className="flex max-w-5xl flex-col items-start gap-14">
+          <div className="flex w-full flex-col items-start gap-14">
             <div className="grid w-full gap-8 md:grid-cols-[minmax(0,1fr)_18rem] md:gap-12">
               <div>
                 <PageTitle

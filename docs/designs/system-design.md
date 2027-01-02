@@ -176,10 +176,10 @@ src/features/system-design/
 - O TOC é o `TableOfContents` dos artigos, com duas opções novas: o rótulo
   ("Nesta ficha") e o ponto de corte. O padrão continua igual para o blog. Ele
   recebe `key` com o slug, porque só lê os títulos ao montar.
-- A partir de 1280px a seção passa a ter até 80rem, com margem de 1,5rem de cada
-  lado, e mostra o TOC ao lado. Abaixo disso, o TOC é um bloco recolhível. A
-  regra usa a classe própria `.sd-shell` em `styles/globals.css`, porque `.content` vence
-  as classes de largura do Tailwind.
+- A seção usa a largura do site (`--site-width`, 80rem, em
+  `styles/globals.css`), a mesma da navbar, do rodapé e das outras páginas. A
+  partir de 1280px o TOC fica ao lado; abaixo disso, é um bloco recolhível. O
+  texto corrido é limitado à parte.
 - As fichas e o índice não têm rodapé de crédito próprio: o crédito, o link
   para a fonte, a licença e o aviso de adaptação ficam no `/colophon` (linkado
   no rodapé do site) e no `NOTICE.md`, que lista as mudanças.

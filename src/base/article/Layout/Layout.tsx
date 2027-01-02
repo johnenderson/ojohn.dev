@@ -53,10 +53,10 @@ export const Layout: FC<PropsWithChildren<LayoutPropTypes>> = ({
     <AnimationLayout>
       <div className="content article-content">
         <div className="flex w-full flex-col py-8 md:py-10">
-          <div className="flex w-full items-start justify-between gap-8 pt-8 md:pb-4 xl:gap-10">
+          <div className="flex w-full items-start justify-between gap-8 pt-8 md:pb-4 xl:gap-16">
             <main
               id="main"
-              className="flex w-full min-w-0 max-w-[44rem] flex-1 flex-col gap-12"
+              className="article-column flex w-full min-w-0 flex-1 flex-col gap-12"
             >
               <article
                 className="post"
