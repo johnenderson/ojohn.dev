@@ -1,0 +1,55 @@
+Um load balancer recebe todas as requisições em um endereço público e encaminha cada uma para um servidor saudável atrás dele. Ele dá escala horizontal (adicionar servidores) e failover (parar de mandar tráfego para um servidor que falha no health check).
+
+<VideoPlayer name="lb" />
+
+## Camada 4 ou camada 7
+
+Balanceadores de **camada 4** roteiam conexões TCP ou UDP por IP e porta. Muito rápidos e independentes de protocolo, mas não enxergam URLs nem cabeçalhos.
+
+Balanceadores de **camada 7** falam HTTP. Eles mandam `/api` e `/images` para pools diferentes, terminam o TLS e repetem requisições seguras. Exemplos: NGINX, Envoy, HAProxy, AWS ALB.
+
+## Mantendo confiável
+
+**Health checks** chamam um endpoint como `/healthz` a cada poucos segundos e tiram de rotação os servidores que falham.
+
+O balanceador não pode virar o novo ponto único de falha. Use um par ativo e reserva que compartilha um IP flutuante, ou vários balanceadores atrás do DNS.
+
+| Algoritmo                 | Como escolhe                                   | Bom para                                             | Cuidado com                                                                          |
+| ------------------------- | ---------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| **Round robin**           | O próximo servidor, em ordem                   | Servidores iguais, requisições curtas e uniformes    | Ignora a carga, então servidores lentos acumulam trabalho                            |
+| **Round robin ponderado** | Round robin, e servidores maiores têm mais vez | Hardware misto                                       | Os pesos são fixos                                                                   |
+| **Menos conexões**        | O servidor com menos requisições abertas       | Requisições longas ou desiguais: uploads, WebSockets | Os nós do balanceador precisam compartilhar as contagens                             |
+| **Power of two choices**  | Sorteia dois e usa o menos carregado           | Frotas grandes com muitos balanceadores              | Quase ótimo, raramente é problema                                                    |
+| **Hash de IP ou chave**   | O mesmo cliente ou chave cai no mesmo servidor | Caches, sessões fixas                                | Chaves concentradas; use consistent hashing para redimensionar movendo poucas chaves |
+
+## No quadro
+
+O simulador abaixo, desenhado como você faria numa entrevista: quatro servidores, duas requisições novas por tick e o servidor C três vezes mais lento que os outros.
+
+### 1. Round robin
+
+**Diga:** o round robin reparte requisições, não trabalho, então um servidor lento junta uma fila.
+
+<Drawing id="lb-rr" caption="Round robin" />
+
+1. Chegam duas requisições a cada tick. O balanceador as entrega a A, B, C e D em sequência, uma em cada quatro para cada.
+2. A, B e D terminam as suas na velocidade normal e ficam com cerca de 3 requisições abertas.
+3. C leva três vezes mais por requisição, mas continua recebendo uma em cada quatro, então fica com cerca de 9.
+4. Todo usuário que cai em C espera atrás dessa fila.
+
+**A pegadinha:** o round robin só funciona quando os servidores e as requisições são parecidos. Use pesos para servidores maiores e não o use para requisições longas ou desiguais, como uploads ou WebSockets.
+
+### 2. Menos conexões
+
+**Diga:** mande cada requisição nova para o servidor com menos requisições abertas.
+
+<Drawing id="lb-least" caption="Menos conexões" />
+
+1. O balanceador conta as requisições abertas por servidor: aqui A 3, B 3, C 4 e D 3.
+2. Uma requisição nova vai para um dos que têm menos, A na figura.
+3. C segura as requisições por mais tempo, então a contagem dele fica alta e ele recebe cerca de 1 em cada 8 requisições novas, não 1 em cada 4.
+4. Todos os servidores ficam perto de 3 requisições abertas, sem pesos para ajustar.
+
+**A pegadinha:** com vários nós de balanceador, cada um vê só as próprias contagens. Compartilhe-as, ou use o power of two choices: sorteie dois servidores e mande para o menos ocupado.
+
+<LoadBalancerSim />

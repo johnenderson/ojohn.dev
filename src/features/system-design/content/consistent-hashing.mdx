@@ -1,0 +1,40 @@
+Quando os dados são espalhados por N servidores, você precisa de uma regra que ligue cada chave a um servidor. A regra óbvia, `hash(key) mod N`, remapeia quase todas as chaves quando N muda. Para um cluster de cache, isso significa uma enxurrada repentina de misses; para um banco de dados, uma migração enorme.
+
+## O anel
+
+Faça o hash dos servidores e das chaves no mesmo círculo de valores. Uma chave pertence ao primeiro servidor encontrado no sentido horário. Adicionar um servidor só tira chaves de um vizinho; remover um entrega as chaves dele ao próximo. Em média, só 1/N das chaves se movem.
+
+## Nós virtuais
+
+Com uma posição por servidor, os arcos ficam desiguais, e alguns servidores ficam com muito mais chaves. Dê a cada servidor muitas posições (nós virtuais) e a carga se equilibra; quando um servidor sai, as chaves dele se espalham por todos os outros. Usado por Dynamo, Cassandra, Riak e a maioria dos caches com sharding.
+
+## No quadro
+
+O simulador abaixo, desenhado como você faria numa entrevista: as suas 48 chaves nos servidores A, B e C, e depois a entrada do servidor D, primeiro com uma posição por servidor e depois com 64.
+
+### 1. Adicionar um servidor ao anel
+
+**Diga:** uma chave vai para o próximo servidor no sentido horário, então um servidor novo só pega o arco logo antes dele.
+
+<Drawing id="ring-add" caption="Adicionar um servidor ao anel" />
+
+1. Faça o hash dos servidores e das 48 chaves no mesmo círculo. Cada chave pertence ao próximo servidor no sentido horário.
+2. Com uma posição cada, os arcos ficam desiguais: A fica com 17 chaves, B com 7 e C com 24.
+3. D entra logo depois de A. Só as chaves no arco entre A e D se movem: 2 de 48, ambas de C.
+4. Com hash mod N, passar de 3 para 4 servidores moveria 36 das 48 chaves.
+
+**A pegadinha:** uma posição por servidor gera arcos desiguais, então B guarda 7 chaves enquanto C guarda 24, e o servidor novo tira todas as chaves dele de um único vizinho.
+
+### 2. Nós virtuais
+
+**Diga:** dê a cada servidor muitas posições no anel, e a carga se equilibra.
+
+<Drawing id="ring-virtual" caption="Nós virtuais" />
+
+1. Cada servidor entra em 64 posições em vez de uma, então as chaves dele vêm de muitos arcos pequenos.
+2. As 48 chaves agora se dividem em A 18, B 13 e C 17, perto de 16 para cada.
+3. D entra com as próprias 64 posições e pega 10 chaves dos três servidores: 6 de C, 3 de A e 1 de B.
+
+**A pegadinha:** o anel agora tem 64 entradas por servidor para guardar e consultar, e todos os nós precisam concordar sobre ele. Sistemas reais também dão pesos pelo tamanho, com mais posições para o servidor maior.
+
+<RingSim />

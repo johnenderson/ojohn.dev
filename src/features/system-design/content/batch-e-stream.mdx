@@ -1,0 +1,63 @@
+Dados que chegam o dia inteiro podem ser processados de duas maneiras: juntar tudo e rodar um job sobre o conjunto depois, ou tratar cada evento quando ele chega. A maioria das empresas acaba fazendo as duas.
+
+Um job batch lê um conjunto de dados grande e encerrado, como os cliques de ontem, e produz resultados exatos horas depois. Um processador de stream lê eventos continuamente de um log como o Kafka e mantém os resultados atualizados em segundos, mas precisa decidir quando uma fatia de tempo está completa, e eventos atrasados tornam isso difícil.
+
+<Terms>
+
+- **Processamento batch** Rodar um job sobre um conjunto grande e delimitado de dados de uma vez, como todos os pedidos de ontem. Simples de raciocinar e fácil de rodar de novo; os resultados chegam tarde.
+- **Processamento de stream** Tratar eventos continuamente, conforme chegam, e manter contagens e agregados atualizados em segundos. Flink, Kafka Streams e Spark Structured Streaming são exemplos.
+- **Janela** Uma fatia de tempo em que um stream agrupa eventos, como a cada 10 segundos (tumbling) ou os últimos 5 minutos, andando a cada segundo (sliding).
+- **Watermark** A estimativa do stream de que não chegarão mais eventos anteriores a um dado horário, o que permite fechar uma janela. Eventos que chegam atrás do watermark estão atrasados.
+- **MapReduce** Um modelo batch em dois passos: o map transforma cada registro de entrada em pares chave-valor, o reduce combina todos os valores de uma chave. O framework espalha os dois passos por muitas máquinas; contar palavras é o exemplo clássico.
+- **ETL** Extrair, transformar, carregar: copiar dados dos sistemas de origem, limpar e remodelar, depois carregar num warehouse. No ELT, o dado bruto é carregado primeiro e transformado dentro do warehouse.
+- **Data pipeline** A cadeia de passos que leva o dado de onde é produzido para onde é usado, com agendamento, retries e uma verificação em cada passo.
+- **Data lake** Armazenamento de objetos barato que guarda dados brutos de todo tipo (eventos, logs, arquivos) em formatos abertos como Parquet, ganhando estrutura só na leitura.
+- **Data warehouse** Um banco para análise que guarda tabelas limpas e estruturadas por coluna, feito para varrer e somar bilhões de linhas. BigQuery, Snowflake e Redshift são exemplos.
+
+</Terms>
+
+## No quadro
+
+Batch e stream, desenhados como você faria numa entrevista: o MapReduce contando palavras, o job batch clássico, depois o minuto de cliques do simulador em janelas de 10 s com um clique que chega atrasado.
+
+### 1. MapReduce, à mão
+
+**Diga:** divida o trabalho para que cada máquina faça o mesmo job pequeno, depois junte os resultados por chave.
+
+<Drawing id="dataproc-mapreduce" caption="MapReduce, à mão" />
+
+1. Divida a entrada entre máquinas: uma linha por mapper aqui, milhares de arquivos na vida real.
+2. Map: transforme cada registro em pares chave-valor, um (palavra, 1) para cada palavra.
+3. Shuffle: mande todos os pares com a mesma chave para o mesmo reducer.
+4. Reduce: some os uns de cada chave: to 2, be 2, or 1, not 1.
+
+**A pegadinha:** nada sai até o último mapper terminar e o shuffle ter movido todos os pares, então a resposta é exata, mas tardia. Uma chave muito comum também faz de um reducer o lento.
+
+### 2. Janelas e um clique atrasado
+
+**Diga:** um stream precisa decidir quando uma fatia de tempo terminou, e alguns eventos chegam depois disso.
+
+<Drawing id="dataproc-window" caption="Janelas e um clique atrasado" />
+
+1. Agrupe os cliques pelo momento em que aconteceram em seis janelas de 10 s: 20 cliques em cada.
+2. A contagem de uma janela é final quando ela fecha. A de 10 a 20 s fecha aos 20 s.
+3. Um clique de 12,25 s se atrasa e chega aos 27 s. A janela dele já fechou, então o stream o descarta: 119.
+4. Permita 10 s de atraso e essa janela espera até os 30 s, então o clique é contado.
+
+**A pegadinha:** cada segundo de atraso permitido atrasa toda contagem final. O job batch vê os 120 porque espera o minuto inteiro, e é por isso que muitos projetos rodam os dois.
+
+<WindowSim />
+
+|                                      | Batch                                        | Stream                                                               |
+| ------------------------------------ | -------------------------------------------- | -------------------------------------------------------------------- |
+| **Os resultados chegam**             | Horas depois dos dados                       | Segundos depois de cada evento                                       |
+| **Dados atrasados ou fora de ordem** | Sem problema: está tudo lá quando o job roda | Precisa de janelas, watermarks e uma regra para eventos atrasados    |
+| **Corrigir um bug**                  | Rode o job de novo                           | Reprocesse o log de um offset anterior, ou rode um job batch ao lado |
+| **Ferramentas típicas**              | Spark, MapReduce, SQL no warehouse           | Flink, Kafka Streams, Spark Structured Streaming                     |
+| **Bom para**                         | Relatórios, faturamento, dados de treino     | Checagem de fraude, dashboards ao vivo, alertas                      |
+
+## Na entrevista
+
+- Pergunte quão atual a resposta precisa ser. Relatórios diários pedem batch; checagem de fraude e contadores ao vivo pedem stream.
+- Muitos projetos usam os dois: um stream para números rápidos que podem estar um pouco errados, e um batch noturno sobre os eventos brutos guardados para os exatos.
+- Se escolher stream, diga como trata eventos atrasados e duplicados: janelas pelo horário do evento, um watermark, atraso permitido e escritas idempotentes.

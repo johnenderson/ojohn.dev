@@ -583,17 +583,13 @@ html.light[data-palette='teal'] {
 }
 
 /*
- * Mesma lógica do .article-card-glass acima: cards com link aninhado (os do
- * ArticleListItem, um <div> que nunca recebe foco) usam
- * :focus-within:not(:focus) para acender com o filho focado, com ou sem
- * teclado. Cards onde o próprio elemento é o <a>/<button> focável (RadarCard,
- * not-found.tsx, error.tsx) usam :focus-visible, então um clique de mouse não
- * deixa o lift/outline colados — como antes de existirem links aninhados em
- * card. Vale enquanto esses cards não tiverem um link aninhado dentro deles.
+ * O card acende só com foco de teclado, no próprio elemento (cards que são um
+ * <a> ou <button>) ou num link dentro dele (RadarCard, índice do system
+ * design). Um clique de mouse não deixa o lift nem o outline colados.
  */
 .interactive-card:hover,
 .interactive-card:focus-visible,
-.interactive-card:focus-within:not(:focus) {
+.interactive-card:has(:focus-visible) {
   background: var(--site-card-hover);
   border-color: var(--site-border);
   box-shadow: var(--site-card-shadow);
@@ -602,7 +598,7 @@ html.light[data-palette='teal'] {
 }
 
 .interactive-card:focus-visible,
-.interactive-card:focus-within:not(:focus) {
+.interactive-card:has(:focus-visible) {
   outline: 2px solid color-mix(in srgb, var(--site-primary) 60%, transparent);
   outline-offset: 3px;
 }
@@ -768,16 +764,10 @@ html.light[data-palette='teal'] {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  /*
-   * :not(:focus) conta a especificidade de :focus (0,3,0), maior que
-   * :focus-within puro (0,2,0) — por isso esta regra precisa repetir o
-   * mesmo par de seletores do lift em vez de só :focus-within, senão ela
-   * perde a disputa de especificidade e o transform volta a acontecer.
-   */
   .interactive-card,
   .interactive-card:hover,
   .interactive-card:focus-visible,
-  .interactive-card:focus-within:not(:focus),
+  .interactive-card:has(:focus-visible),
   .interactive-row,
   .interactive-row:hover,
   .interactive-row:focus-within {
@@ -1089,15 +1079,15 @@ article h3:hover .heading-anchor,
  * `--prose-font-size`. Com `rem` o texto ficava preso ao root e o seletor de
  * tamanho de fonte das preferências não tinha efeito nos artigos.
  */
-article.post p:not(header *),
-article.post li:not(header *) {
+article.post p:not(header *, .sd-sim *),
+article.post li:not(header *, .sd-sim *) {
   color: var(--site-body);
   font-weight: 400;
   font-size: 1em;
   line-height: 1.75;
 }
 
-article.post p:not(header *) {
+article.post p:not(header *, .sd-sim *) {
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
   text-align: left;
@@ -1105,27 +1095,27 @@ article.post p:not(header *) {
 }
 
 /* Restore list markers removed by Tailwind's preflight reset. */
-article.post ul:not(header *) {
+article.post ul:not(header *, .sd-sim *) {
   list-style: disc outside;
   margin-top: 1rem;
   margin-bottom: 1.25rem;
   padding-left: 1.5rem;
 }
 
-article.post ol:not(header *) {
+article.post ol:not(header *, .sd-sim *) {
   list-style: decimal outside;
   margin-top: 1rem;
   margin-bottom: 1.25rem;
   padding-left: 1.5rem;
 }
 
-article.post li:not(header *) {
+article.post li:not(header *, .sd-sim *) {
   margin-top: 0.35rem;
   margin-bottom: 0.35rem;
   padding-left: 0.25rem;
 }
 
-article.post li:not(header *)::marker {
+article.post li:not(header *, .sd-sim *)::marker {
   color: var(--site-primary);
 }
 
@@ -1475,9 +1465,19 @@ p.no-margin-top {
   margin-top: 0;
 }
 
+/* Largura única do site: conteúdo, navbar e rodapé usam o mesmo valor, para
+   as bordas ficarem no mesmo lugar em todas as páginas. */
+:root {
+  --site-width: 80rem;
+}
+
+.site-width {
+  max-width: var(--site-width);
+}
+
 .content {
   width: 100%;
-  max-width: 1024px; /* matches navbar and footer max-w-5xl */
+  max-width: var(--site-width);
   flex: 1;
   font-size: var(--prose-font-size, 18px);
   padding-left: 1.5rem;
@@ -1493,6 +1493,26 @@ p.no-margin-top {
   margin-bottom: 0;
 }
 
+/* Coluna de leitura em `em`, para acompanhar o tamanho de fonte escolhido nas
+   preferências: perto de 75 caracteres por linha. */
+.article-column {
+  max-width: 44em;
+}
+
+/* Páginas de texto corrido fora do blog: só o texto é limitado, os blocos
+   continuam usando a largura toda. */
+.prose-measure :is(p, li) {
+  max-width: 44em;
+}
+
+/* Em telas largas o artigo cresce um ponto acima da preferência, em vez de só
+   ganhar margem. */
+@media (min-width: 1280px) {
+  .content.article-content {
+    font-size: calc(var(--prose-font-size, 18px) + 1px);
+  }
+}
+
 @media (min-width: 768px) {
   .content {
     padding-top: calc(5rem + 2.75rem);
@@ -1504,14 +1524,18 @@ p.no-margin-top {
   }
 }
 
-/* O espaço lateral só sai quando a tela já sobra em volta da coluna de 1024px
-   (64rem + 1.5rem de cada lado). Com o corte em 1024px, entre 1024px e ~1072px
-   o conteúdo encostava na borda. O navbar e o rodapé usam o mesmo corte
-   (min-[67rem]:px-0). */
+/* O espaço lateral só sai quando a tela já sobra em volta da coluna de 80rem
+   (mais 1.5rem de cada lado). Antes disso o conteúdo encostaria na borda.
+   Navbar e rodapé usam o mesmo corte. */
 @media (min-width: 67rem) {
   .content {
     padding-left: 0;
     padding-right: 0;
+  }
+
+  .content,
+  .site-width {
+    max-width: min(var(--site-width), 100% - 3rem);
   }
 }
 
@@ -1934,4 +1958,387 @@ html.light .article-hero::after {
 .article-body .code-block-title {
   font-family: var(--font-geist-mono), 'Geist Mono', monospace;
   font-weight: 500;
+}
+
+/* Fichas em telas largas: os blocos ocupam a largura, o texto continua curto. */
+@media (min-width: 1280px) {
+  .sd-wide .article-body :is(p, ul, ol, h2, h3, blockquote):not(.sd-sim *),
+  .sd-wide .sd-sim :is(p, dd) {
+    max-width: 44rem;
+  }
+}
+
+/* Termos de uma ficha em cartões: um por coluna no celular, até três. */
+article.post .article-body .sd-terms ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 0.5rem;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+article.post .article-body .sd-terms li {
+  margin: 0;
+  border: 1px solid var(--site-border-muted);
+  border-radius: 0.375rem;
+  background: var(--site-card);
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+article.post .article-body .sd-terms li::before {
+  content: none;
+}
+
+article.post .article-body .sd-terms li > strong:first-child {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 1rem;
+  color: var(--site-foreground);
+}
+
+/* Quadro de cálculo: rótulo numa coluna, conta na outra. */
+article.post .article-body .sd-calc ul {
+  max-width: none;
+  margin: 0;
+  border: 1px solid var(--site-border-muted);
+  border-radius: 0.375rem;
+  background: var(--site-card);
+  padding: 0.75rem 1rem;
+  list-style: none;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+}
+
+article.post .article-body .sd-calc li {
+  position: relative;
+  margin: 0;
+  padding: 0.25rem 0 0.25rem 8rem;
+  line-height: 1.5rem;
+}
+
+article.post .article-body .sd-calc li::before {
+  content: none;
+}
+
+article.post .article-body .sd-calc li > strong:first-child {
+  position: absolute;
+  left: 0;
+  font-weight: 400;
+  color: var(--site-body-muted);
+}
+
+article.post .article-body .sd-calc em {
+  font-style: normal;
+  font-weight: 700;
+  color: var(--site-primary);
+}
+
+@media (max-width: 639px) {
+  article.post .article-body .sd-calc li {
+    padding-left: 0;
+  }
+
+  article.post .article-body .sd-calc li > strong:first-child {
+    position: static;
+    display: block;
+  }
+}
+
+/* Passos de um roteiro: número e minutos numa coluna, o passo na outra. */
+.sd-step {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0.5rem 0;
+  border: 1px solid var(--site-border-muted);
+  border-radius: 0.375rem;
+  background: var(--site-card);
+  padding: 1rem 1.25rem;
+}
+
+@media (min-width: 640px) {
+  .sd-step {
+    grid-template-columns: 4rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+.sd-step-hot {
+  border-color: var(--site-primary);
+}
+
+article.post .article-body .sd-step-mark {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.5rem;
+  color: var(--site-body-muted);
+}
+
+@media (min-width: 640px) {
+  article.post .article-body .sd-step-mark {
+    flex-direction: column;
+    gap: 0;
+  }
+}
+
+.sd-step-number {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--site-primary);
+}
+
+article.post .article-body .sd-step h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.5rem;
+}
+
+/* O passo já tem número próprio. */
+article.post .article-body .sd-step h2[id]::before {
+  content: none;
+}
+
+article.post .article-body .sd-step p:not(.sd-step-mark) {
+  margin: 0.375rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+article.post .article-body .sd-step blockquote {
+  margin: 0.75rem 0 0;
+  border-left-width: 2px;
+  padding: 0 0 0 0.75rem;
+}
+
+article.post .article-body .sd-step blockquote::before {
+  display: block;
+  content: 'Diga';
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--site-body-muted);
+}
+
+article.post .article-body .sd-step blockquote p {
+  margin: 0;
+}
+
+/* Números de consulta em quadros, separados por linhas finas. */
+article.post .article-body .sd-figures ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--site-border-muted);
+  border-radius: 0.375rem;
+  background: var(--site-border-muted);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  article.post .article-body .sd-figures ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+article.post .article-body .sd-figures li {
+  margin: 0;
+  background: var(--site-card);
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  color: var(--site-foreground);
+}
+
+article.post .article-body .sd-figures li::before {
+  content: none;
+}
+
+article.post .article-body .sd-figures li > strong:first-child {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--site-body-muted);
+}
+
+/* Desenhos de /system-design: traço (s*), texto (t*) e ponto (d*) por cor.
+   O sufixo l marca o traço claro. */
+.sd-drawing,
+.sd-sim {
+  --sd-b: #4c9be8;
+  --sd-g: #3fae74;
+  --sd-r: #e5676b;
+  --sd-o: #d99a2b;
+  --sd-p: #a78bfa;
+  --sd-t: #2dd4bf;
+}
+figure.sd-drawing {
+  border: 1px solid var(--site-border-muted);
+  border-radius: 0.5rem;
+  background: var(--site-card);
+  padding: 1rem;
+}
+.sd-drawing svg {
+  width: 100%;
+  min-width: 30rem;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+article.post .article-body .sd-drawing p {
+  margin: 0.25rem 0 0;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* Desenho com versão em pé (<id>.narrow.svg) para telas estreitas. */
+.sd-drawing .sd-narrow svg {
+  max-width: 22rem;
+  min-width: 0;
+  margin-inline: auto;
+}
+
+@media (min-width: 640px) {
+  .article-body table.sd-table {
+    display: table;
+    width: 100%;
+    margin-inline: 0;
+  }
+}
+
+@media (max-width: 639px) {
+  .article-body table.sd-table {
+    margin-inline: 0;
+  }
+
+  .article-body table.sd-stack,
+  .sd-stack :is(tbody, tr, td) {
+    display: block;
+    width: 100%;
+  }
+
+  /* O cabeçalho sai da vista, mas continua para leitores de tela. */
+  .sd-stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .sd-stack tr {
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--site-border-muted);
+    border-radius: 0.5rem;
+    padding: 0.5rem 0;
+  }
+
+  .sd-stack td {
+    border: 0;
+    padding: 0.25rem 0.75rem;
+  }
+
+  .sd-stack td:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.75rem;
+    color: var(--site-body-muted);
+  }
+}
+.sd-drawing path {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.sd-drawing .sk {
+  stroke: var(--site-foreground);
+}
+.sd-drawing .sm {
+  stroke: var(--site-body-muted);
+}
+.sd-drawing :is(.sb, .sbl) {
+  stroke: var(--sd-b);
+}
+.sd-drawing :is(.sg, .sgl) {
+  stroke: var(--sd-g);
+}
+.sd-drawing :is(.sr, .srl) {
+  stroke: var(--sd-r);
+}
+.sd-drawing :is(.so, .sol) {
+  stroke: var(--sd-o);
+}
+.sd-drawing :is(.sbl, .sgl, .srl, .sol) {
+  opacity: 0.45;
+}
+.sd-drawing .tk,
+.sd-drawing .dk {
+  fill: var(--site-foreground);
+}
+.sd-drawing .tm {
+  fill: var(--site-body-muted);
+}
+.sd-drawing .tb,
+.sd-drawing .db {
+  fill: var(--sd-b);
+}
+.sd-drawing .tg,
+.sd-drawing .dg {
+  fill: var(--sd-g);
+}
+.sd-drawing .tr,
+.sd-drawing .dr {
+  fill: var(--sd-r);
+}
+.sd-drawing .to,
+.sd-drawing .do {
+  fill: var(--sd-o);
+}
+
+/* Simulações e animações de /system-design. */
+html.light :is(.sd-drawing, .sd-sim) {
+  --sd-b: #1d66b0;
+  --sd-g: #1f7a4d;
+  --sd-r: #b4353b;
+  --sd-o: #8a5d0a;
+  --sd-p: #6d4fd1;
+  --sd-t: #0f766e;
+}
+.sd-sim {
+  accent-color: var(--site-primary);
+  color-scheme: dark;
+}
+html.light .sd-sim {
+  color-scheme: light;
+}
+.sd-sim :is(select, input:not([type='checkbox'], [type='range']), textarea) {
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--site-border);
+  border-radius: 0.375rem;
+  background: var(--site-background);
+  color: var(--site-foreground);
+}
+.sd-sim input[type='range'] {
+  min-height: 1.5rem;
+}
+.sd-sim :focus-visible {
+  outline: 2px solid var(--site-primary);
+  outline-offset: 2px;
 }

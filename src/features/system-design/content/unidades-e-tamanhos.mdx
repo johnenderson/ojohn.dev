@@ -1,0 +1,35 @@
+A maioria dos erros de estimativa são erros de unidade: bits por bytes, ou mil por 1.024. Estes são os números que vale saber de cor.
+
+<Terms>
+
+- **Bit e byte** Um byte são 8 bits. Velocidade de rede é dada em bits (Mbps) e tamanho de arquivo em bytes (MB), então divida por 8.
+- **KB e KiB** KB são 1.000 bytes; KiB, 1.024. Em estimativas, a diferença de 2,4% não importa; em tamanhos de disco, ela se acumula.
+- **Throughput na prática** A sobrecarga de protocolo e o congestionamento costumam deixar de 70 a 90% da taxa do link para os seus dados.
+
+</Terms>
+
+## Potências de dois
+
+| Potência       | Valor                   | Para lembrar                  |
+| -------------- | ----------------------- | ----------------------------- |
+| 2<sup>10</sup> | 1.024                   | cerca de mil (KiB)            |
+| 2<sup>16</sup> | 65.536                  | portas, IDs de 16 bits        |
+| 2<sup>20</sup> | ≈ 1,05 milhão           | cerca de um milhão (MiB)      |
+| 2<sup>30</sup> | ≈ 1,07 bilhão           | cerca de um bilhão (GiB)      |
+| 2<sup>32</sup> | ≈ 4,3 bilhões           | todos os IPv4, IDs de 32 bits |
+| 2<sup>40</sup> | ≈ 1,1 trilhão           | cerca de um trilhão (TiB)     |
+| 2<sup>64</sup> | ≈ 1,8 × 10<sup>19</sup> | IDs de 64 bits não acabam     |
+
+## Tamanhos para lembrar
+
+| Coisa                            | Tamanho   |
+| -------------------------------- | --------- |
+| Caractere ASCII                  | 1 B       |
+| Inteiro ou timestamp             | 4 ou 8 B  |
+| UUID                             | 16 B      |
+| Post curto com metadados         | ≈ 1 KB    |
+| Foto de celular, comprimida      | 2 a 5 MB  |
+| 1 minuto de vídeo 1080p a 5 Mbps | ≈ 37,5 MB |
+| 1 hora de vídeo 4K a 15 Mbps     | ≈ 6,8 GB  |
+
+<TransferSim />

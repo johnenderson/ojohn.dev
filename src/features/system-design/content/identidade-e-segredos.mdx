@@ -1,0 +1,59 @@
+Toda requisição responde a três perguntas: quem é, o que pode fazer e como o serviço prova a própria identidade às coisas que ele chama. Erre nelas e nada mais no design importa.
+
+A autenticação prova quem alguém é; a autorização decide o que essa pessoa pode fazer. Numa empresa com muitos apps, as pessoas entram uma vez num provedor de identidade, e todos os apps confiam no token que ele emite. Serviços também têm identidade: as senhas de banco e as API keys que eles usam são segredos, e precisam de uma casa mais segura que o código.
+
+<Terms>
+
+- **Controle de acesso baseado em papéis (RBAC)** As permissões são dadas a papéis (viewer, editor, admin), e as pessoas recebem papéis, nunca permissões diretamente. Colocar alguém num time é uma mudança de papel, e uma auditoria pergunta “quem tem este papel?”.
+- **Menor privilégio** Dê a cada pessoa e serviço o menor conjunto de permissões que permite fazer o trabalho, por não mais tempo que o necessário. Uma chave vazada então causa pouco dano.
+- **Single sign on (SSO)** Entrar uma vez num provedor de identidade central e ser aceito em todos os apps conectados sem digitar a senha de novo. Construído sobre SAML ou OpenID Connect.
+- **Provedor de identidade** O serviço que conhece os usuários, verifica senhas e segundos fatores e emite tokens assinados em que os apps confiam. Okta, Entra ID e Google Workspace são exemplos.
+- **Gestão de segredos** Manter credenciais como API keys e senhas de banco fora do código, num cofre que as criptografa, controla quem lê cada uma, registra cada leitura e as rotaciona. HashiCorp Vault e AWS Secrets Manager são exemplos.
+
+</Terms>
+
+## No quadro
+
+Os dois simuladores abaixo, desenhados como você os faria numa entrevista: Omar, Sara e Lin com os seus papéis, depois os seis passos de entrar uma vez para dois apps.
+
+### 1. Pessoas, papéis, permissões
+
+**Diga:** dê permissões a papéis e papéis a pessoas, para que uma mudança seja uma linha.
+
+<Drawing id="access-rbac" caption="Pessoas, papéis, permissões" />
+
+1. Dê permissões aos papéis: um viewer lê, um editor também edita, um admin também apaga e gerencia usuários.
+2. Dê papéis às pessoas, nunca permissões: Omar é viewer, Sara é editor, Lin é admin.
+3. Para verificar uma requisição, siga as linhas. Sara tenta apagar, editores não podem, então é negado.
+4. Omar entra nos editores: uma linha muda, e agora ele pode editar.
+
+**A pegadinha:** papéis não conseguem dizer “só o autor pode editar o próprio rascunho”. Isso precisa de uma regra sobre atributos, verificada no serviço, perto do dado.
+
+### 2. Entrar uma vez
+
+**Diga:** as pessoas entram em um lugar, e todos os apps confiam no token que ele assina.
+
+<Drawing id="access-sso" caption="Entrar uma vez" />
+
+1. Você abre a wiki. Ela não tem sessão sua, então manda você ao provedor de identidade.
+2. O provedor de identidade pede a sua senha e um segundo fator, a única vez em que você os digita.
+3. Ele manda você de volta com um token assinado: quem você é e os seus grupos. A wiki o verifica e mapeia os grupos para papéis.
+4. Depois, o sistema de tickets também manda você para lá. O provedor de identidade te conhece e devolve um token na hora, sem senha.
+
+**A pegadinha:** o provedor de identidade agora é a porta da frente de todos os apps. Ele precisa ficar no ar, e uma sessão roubada ali abre tudo, então mantenha os tokens com vida curta.
+
+<RbacSim />
+
+<SsoSim />
+
+| Onde os segredos ficam    | Rotação                                                                          | Auditoria                                                  | Veredito                                        |
+| ------------------------- | -------------------------------------------------------------------------------- | ---------------------------------------------------------- | ----------------------------------------------- |
+| **No código**             | Uma mudança de código e um deploy; cópias antigas ficam no histórico para sempre | Nenhuma: quem tem o repositório tem os segredos            | Nunca                                           |
+| **Variáveis de ambiente** | Redeploy ou restart a cada mudança                                               | Pouca: aparecem em listas de processos, crash dumps e logs | Serve para começar, não para chaves de produção |
+| **Um gestor de segredos** | Automática, até por requisição com credenciais de vida curta                     | Cada leitura é registrada com quem e quando                | O padrão para produção                          |
+
+## Na entrevista
+
+- Separe a autenticação (no gateway, com tokens de um provedor de identidade) da autorização (em cada serviço, perto do dado que ela protege).
+- Use papéis para o caso comum e diga onde eles não bastam, por exemplo “só o autor pode editar o próprio rascunho”, que precisa de uma regra sobre atributos.
+- Diga onde cada credencial fica, quem pode lê-la e como é rotacionada. Serviços provam a identidade com tokens de vida curta ou mutual TLS, não com senhas compartilhadas.

@@ -1,0 +1,63 @@
+Uma entrevista de system design é uma conversa sobre trade-offs contra o relógio. Os mesmos cinco movimentos funcionam para qualquer enunciado deste guia, e cada estudo de caso da parte V os segue em ordem.
+
+<Timeline />
+
+Quem vai mal costuma gastar 25 minutos desenhando caixas no passo 3 e nunca chega ao aprofundamento, que é de onde vem a maior parte do sinal de senioridade.
+
+<Step n="1" minutes="5">
+
+## Esclarecer os requisitos
+
+Combine usuários, funcionalidades, escala e o que mais importa. Saia com 3 a 5 requisitos funcionais e 3 a 5 não funcionais anotados.
+
+> “É mais leitura ou mais escrita? Alguns segundos de dado desatualizado são aceitáveis?”
+
+</Step>
+
+<Step n="2" minutes="5">
+
+## Estimar
+
+QPS, QPS de pico, armazenamento e banda, arredondados sem dó. O que você quer é a ordem de grandeza que decide o desenho.
+
+> “35 mil leituras por segundo é mais do que um banco deve aguentar, então precisamos de um cache.”
+
+</Step>
+
+<Step n="3" minutes="15">
+
+## Desenho geral
+
+API, modelo de dados e um diagrama do caminho da requisição. Faça quem entrevista concordar antes de entrar em detalhe.
+
+> “Esse é o caminho feliz de ponta a ponta. Em que parte vamos nos aprofundar?”
+
+</Step>
+
+<Step n="4" minutes="15" hot>
+
+## Aprofundar
+
+Duas ou três partes difíceis: o caminho quente, o dado que cresce, a falha que dói. Mostre opções, escolha uma e diga o que ela custa.
+
+> “Fan-out por push quebra com celebridades, então eu mudaria essas contas para pull.”
+
+</Step>
+
+<Step n="5" minutes="5">
+
+## Fechar
+
+Recapitule, aponte os gargalos, o que você monitoraria e o que muda com 10× o tráfego.
+
+> “Com 10×, os workers de fan-out caem primeiro. Eu alertaria no atraso da fila.”
+
+</Step>
+
+## Os erros que mais custam
+
+- Desenhar caixas antes de os requisitos estarem combinados.
+- Citar um produto em vez da propriedade de que você precisa. Diga primeiro “um log durável, ordenado e reprocessável” e só depois “Kafka”.
+- Apresentar uma única opção. Quem entrevista quer a alternativa que você descartou e o motivo.
+- Ignorar falhas. Para cada caixa, saiba o que acontece quando ela morre ou uma chamada a ela estoura o tempo.
+- Desenhar para escala planetária quando os números dizem 50 requisições por segundo.

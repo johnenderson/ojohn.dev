@@ -1,0 +1,74 @@
+Toda dependência vai ficar lenta ou cair em algum momento. Um serviço tolerante a falhas percebe rápido, limita o quanto de si a falha consegue alcançar e continua fazendo as partes que ainda funcionam.
+
+A falha perigosa raramente é uma dependência fora do ar: essa responde com um erro em um milissegundo. É a dependência lenta. Cada requisição que espera por ela segura uma thread, as threads acabam, e requisições que nunca tocam na dependência lenta começam a fazer fila atrás delas. Muitas quedas que se espalham de um serviço para o outro começam exatamente assim.
+
+<Terms>
+
+- **Tolerância a falhas** Manter um serviço útil enquanto uma das suas partes falhou. Vem da redundância somada aos padrões abaixo.
+- **Timeout** O máximo que quem chama espera por uma resposta antes de desistir. Toda chamada de rede precisa de um, definido um pouco acima do p99 da dependência. Muitas bibliotecas cliente esperam para sempre por padrão.
+- **Orçamento de retry** Um teto para as repetições, como no máximo 10% de tráfego extra. Sem ele, uma dependência em dificuldade é soterrada por retries justamente quando precisa de menos carga.
+- **Bulkhead** Um conjunto separado e limitado de threads ou conexões para cada dependência, com o nome das paredes que impedem um compartimento alagado de afundar o navio. Uma dependência lenta pode encher o próprio conjunto, mas o de mais ninguém.
+- **Load shedding** Recusar trabalho novo de propósito, com um 503 rápido, quando o serviço já tem mais do que consegue terminar a tempo. Uma resposta que o cliente já desistiu de esperar é trabalho desperdiçado.
+- **Degradação graciosa** Servir uma versão menor da página quando uma parte falha: preços em cache, sem recomendações, “enviaremos seu recibo por e-mail”. A pessoa recebe algo útil em vez de uma página de erro.
+
+</Terms>
+
+## No quadro
+
+O mesmo servidor do simulador abaixo, com 40 threads e um provedor de pagamento que passa a levar 5 s, desenhado como você faria numa entrevista: primeiro o problema, depois as duas paredes que o contêm, depois a chave que interrompe as chamadas.
+
+### 1. Um provedor lento, todas as threads
+
+**Diga:** uma dependência lenta é pior que uma morta, porque segura threads de que outras requisições precisam.
+
+<Drawing id="faults-pool" caption="Um provedor lento, todas as threads" />
+
+1. Toda requisição ocupa uma thread: navegar por 100 ms, checkout por 100 ms mais a resposta do provedor.
+2. O provedor fica lento e leva 5 s, então cada checkout segura a thread por 5,1 s.
+3. 20 checkouts por segundo, de 5,1 s cada, pedem 102 threads. Há 40, e o checkout leva todas.
+4. A navegação espera atrás do checkout na única fila, que cresce até 720.
+
+**A pegadinha:** a navegação nunca chama o provedor, mas só 6,7% das requisições de navegação respondem em até 1 s. Uma única seta lenta derruba o servidor inteiro.
+
+### 2. Uma parede e um relógio
+
+**Diga:** dê a cada dependência o próprio conjunto limitado e pare de esperar num prazo.
+
+<Drawing id="faults-wall" caption="Uma parede e um relógio" />
+
+1. Bulkhead: o checkout pode usar no máximo 10 threads, e a navegação fica com as outras 30.
+2. A navegação só precisa de 2 delas (20 por segundo, 100 ms cada), então responde 100% em até 1 s.
+3. O checkout enche as suas 10 e daí em diante falha rápido: cerca de 2 por segundo passam, 10%.
+4. Timeout de 1 s: um checkout devolve a thread depois de no máximo 1,1 s, então nenhuma thread fica presa por 5 s.
+
+**A pegadinha:** a parede e o relógio salvam a navegação, não o checkout. Com timeout de 1 s e um provedor de 5 s, todo checkout falha, então decida o que o checkout diz ao usuário enquanto o provedor está lento.
+
+### 3. Circuit breaker
+
+**Diga:** quando as chamadas continuam falhando, pare de fazê-las por um tempo.
+
+<Drawing id="faults-breaker" caption="Circuit breaker" />
+
+1. Fechado: as chamadas passam, e o breaker conta as falhas.
+2. As falhas se acumulam: ele abre, e as chamadas falham na hora, sem tocar no provedor.
+3. Depois de um tempo de espera, ele fica meio aberto e deixa passar uma chamada de teste.
+4. O teste funciona: fechado de novo. Falha: aberto por mais um tempo de espera.
+
+**A pegadinha:** enquanto está aberto, ele também faz falhar chamadas que poderiam ter dado certo, então combine-o com um fallback e mantenha a espera curta.
+
+<ThreadPoolSim />
+
+| Padrão                  | O que ele impede                              | O que ele custa                                                                   |
+| ----------------------- | --------------------------------------------- | --------------------------------------------------------------------------------- |
+| **Timeout**             | Threads presas para sempre numa chamada       | Um erro rápido no lugar de um sucesso lento; escolha o valor a partir do p99      |
+| **Retry com backoff**   | Uma oscilação breve derrubar a requisição     | Carga extra; repita só chamadas idempotentes e limite os retries com um orçamento |
+| **Circuit breaker**     | Chamar uma dependência claramente fora        | Aberto, também faz falhar chamadas que poderiam ter dado certo                    |
+| **Bulkhead**            | Uma dependência usar todas as threads         | A capacidade reservada por dependência fica ociosa num dia bom                    |
+| **Load shedding**       | Uma fila tão longa que toda resposta atrasa   | Algumas requisições recebem 503 na hora                                           |
+| **Degradação graciosa** | A página inteira falhar por uma parte ausente | Um fallback para construir e testar em cada funcionalidade                        |
+
+## Na entrevista
+
+- Para cada seta do seu diagrama, diga o que acontece quando a caixa do outro lado está lenta, não só quando está fora do ar, e dê o nome do timeout.
+- Retries se multiplicam: três camadas em que cada uma tenta três vezes transformam uma chamada que falha em 27. Repita em uma camada só, com backoff, jitter e um orçamento.
+- Diga quais funcionalidades podem degradar e quais não podem. Um e-mail de recibo pode esperar; mostrar o saldo errado, não.

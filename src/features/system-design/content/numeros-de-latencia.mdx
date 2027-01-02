@@ -1,0 +1,11 @@
+Decisões de desenho saem de proporções. A memória é cerca de 160 vezes mais rápida que uma leitura aleatória em SSD, e uma requisição que cruza um oceano custa o mesmo tempo que um milhão de buscas na memória.
+
+<LatencySim />
+
+## O que tirar daí
+
+- **Evite chamadas tagarelas.** Uma ida e volta dentro do data center (cerca de 0,5 ms) custa o mesmo que 5.000 leituras de memória. Agrupe requisições e busque em lote.
+- **Mantenha o dado quente na memória.** É por isso que existem caches como o Redis.
+- **Leia em sequência.** Ler 1 MB em sequência do SSD sai mais barato que 4 leituras aleatórias de 4 KB somadas. Armazenamento em forma de log (Kafka, árvores LSM) explora isso.
+- **Ponha o dado perto das pessoas.** Cruzar um oceano custa cerca de 150 ms por ida e volta, e por isso existem CDNs e implantações em várias regiões.
+- **Comprima antes de enviar.** Comprimir 1 KB leva microssegundos; enviá-lo por uma WAN leva milissegundos.

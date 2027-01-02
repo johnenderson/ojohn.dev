@@ -1,0 +1,52 @@
+Quando uma partição de rede divide um sistema replicado, cada lado precisa escolher: recusar requisições que não consegue responder corretamente (consistência) ou responder com o que tem (disponibilidade). Partições acontecem em toda rede real, então a pergunta prática é de qual das duas você abre mão enquanto a partição dura.
+
+<VideoPlayer name="cap" />
+
+## Escolha consistência (CP) quando
+
+Uma resposta errada é pior que nenhuma resposta: saldo de conta, reserva de estoque, eleição de líder, nomes de usuário únicos. Exemplos: ZooKeeper, etcd, Spanner, um banco relacional com um único primário.
+
+## Escolha disponibilidade (AP) quando
+
+Uma resposta um pouco antiga serve e ficar fora do ar não serve: carrinho de compras, contagem de curtidas, feeds, DNS. Exemplos: Cassandra e DynamoDB nos modos padrão.
+
+O **PACELC** acrescenta o caso do dia a dia: mesmo sem partição, esperar as réplicas confirmarem (consistência) custa latência. A maior parte do ajuste acontece aqui, não durante as raras partições.
+
+## No quadro
+
+O simulador abaixo, desenhado como você faria numa entrevista: duas réplicas com x = 1, o cabo entre elas cortado, e então o Cliente A escreve e o Cliente B lê, uma vez em cada modo.
+
+### 1. CP: recusar
+
+**Diga:** durante uma partição, um sistema CP diz não em vez de deixar as réplicas discordarem.
+
+<Drawing id="cap-cp" caption="CP: recusar" />
+
+1. Os dois nós têm x = 1. O cabo entre eles é cortado.
+2. O Cliente A escreve x + 1. O Nó 1 não consegue copiar para o Nó 2, então rejeita a escrita.
+3. O Cliente B lê x. O Nó 2 não consegue confirmar que tem o último valor, então devolve um erro.
+
+**A pegadinha:** toda requisição que precisa dos dois lados falha até a rede voltar. Sistemas CP reais mantêm funcionando o lado que tem a maioria das réplicas, então dê a eles um número ímpar de réplicas.
+
+### 2. AP: responder mesmo assim
+
+**Diga:** durante uma partição, um sistema AP responde com o que tem e arruma depois.
+
+<Drawing id="cap-ap" caption="AP: responder mesmo assim" />
+
+1. O Cliente A escreve x + 1. O Nó 1 aceita sozinho: o Nó 1 tem x = 2, o Nó 2 ainda tem x = 1.
+2. O Cliente B lê x no Nó 2 e recebe 1: uma resposta, mas velha.
+3. A rede volta e o Nó 2 sincroniza para x = 2.
+
+**A pegadinha:** se clientes escreveram nos dois lados durante o corte, a volta tem duas versões para juntar. Last write wins descarta uma sem avisar, por isso carrinhos unem os itens e contadores somam as mudanças.
+
+<CapSim />
+
+## Modelos de consistência, do mais forte ao mais fraco
+
+| Modelo                       | Garantia                                                  | Exemplo de uso                                              |
+| ---------------------------- | --------------------------------------------------------- | ----------------------------------------------------------- |
+| **Forte (linearizável)**     | Toda leitura vê a última escrita concluída                | Pagamentos, locks, contadores que não podem ficar negativos |
+| **Ler as próprias escritas** | Você sempre vê as suas atualizações; outros podem atrasar | Editar o perfil, publicar um comentário                     |
+| **Leituras monotônicas**     | Você nunca vê o tempo voltar entre leituras               | Fixar um usuário em uma réplica                             |
+| **Eventual**                 | As réplicas convergem se as escritas pararem              | Contagem de curtidas, de visualizações, DNS                 |

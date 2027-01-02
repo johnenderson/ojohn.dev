@@ -1,0 +1,56 @@
+A maioria das quedas começa com uma mudança. Um deploy seguro assume que a versão nova pode estar quebrada e limita quantos usuários descobrem isso antes de ela ser desfeita.
+
+O objetivo são passos pequenos, observáveis e reversíveis: mandar para pouco tráfego, comparar com a versão antiga nas métricas que importam, depois ampliar ou voltar automaticamente. As estratégias abaixo diferem em quanto tráfego vê o código novo de uma vez e em quão rápido dá para desfazer.
+
+<Terms>
+
+- **Rolling deploy** Substituir as instâncias poucas por vez, cada uma passando no health check antes da próxima. Sem máquinas extras, mas versões antiga e nova atendem lado a lado por um tempo, e voltar significa rolar de novo.
+- **Deploy blue green** Dois ambientes completos: o blue atende os usuários enquanto o green recebe a versão nova e é testado. Então o load balancer troca todo o tráfego de uma vez, e trocar de volta é igualmente rápido.
+- **Canary release** Mandar uma parcela pequena do tráfego (1%, depois 5%, depois 25%) para a versão nova e comparar os erros e a latência dela com os da antiga antes de ir além.
+- **Feature flags** Chaves no código, lidas em tempo de execução, que ligam uma funcionalidade para alguns usuários ou para ninguém. O código pode ir para produção desligado e ser desativado em segundos, sem deploy.
+- **Rollback** Voltar para a última versão boa. Treine: um rollback que antes precisa desfazer uma migração de banco não é rápido.
+
+</Terms>
+
+## No quadro
+
+O simulador abaixo com as configurações iniciais, desenhado como você faria numa entrevista: a mesma versão 2 com bug entregue como canary e como blue green.
+
+### 1. Canary
+
+**Diga:** entregue a uma fatia pequena, compare com a versão antiga e amplie ou desfaça automaticamente.
+
+<Drawing id="dp-canary" caption="Canary" />
+
+1. A versão 2 falha em 10% das requisições. O plano de liberação é 1%, 5%, 25% e depois 100%, com 100.000 requisições por etapa.
+2. Em 1%, 1.000 requisições chegam à versão 2 e 100 batem no bug.
+3. A checagem permite 1,1%. 10% está acima, então a fatia do canary volta para a versão 1 em segundos, e as etapas seguintes nunca acontecem.
+
+**A pegadinha:** a checagem é só tão boa quanto a métrica. Um bug que aparece como dado errado, e não como erro ou latência, passa por todas as etapas.
+
+### 2. Blue green
+
+**Diga:** o blue green torna o desfazer instantâneo, não o estrago menor.
+
+<Drawing id="dp-bluegreen" caption="Blue green" />
+
+1. O blue roda a versão 1. O green recebe a versão 2 e é testado.
+2. O load balancer troca todo o tráfego para o green de uma vez: 100.000 requisições, e 10.000 batem no bug.
+3. Voltar para o blue leva segundos, mas todo mundo encontrou o bug antes de a checagem poder rodar.
+
+**A pegadinha:** precisa de um segundo ambiente completo, e as duas versões compartilham um banco. Uma mudança de schema tem que funcionar com as duas, então mude em etapas.
+
+<DeploySim />
+
+| Estratégia         | Usuários expostos primeiro                      | Rollback                               | Custo extra                                             |
+| ------------------ | ----------------------------------------------- | -------------------------------------- | ------------------------------------------------------- |
+| **Rolling deploy** | Uma parcela que cresce, instância por instância | Fazer deploy da versão antiga: minutos | Nenhum, mas versões misturadas por um tempo             |
+| **Blue green**     | Todos de uma vez                                | Trocar o tráfego de volta: segundos    | Um segundo ambiente completo                            |
+| **Canary**         | Uma fatia pequena primeiro                      | Mover a fatia de volta: segundos       | Boas métricas e comparação automatizada                 |
+| **Feature flag**   | Quem a flag escolher                            | Desligar a flag: segundos, sem deploy  | Código de flag para apagar depois; combinações a testar |
+
+## Na entrevista
+
+- Diga como uma release ruim é detectada e desfeita: um canary ou uma flag, as métricas comparadas e um rollback automático.
+- Separe fazer deploy de código de liberar funcionalidades. Flags permitem entregar desligado e ligar aos poucos.
+- Mude o banco em etapas, para que qualquer das versões rode: adicione a coluna nova, faça deploy do código que escreve nas duas e remova a antiga depois.

@@ -1,0 +1,66 @@
+Muitos sistemas lentos são algumas consultas lentas. Aprenda a ler o que o banco está de fato fazendo, reutilize as conexões dele e preencha o cache antes que os usuários cheguem.
+
+Antes de adicionar réplicas ou shards, olhe a consulta. O planner do banco decide como rodar cada uma, e um índice faltando pode transformar uma busca de 10 linhas numa varredura de um milhão. Outros dois culpados do dia a dia ficam fora da consulta: código que manda uma consulta por linha e conexões abertas do zero a cada requisição.
+
+<Terms>
+
+- **Plano de execução** Os passos que o banco escolheu para rodar uma consulta: qual índice, qual ordem de join, quantas linhas ele espera. `EXPLAIN` mostra o plano; `EXPLAIN ANALYZE` roda a consulta e mostra os tempos reais.
+- **Otimização de consulta** Deixar uma consulta mais barata: um índice que combine com os filtros e a ordenação, selecionar só as colunas necessárias, sem funções envolvendo colunas indexadas, e olhar o plano de novo a cada mudança.
+- **Consultas N+1** Carregar uma lista com uma consulta e depois a linha relacionada de cada item com mais uma consulta cada: 51 idas e voltas para 50 pedidos. Um join ou uma única consulta com `IN` faz em uma ou duas.
+- **Connection pooling** Manter um conjunto de conexões de banco abertas e emprestar uma a cada requisição, em vez de pagar um novo handshake TCP e TLS, um login e um processo no servidor toda vez.
+- **Aquecimento de cache** Preencher um cache antes de ele receber tráfego, a partir de uma lista de chaves quentes ou repetindo leituras recentes, para que um restart ou um cluster novo não mande todas as leituras ao banco de uma vez.
+
+</Terms>
+
+## No quadro
+
+Os dois simuladores abaixo, desenhados como você os faria numa entrevista: uma consulta com três índices e depois cinquenta pedidos carregados com e sem N+1.
+
+### 1. Combine o índice com o filtro
+
+**Diga:** antes de escalar o banco, leia o plano da consulta lenta.
+
+<Drawing id="db-index" caption="Combine o índice com o filtro" />
+
+1. A consulta quer os pedidos do cliente 42 nos últimos 30 dias: 10 linhas de 1.000.000.
+2. Sem índice, o plano é um seq scan de todas as 1.000.000 de linhas: cerca de 400 ms.
+3. Um índice em `(customer_id)` acha os 100 pedidos do cliente e joga 90 fora: cerca de 2 ms.
+4. Um índice em `(customer_id, created_at)` salta para o cliente, depois para os últimos 30 dias, e lê só os 10: cerca de 0,3 ms.
+
+**A pegadinha:** todo índice deixa as escritas mais lentas e ocupa espaço, e a ordem das colunas importa: `(created_at, customer_id)` não ajudaria esta consulta nem de perto. Indexe para as consultas que você de fato roda.
+
+### 2. Consultas N+1
+
+**Diga:** busque as linhas relacionadas em uma consulta, não uma consulta por linha.
+
+<Drawing id="db-n1" caption="Consultas N+1" />
+
+1. Uma consulta carrega 50 pedidos. O lazy loading então busca o cliente de cada pedido: mais 50 consultas.
+2. Cada uma é rápida, mas a 1 ms por ida e volta, 51 consultas levam cerca de 51 ms, e a conta cresce com a página.
+3. Uma consulta com join traz pedidos e clientes juntos: cerca de 1 ms.
+
+**A pegadinha:** o ORM esconde isso. A página parece boa com 5 linhas de teste e fica lenta com 50 reais, então conte as consultas por requisição nos testes.
+
+<QueryIndexSim />
+
+<NPlusOneSim />
+
+| Problema                            | Como aparece                                             | Correção                                                                |
+| ----------------------------------- | -------------------------------------------------------- | ----------------------------------------------------------------------- |
+| **Índice faltando**                 | Um seq scan numa tabela grande no plano                  | Um índice que combine com o filtro                                      |
+| **Índice no formato errado**        | Um index scan, depois um filtro que joga quase tudo fora | Um índice composto cobrindo o filtro e a ordenação                      |
+| **Consultas N+1**                   | Dezenas de consultas pequenas e idênticas por página     | Um join, ou uma consulta com `IN` para as linhas relacionadas           |
+| **Sem pool de conexões**            | Tempo gasto conectando; o banco fica sem conexões        | Um pool de uns 10 a 20 por instância, ou um pooler como o PgBouncer     |
+| **Cache frio depois de um restart** | A carga do banco salta logo depois de cada deploy        | Aqueça o cache com uma lista de chaves quentes antes de receber tráfego |
+
+## Conexões e caches frios
+
+Abrir uma conexão de banco custa um handshake TCP, muitas vezes TLS, um login e, no PostgreSQL, um processo inteiro no servidor: vários milissegundos e alguns MB cada. Um pool de uns 10 a 20 conexões por instância de aplicação, reutilizado por todas as requisições, costuma ganhar de ter mais conexões, porque o banco só consegue rodar ao mesmo tempo mais ou menos tantas consultas quantos núcleos tem; o resto só espera e gasta memória. Quando muitas instâncias compartilham um banco, ponha um pooler como o PgBouncer no meio.
+
+Depois de um restart, ou quando um cluster de cache novo sobe, toda leitura dá miss e vai ao banco de uma vez. Aqueça o cache primeiro, com uma lista das chaves mais quentes ou repetindo leituras recentes, e mova o tráfego aos poucos.
+
+## Na entrevista
+
+- Antes de escalar o banco, peça os planos das consultas mais lentas. Um índice faltando é a correção mais barata que existe.
+- Índices custam escritas e armazenamento, então indexe só para as consultas que você roda.
+- Diga como a aplicação fala com o banco: um pool de conexões, sem N+1 nos caminhos quentes e um cache aquecido antes do tráfego chegar.

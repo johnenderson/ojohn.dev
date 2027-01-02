@@ -246,7 +246,7 @@ export default function ContactPage() {
     <PageWrapper>
       <main id="main">
         <div className="content">
-          <div className="flex max-w-5xl flex-col items-start">
+          <div className="prose-measure flex w-full flex-col items-start">
             <PageTitle title={CONTACT_TITLE} subtitle={CONTACT_DESCRIPTION} />
             <p className="-mt-2 mb-12 text-pretty leading-relaxed text-site-body-muted">
               Escolha o caminho pelo assunto. Sem formulário: é só me chamar

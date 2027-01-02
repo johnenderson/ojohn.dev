@@ -121,7 +121,7 @@ export const Navbar = () => {
         {/* No desktop, grade de três colunas: as laterais dividem o espaço
             que sobra igualmente, então os links ficam no centro da página
             e não colados nos controles da direita. */}
-        <div className="mx-auto flex size-full max-w-5xl items-center md:grid md:grid-cols-[1fr_auto_1fr]">
+        <div className="site-width mx-auto flex size-full items-center md:grid md:grid-cols-[1fr_auto_1fr]">
           <Link
             href="/"
             className="justify-self-start text-2xl font-bold tracking-normal text-site-foreground no-underline transition-opacity hover:opacity-70"

@@ -1,0 +1,174 @@
+import { notFound } from 'next/navigation';
+
+import type { Metadata } from 'next';
+
+import { CodeCopyButtons } from '@/base/article/CodeCopyButtons';
+import { HeadingAnchors } from '@/base/article/HeadingAnchors';
+import { TableOfContents } from '@/base/article/TableOfContents/TableOfContents';
+import { MDXServer } from '@/base/components/MDX/MDXServer';
+import { PageTitle } from '@/base/components/PageTitle';
+import { Calc } from '@/features/system-design/components/Calc';
+import { DiagramLegend } from '@/features/system-design/components/DiagramLegend';
+import { Drawing } from '@/features/system-design/components/Drawing';
+import { Figures } from '@/features/system-design/components/Figures';
+import { Step } from '@/features/system-design/components/Step';
+import { Table } from '@/features/system-design/components/Table';
+import { Terms } from '@/features/system-design/components/Terms';
+import { YouTubeEmbed } from '@/features/system-design/components/YouTubeEmbed';
+import { Faq } from '@/features/system-design/components/faq/Faq';
+import { Glossary } from '@/features/system-design/components/glossary/Glossary';
+import { ApiPagingSim } from '@/features/system-design/components/sims/ApiPagingSim';
+import {
+  NinesChart,
+  ChainSim,
+} from '@/features/system-design/components/sims/AvailabilitySim';
+import { BloomSim } from '@/features/system-design/components/sims/BloomSim';
+import { CacheStrategies } from '@/features/system-design/components/sims/CacheStrategies';
+import { CapSim } from '@/features/system-design/components/sims/CapSim';
+import { CommSim } from '@/features/system-design/components/sims/CommSim';
+import {
+  DataModelSim,
+  RowColumnFigure,
+} from '@/features/system-design/components/sims/DataModelSim';
+import { DeploySim } from '@/features/system-design/components/sims/DeploySim';
+import { HyperLogLogSim } from '@/features/system-design/components/sims/HyperLogLogSim';
+import { LedgerSim } from '@/features/system-design/components/sims/LedgerSim';
+import { LoadBalancerSim } from '@/features/system-design/components/sims/LoadBalancerSim';
+import {
+  UtilizationSim,
+  LittleSim,
+} from '@/features/system-design/components/sims/LoadSim';
+import { LruSim } from '@/features/system-design/components/sims/LruSim';
+import {
+  Timeline,
+  EstimatorSim,
+  LatencySim,
+} from '@/features/system-design/components/sims/MethodSim';
+import { NPlusOneSim } from '@/features/system-design/components/sims/NPlusOneSim';
+import {
+  PercentileSim,
+  TailSim,
+} from '@/features/system-design/components/sims/PercentileSim';
+import { PlumbingSim } from '@/features/system-design/components/sims/PlumbingSim';
+import { QueryIndexSim } from '@/features/system-design/components/sims/QueryIndexSim';
+import { QueueSim } from '@/features/system-design/components/sims/QueueSim';
+import { RbacSim } from '@/features/system-design/components/sims/RbacSim';
+import { RequestSim } from '@/features/system-design/components/sims/RequestSim';
+import { RingSim } from '@/features/system-design/components/sims/RingSim';
+import { ScaleSim } from '@/features/system-design/components/sims/ScaleSim';
+import { SsoSim } from '@/features/system-design/components/sims/SsoSim';
+import { StranglerSim } from '@/features/system-design/components/sims/StranglerSim';
+import { ThreadPoolSim } from '@/features/system-design/components/sims/ThreadPoolSim';
+import { TokenBucketSim } from '@/features/system-design/components/sims/TokenBucketSim';
+import { TraceSim } from '@/features/system-design/components/sims/TraceSim';
+import { TransferSim } from '@/features/system-design/components/sims/TransferSim';
+import { WindowSim } from '@/features/system-design/components/sims/WindowSim';
+import { VideoPlayer } from '@/features/system-design/components/video/VideoPlayer';
+import { DoneButton } from '@/features/system-design/done';
+import { TOPICS, getTopic } from '@/features/system-design/topics';
+
+const TITLES = Object.fromEntries(
+  TOPICS.map(({ slug, title }) => [slug, title]),
+);
+
+const FICHA_COMPONENTS = {
+  DiagramLegend,
+  Glossary: () => <Glossary titles={TITLES} />,
+  Faq,
+  NinesChart,
+  ChainSim,
+  CommSim,
+  DataModelSim,
+  RowColumnFigure,
+  UtilizationSim,
+  LittleSim,
+  Timeline,
+  EstimatorSim,
+  LatencySim,
+  PercentileSim,
+  TailSim,
+  RequestSim,
+  ScaleSim,
+  TransferSim,
+  CacheStrategies,
+  CapSim,
+  ApiPagingSim,
+  TraceSim,
+  LedgerSim,
+  PlumbingSim,
+  StranglerSim,
+  WindowSim,
+  DeploySim,
+  RbacSim,
+  SsoSim,
+  BloomSim,
+  HyperLogLogSim,
+  QueryIndexSim,
+  NPlusOneSim,
+  LoadBalancerSim,
+  LruSim,
+  QueueSim,
+  RingSim,
+  ThreadPoolSim,
+  TokenBucketSim,
+  Drawing,
+  table: Table,
+  Terms,
+  Calc,
+  Step,
+  Figures,
+  VideoPlayer,
+  YouTubeEmbed,
+};
+
+type Props = {
+  params: Promise<{ slug: string }>;
+};
+
+// Slugs fora de generateStaticParams respondem 404 de verdade.
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return TOPICS.map(({ slug }) => ({ slug }));
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const topic = getTopic((await params).slug);
+
+  return {
+    title: topic?.title,
+    description: topic?.summary,
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function Page({ params }: Readonly<Props>) {
+  const topic = getTopic((await params).slug);
+  if (!topic) notFound();
+
+  return (
+    // key: o TOC só lê os títulos ao montar. Ele é só o bloco recolhível das
+    // telas menores; em telas largas a ficha ocupa a largura toda.
+    <article
+      key={topic.slug}
+      className="post sd-wide min-w-0 max-w-[44rem] xl:max-w-none"
+    >
+      <PageTitle
+        title={topic.title}
+        subtitle={topic.summary}
+        meta={`${topic.origin} · ${topic.level}`}
+      />
+      <TableOfContents variant="mobile" label="Nesta ficha" breakpoint="xl" />
+      <div className="article-body">
+        <MDXServer source={topic.content} extraComponents={FICHA_COMPONENTS} />
+      </div>
+      {/* No fim: marcar é o passo de quem terminou de ler. */}
+      <div className="mt-12 flex flex-wrap items-center justify-between gap-3 rounded-md border border-site-border-muted bg-site-card p-4">
+        <span className="text-sm text-site-body">Terminou esta ficha?</span>
+        <DoneButton slug={topic.slug} />
+      </div>
+      <CodeCopyButtons />
+      <HeadingAnchors />
+    </article>
+  );
+}

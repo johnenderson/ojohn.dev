@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Um ID junta os sinais. O gateway cria o trace 4bf92f3577b34da6 e o passa em um cabeçalho traceparent em cada chamada: a pedidos, pagamentos e estoque. Cada serviço o escreve nas linhas de log. Buscar por esse ID devolve toda linha que o checkout escreveu. As métricas dizem que está lento, o trace diz onde, os logs dizem por quê.">
+<text class="tb" font-size="13" text-anchor="middle" x="240" y="22">o gateway cria o trace 4bf92f3577b34da6</text>
+<path class="sk" stroke-width="2.4" d="M11.8 37.7 C31.4 36.3, 55.1 34.3, 106.6 36.2 M10.6 35.9 C46.1 35.9, 80.9 37, 107.3 35 M107.3 36.3 C109.4 49.5, 106.7 64.3, 106.2 72.4 M108.3 36.2 C108.7 49.8, 107.9 61.8, 107.1 74.6 M108.7 75 C82.5 73.7, 53.9 73.3, 8.1 76.1 M108.5 74.1 C72.2 75.6, 34.2 75.4, 9.9 73.2 M10.6 73.7 C11.6 61.6, 9.9 48.2, 11.2 35.4 M9.9 73.2 C9.1 59, 10.1 44.7, 10.8 36" />
+<text class="tk" font-size="14" text-anchor="middle" x="59" y="59.9">gateway</text>
+<path class="sb" stroke-width="1.8" d="M110.4 55.5 C114.3 55.3, 118.7 54.7, 125.9 53.8 M110.8 54.2 C115.9 55.6, 122.8 54.3, 125.8 55.7" />
+<path class="sb" stroke-width="1.8" d="M125.7 54.7 C123.1 55.8, 121.4 57.1, 117.8 60.3 M125.6 55.2 C123.7 56.4, 122.1 57.3, 117.3 60.1" />
+<path class="sb" stroke-width="1.8" d="M125 54.2 C124 53.3, 122.2 53, 116.3 49.9 M125.8 54.8 C124.3 54.1, 122.3 52.6, 117.6 50.4" />
+<path class="sm" stroke-width="1.2" d="M11.2 97.6 C34.4 98.4, 57 96.9, 107.5 97.9 M9.9 97 C34.6 95.2, 58.8 93.9, 107 96.1 M109.6 97.4 C110.2 111.7, 110.5 123.9, 108 160.9 M107.4 97.1 C108.3 109.6, 107.7 124.7, 108.9 161.9 M108.9 162 C76.5 160.8, 43.1 162.4, 11.8 162.4 M108.8 161.5 C81.3 160.7, 54.4 161.5, 9.7 161.4 M11.9 160.5 C9.1 146.4, 8.6 126.3, 9.4 94.5 M10.9 161.2 C11.1 145.2, 9.9 130.7, 10.6 95.9" />
+<text class="tb" font-size="11" text-anchor="middle" font-weight="700" x="59" y="114">trace=4bf92f…</text>
+<text class="tk" font-size="11" text-anchor="middle" x="59" y="134"><tspan x="59">POST /checkout</tspan><tspan x="59" dy="13">200 em 1,06 s</tspan></text>
+<path class="sm" stroke-width="1.2" d="M58.9 76.4 C58.5 81.2, 58.4 85.1, 59.7 94.2 M59.3 76.2 C58.4 81, 59.7 86.1, 58.5 93.9" />
+<path class="sk" stroke-width="2.4" d="M126.7 35.3 C151.7 36.1, 173.8 37, 228.1 34.4 M128.7 35.4 C157.7 36.2, 185.4 35.7, 225.9 35.6 M226.6 37.9 C225.5 45.2, 227.3 55, 224.6 75.4 M226.1 35.3 C226 48.9, 225.4 62.7, 225.6 74.7 M224.8 73.5 C189.3 72.3, 155.6 72.8, 129.4 73.5 M226.9 73.1 C203.8 73.6, 181.4 73.8, 127.5 73.5 M128.3 71.9 C129 63.3, 129 55.4, 128.7 36.2 M127.2 73.2 C128.7 59.8, 128.7 46.7, 127.4 35.9" />
+<text class="tk" font-size="14" text-anchor="middle" x="177" y="59.9">pedidos</text>
+<path class="sb" stroke-width="1.8" d="M229.5 53.5 C230.6 54.6, 233.7 56.3, 243.2 55.8 M228.9 55.6 C233.3 54.9, 238.9 55.8, 244.3 54.4" />
+<path class="sb" stroke-width="1.8" d="M244.3 55.7 C242.2 55.4, 239.7 58.1, 235.4 59.4 M243.6 55 C240.9 56.4, 238.1 58.3, 235.6 59.3" />
+<path class="sb" stroke-width="1.8" d="M243.7 55.1 C241 54.8, 240.6 53.8, 236.1 51.2 M243.8 54.6 C240.4 52.9, 237.2 51.2, 234.8 50.7" />
+<path class="sm" stroke-width="1.2" d="M126 95.1 C150.3 95.8, 171.3 92.8, 224.6 96.1 M128 96.6 C165.8 95.7, 202.5 97.1, 225.5 96.7 M224.6 94.6 C226 118, 226.5 140.1, 226.3 164 M225.2 96.2 C225.6 111.3, 227.3 126.3, 225.2 162 M225 160.6 C202.9 163.8, 179.5 161.9, 128.7 164.1 M225 162.7 C193.2 161.1, 160.1 162.3, 127.3 161.6 M129.5 163 C126.4 137.1, 127.6 111.6, 126.9 95.3 M128.1 161.2 C127 146.4, 127 133.7, 127.1 95.8" />
+<text class="tb" font-size="11" text-anchor="middle" font-weight="700" x="177" y="114">trace=4bf92f…</text>
+<text class="tk" font-size="11" text-anchor="middle" x="177" y="134"><tspan x="177">pedido 7731</tspan><tspan x="177" dy="13">criado</tspan></text>
+<path class="sm" stroke-width="1.2" d="M178.1 74.2 C178.4 80.2, 176.8 82.7, 177 92.5 M177.4 75.8 C177.2 80.6, 176.4 83, 177 94.4" />
+<path class="sr" stroke-width="2.4" d="M245.9 37.2 C267.6 35.9, 292.5 35.3, 345.3 37 M246.8 35 C267.2 36.5, 289.8 36.7, 344.4 36.1 M345.9 35.2 C341.6 48.5, 343.6 65.4, 343 74.1 M343.8 36.7 C343.3 50.2, 342.9 63.7, 344.1 74.8 M345.4 72.1 C320.1 75.4, 292.1 72.2, 246.4 75.2 M343.1 74.4 C315.8 73.9, 287.1 74.5, 245.1 73.7 M245.9 74.4 C247.2 61.9, 244.7 47.4, 246.2 37.1 M246.6 73.2 C246.1 60.5, 245.1 46.5, 246.1 35.8" />
+<text class="tr" font-size="14" text-anchor="middle" x="295" y="59.9">pagamentos</text>
+<path class="sb" stroke-width="1.8" d="M344.9 55.1 C350.4 53.5, 352.3 54, 360.6 54.4 M345.2 55.3 C350.7 55.6, 353.3 55.2, 362.7 54.9" />
+<path class="sb" stroke-width="1.8" d="M362.9 54.5 C359.2 56.9, 358.1 56.8, 353 60.7 M361.7 54.8 C360 56.4, 357.7 57.2, 352.8 59.6" />
+<path class="sb" stroke-width="1.8" d="M362.3 53.9 C360.1 54.4, 358.9 52.6, 353.7 50.3 M361.9 55.5 C359.4 53.8, 356.8 52.7, 353 49.9" />
+<path class="sm" stroke-width="1.2" d="M245.3 97.1 C270.6 95.6, 290 95.5, 346.2 94.3 M246.1 96.1 C275.3 96, 307 95.9, 344.1 95 M343.9 96.3 C341.9 111, 342.5 125.6, 344.7 162.7 M342.9 95.3 C345.1 112.9, 344.8 127.8, 343.7 162.2 M345.6 163.6 C314.1 162.5, 281.2 161.3, 245.6 161.4 M343.3 161.8 C305.2 163.6, 268.1 163, 247.1 161.9 M247.1 161.2 C248 141, 246.6 123.2, 244.4 96.2 M245.4 161.2 C244.5 147.6, 245.7 134.4, 245.8 95.8" />
+<text class="tb" font-size="11" text-anchor="middle" font-weight="700" x="295" y="114">trace=4bf92f…</text>
+<text class="tr" font-size="11" text-anchor="middle" x="295" y="134"><tspan x="295">cartão cobrado</tspan><tspan x="295" dy="13">em 930 ms</tspan></text>
+<path class="sm" stroke-width="1.2" d="M293.2 76 C294.7 79.2, 295.7 84.3, 294.2 94.9 M295.5 75.4 C295.9 81.8, 295 87, 295.5 94.9" />
+<path class="sk" stroke-width="2.4" d="M365.2 34.8 C387.9 33.3, 411.2 35.6, 462.4 35.2 M364.9 36.7 C398.4 34.5, 433.5 35.4, 463 36.7 M460.9 36.8 C463 44.2, 460.8 56.1, 461.4 72.8 M461.6 35.8 C461.6 49.4, 461.4 64.7, 462.6 74.9 M461.5 75.1 C426.9 74, 393.7 71.7, 363.3 72.5 M461.5 73.4 C427.8 74.3, 395.1 75.3, 364.9 74 M363.6 72.6 C364.6 63.6, 363.8 54.6, 363.7 37.9 M363.9 73.2 C363.5 61.3, 363.6 48.4, 364.8 35.7" />
+<text class="tk" font-size="14" text-anchor="middle" x="413" y="59.9">estoque</text>
+<path class="sm" stroke-width="1.2" d="M363.9 98.1 C385.3 97.7, 408.4 96.9, 463.8 97.8 M363.1 95.9 C399.9 95, 436.7 95.2, 461.3 96.4 M460.4 97.1 C462.6 116.4, 461.1 133.7, 460.7 162 M463 96 C462.7 111.5, 461.4 129.7, 461.9 162.2 M460.5 160.7 C424.3 164, 391 161.1, 363.1 162.3 M461.5 162.4 C431.1 162.6, 399.6 161.1, 364.9 161 M365 162.4 C364.2 138.6, 365.9 113.6, 362.1 94.4 M363 161.2 C364.2 142.7, 364.8 122.7, 364.2 95.7" />
+<text class="tb" font-size="11" text-anchor="middle" font-weight="700" x="413" y="114">trace=4bf92f…</text>
+<text class="tk" font-size="11" text-anchor="middle" x="413" y="134"><tspan x="413">2 itens</tspan><tspan x="413" dy="13">reservados</tspan></text>
+<path class="sm" stroke-width="1.2" d="M411.8 76.8 C413.4 80.7, 413.7 85.1, 411.8 94 M412.5 75.2 C411.9 82.4, 411.9 91.1, 412.8 94.1" />
+<text class="tb" font-size="13" text-anchor="middle" x="240" y="186">o ID vai no cabeçalho traceparent em cada chamada</text>
+<path class="sg" stroke-width="2.4" d="M85.3 201.8 C154.3 201.2, 226 202.4, 396 200.8 M83.9 202.3 C151 203.3, 217.4 204.2, 396.1 201.9 M397.8 203.7 C393.9 212.8, 393.9 224.8, 397.8 234.1 M395.5 202.4 C397.4 214.5, 396.2 229.2, 396.8 237 M396.6 234.7 C272 236.9, 148.4 237, 83.1 235.6 M395.8 236 C312.1 235.6, 227.6 235.7, 84.5 235.3 M83.4 235.8 C81.6 226.2, 83.9 213.1, 83.4 202.1 M83.5 235.2 C83.9 229.4, 83.5 220.8, 82.9 201.7" />
+<text class="tg" font-size="13" text-anchor="middle" x="240" y="223.6">busque nos logs: trace=4bf92f3577b34da6</text>
+<text class="tg" font-size="13" text-anchor="middle" x="240" y="262">toda linha que este checkout escreveu, de todo serviço</text>
+<text class="tk" font-size="13" text-anchor="middle" font-weight="700" x="240" y="288">a métrica diz que está lento, o trace onde, o log por quê</text>
+</svg>

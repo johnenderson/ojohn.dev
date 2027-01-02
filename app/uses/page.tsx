@@ -428,7 +428,7 @@ export default function UsesPage() {
     <PageWrapper>
       <main id="main">
         <div className="content">
-          <div className="flex max-w-5xl flex-col items-start gap-14">
+          <div className="flex w-full flex-col items-start gap-14">
             <div className="-mb-14">
               <PageTitle title="Uso" subtitle={USES_DESCRIPTION} />
             </div>

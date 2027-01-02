@@ -1,0 +1,26 @@
+Disponibilidade é a fração do tempo em que um sistema faz o seu trabalho. Cada nove a mais é dez vezes mais difícil de alcançar, e cada componente que você encadeia traz as próprias falhas.
+
+<Terms>
+
+- **Disponibilidade** O tempo no ar como fração do tempo total, como 99,9%. Medida em uma janela, muitas vezes de 30 dias.
+- **MTBF** Tempo médio entre falhas: quanto as coisas costumam rodar antes de quebrar.
+- **MTTR** Tempo médio de recuperação: quanto leva para voltar depois de quebrar.
+- **Ponto único de falha** Um componente cuja falha para o sistema inteiro.
+- **Redundância** Cópias a mais de um componente, para que uma falhe sem causar queda.
+- **SLI, SLO, SLA** O que você mede, a meta que define para isso e o contrato que assina com os clientes.
+
+</Terms>
+
+<Calc>
+
+- **Fórmula** disponibilidade = MTBF ÷ (MTBF + MTTR)
+- **Exemplo** falha uma vez por mês (720 h), 1 h para voltar → 720 ÷ 721 = _99,86%_
+- **Mais rápido** as mesmas falhas, voltando em 6 minutos → 720 ÷ 720,1 = _99,99%_
+
+</Calc>
+
+Recuperar mais rápido compra noves tanto quanto falhar menos, e costuma sair mais barato: bons alertas, rollback rápido e failover automático.
+
+<NinesChart />
+
+<ChainSim />

@@ -1,0 +1,46 @@
+Uma fila fica entre um produtor e um consumidor para que nenhum dos dois espere pelo outro. Ela absorve picos, deixa cada lado escalar por conta própria e mantém o trabalho seguro quando um consumidor cai.
+
+<VideoPlayer name="queues" />
+
+## Dois formatos
+
+**Fila de mensagens** (RabbitMQ, SQS): cada mensagem vai para um consumidor e é apagada depois de confirmada. Boa para tarefas.
+
+**Log ou stream** (Kafka, Kinesis, Pulsar): as mensagens são mantidas por dias em partições ordenadas. Vários grupos de consumidores leem cada um no próprio offset e podem reprocessar o histórico. Bom para eventos de que vários sistemas precisam.
+
+## Garantias de entrega
+
+**At most once** pode perder mensagens. **At least once** pode entregar duplicatas e é o padrão usual. **Exactly once**, na prática, significa entrega at least once mais um consumidor idempotente que ignora os IDs de mensagem já processados.
+
+A ordem só vale dentro de uma partição, então particione pela chave cuja ordem importa, como `order_id`. Depois de N tentativas que falharam, estacione a mensagem em uma dead letter queue em vez de travar a partição.
+
+## No quadro
+
+O simulador abaixo com as configurações iniciais, desenhado como você faria numa entrevista, depois como um stream mantém a ordem e o que fazer com uma mensagem que continua falhando.
+
+### 1. Uma fila absorve um pico
+
+**Diga:** a fila guarda o que os consumidores ainda não conseguem pegar, então um pico vira espera, não erro.
+
+<Drawing id="queue-spike" caption="Uma fila absorve um pico" />
+
+1. Chegam 400 mensagens por segundo. Seis consumidores pegam 100 por segundo cada: 600 ao todo.
+2. De 20 s a 35 s as chegadas triplicam para 1.200 por segundo. O backlog cresce 600 por segundo e chega a 9.000.
+3. Uma mensagem que chega no pico espera 9.000 ÷ 600 = 15 s.
+4. Depois do pico, a sobra de 200 por segundo esvazia o backlog, que zera aos 79 s.
+
+**A pegadinha:** uma fila só compra tempo. Se as chegadas ficarem acima de 600 por segundo, o backlog cresce para sempre, então vigie a profundidade da fila e adicione consumidores antes que a espera fique longa demais.
+
+### 2. Ordem por chave e dead letters
+
+**Diga:** particione pela chave cuja ordem importa e estacione a mensagem que continua falhando.
+
+<Drawing id="queue-order" caption="Ordem por chave e dead letters" />
+
+1. O produtor usa `order_id` como chave, então todo evento do pedido 17 vai para a mesma partição, P1.
+2. Dentro de P1, o consumidor lê criado, pago e enviado nessa ordem. Entre partições não há ordem.
+3. Uma mensagem que falha 3 vezes vai para uma dead letter queue, para o resto de P1 continuar andando.
+
+**A pegadinha:** a entrega é at least once, então o consumidor pode ver o pago duas vezes. Guarde os IDs das mensagens processadas e pule as repetidas, e alguém precisa vigiar a dead letter queue.
+
+<QueueSim />

@@ -1,0 +1,48 @@
+Um rate limiter limita quantas requisições um cliente pode fazer dentro de uma janela. Ele protege os serviços de abuso e de clientes bem-intencionados presos em laços de retry, e mantém os custos previsíveis.
+
+<VideoPlayer name="ratelimit" />
+
+## No quadro
+
+O simulador abaixo com as configurações iniciais, desenhado como você faria numa entrevista, depois onde o limitador roda quando há mais de um gateway.
+
+### 1. Uma rajada atinge o balde
+
+**Diga:** cada requisição gasta um token, e os tokens voltam pingando a uma taxa fixa.
+
+<Drawing id="tb-burst" caption="Uma rajada atinge o balde" />
+
+1. O balde comporta 5 tokens e recebe 1 token por segundo. Ele começa cheio.
+2. Chega uma rajada de 10. As 5 primeiras pegam um token cada e recebem 200.
+3. As outras 5 encontram o balde vazio e recebem 429, com Retry-After: 1 s, o tempo de um token voltar.
+4. Daí em diante o limitador deixa passar 1 requisição por segundo, a taxa de reposição.
+
+**A pegadinha:** são dois números para ajustar. Um balde grande deixa o cliente disparar forte depois de um minuto parado; um pequeno pune rajadas normais, como uma página que carrega 6 coisas de uma vez.
+
+### 2. Onde ele roda
+
+**Diga:** todos os nós de gateway consultam o mesmo contador no Redis, em um único passo atômico.
+
+<Drawing id="tb-where" caption="Onde o limitador roda" />
+
+1. Duas requisições do usuário 42 caem em dois nós de gateway no mesmo instante. O Redis tem 1 token para o usuário 42.
+2. Cada gateway consulta e pega o token em um script Lua, então só um deles consegue e responde 200.
+3. O outro responde 429 com um cabeçalho Retry-After, e um bom cliente recua: 1 s, 2 s, 4 s.
+
+**A pegadinha:** agora toda requisição faz uma viagem até o Redis, e se o Redis cair você precisa escolher: deixar tudo passar ou rejeitar tudo. A maioria das APIs deixa o tráfego passar e dispara um alerta.
+
+<TokenBucketSim />
+
+| Algoritmo                         | Como funciona                                                            | Ponto forte                     | Ponto fraco                                |
+| --------------------------------- | ------------------------------------------------------------------------ | ------------------------------- | ------------------------------------------ |
+| **Token bucket**                  | Tokens são repostos à taxa r até a capacidade b; cada requisição pega um | Permite rajadas, memória mínima | Dois parâmetros para ajustar               |
+| **Leaky bucket**                  | Requisições entram numa fila e escoam a uma taxa fixa                    | Saída suave e constante         | Rajadas esperam ou são descartadas         |
+| **Janela fixa**                   | Contador por minuto, zerado na virada                                    | O mais simples de construir     | 2× o limite pode passar em torno da virada |
+| **Log de janela deslizante**      | Guarda o horário de cada requisição e conta os últimos 60 s              | Exato                           | A memória cresce com o tráfego             |
+| **Contador de janela deslizante** | Combina as contagens da janela atual e da anterior pela sobreposição     | Preciso o bastante, barato      | Aproximado                                 |
+
+## Onde ele roda
+
+Coloque o limitador no API gateway ou como middleware, com a chave sendo o ID do usuário, a API key ou o IP. Os contadores ficam no Redis para que todos os nós do gateway vejam os mesmos números; envolva a consulta e o decremento em um script Lua (ou use `INCR` com `EXPIRE`) para que dois nós não gastem o último token ao mesmo tempo. Chamadas rejeitadas recebem `429 Too Many Requests` com um cabeçalho `Retry-After`, e clientes bem-comportados recuam exponencialmente.
+
+Para ver quatro desses algoritmos decidindo sobre o mesmo tráfego, lado a lado, abra o [Rate Limiter guide](https://armantik.com/lab/rate-limiter.html) (em inglês).

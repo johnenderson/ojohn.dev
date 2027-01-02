@@ -1,0 +1,89 @@
+Dividir um sistema em serviços leva as partes difíceis para a rede entre eles. Algumas peças de encanamento tornam essa rede localizável, segura e observável sem que cada time precise escrevê-la de novo.
+
+Um monólito chama uma função; um microsserviço faz uma chamada de rede que pode ser lenta, falhar ou chegar ao lugar errado. Por isso sistemas de microsserviços desenvolvem um kit padrão: algo moldado para cada cliente na frente, um gateway na borda, um registro que sabe onde tudo roda e um proxy ao lado de cada serviço que cuida de retries, criptografia e métricas. Os times adotam aos poucos, geralmente estrangulando um monólito existente, uma rota por vez.
+
+<Terms>
+
+- **Monólito** Uma única unidade de deploy com a aplicação inteira. Simples de construir, testar e rodar; fica difícil quando muitos times precisam entregar partes dele no próprio ritmo.
+- **Microsserviços** Serviços pequenos, cada um dono de uma área do negócio e dos próprios dados, com deploy independente. Os times se movem sozinhos; o preço são chamadas de rede, dados distribuídos e mais coisas para operar.
+- **Backend for frontend (BFF)** Um backend fino feito para um cliente, como o app móvel, que junta o que cada tela precisa em uma chamada e molda para aquela tela.
+- **Service discovery** Um registro de quais instâncias de cada serviço estão rodando e saudáveis. Quem chama consulta o registro, ou um load balancer que o lê, em vez de fixar endereços no código. Consul, etcd e o DNS do Kubernetes são exemplos.
+- **Sidecar** Um processo auxiliar implantado ao lado de cada instância de serviço, normalmente um proxy como o Envoy, que adiciona retries, timeouts, mutual TLS e métricas sem mudar o código do serviço.
+- **Service mesh** Todos os sidecars mais um plano de controle que os configura, para que as regras de roteamento, segurança e telemetria sejam definidas em um só lugar. Istio e Linkerd são exemplos.
+- **Padrão strangler** Substituir um monólito pedaço por pedaço: um roteador manda uma rota por vez para um serviço novo até o código antigo não servir nada e poder ser desligado.
+
+</Terms>
+
+## No quadro
+
+Os dois simuladores abaixo, desenhados como você os faria numa entrevista: uma requisição de celular passando pelo encanamento e depois um monólito no meio do estrangulamento.
+
+### 1. Uma requisição pelo encanamento
+
+**Diga:** cada peça tira um trabalho de todos os serviços: o formato, a borda, a localização e a rede.
+
+<Drawing id="ms-path" caption="Uma requisição pelo encanamento" />
+
+1. O app faz uma chamada ao BFF dele, que junta o que a tela precisa.
+2. O API gateway verifica o token, aplica rate limits e escolhe a rota.
+3. O service discovery conhece 3 instâncias de pedidos; uma falhou no health check, então voltam 2.
+4. Sidecars ao lado de cada serviço repetem, criptografam com mutual TLS e medem, e o plano de controle envia as regras a eles.
+
+**A pegadinha:** cada caixa é mais um salto e mais uma coisa para operar. Com três serviços e um time, uma biblioteca ou chamadas HTTP simples costumam ser a melhor troca.
+
+### 2. Estrangular o monólito
+
+**Diga:** ponha um roteador na frente e mova uma rota por vez.
+
+<Drawing id="ms-strangler" caption="Estrangular o monólito" />
+
+1. Um roteador fica na frente do monólito antigo. No começo, ele manda todas as rotas para lá.
+2. /catalog e /cart vão para serviços novos: 2 de 4 rotas movidas. O monólito ainda serve /checkout e /account.
+3. Quando a última rota sai, nada chama o monólito, e ele pode ser desligado.
+
+**A pegadinha:** a parte difícil é o banco compartilhado. Uma rota movida muitas vezes ainda lê as tabelas do monólito, então planeje quem é dono de cada tabela e mantenha os dois caminhos atrás de uma flag até o novo se provar.
+
+<PlumbingSim />
+
+<StranglerSim />
+
+| Peça                  | Problema que resolve                                             | Onde fica                     | Cuidado com                                                            |
+| --------------------- | ---------------------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------- |
+| **BFF**               | Telas tagarelas fazendo muitas chamadas numa rede móvel lenta    | Um por tipo de cliente        | Lógica de negócio entrando aos poucos; mantenha só a montagem de dados |
+| **API gateway**       | Autenticação, rate limits e roteamento repetidos em todo serviço | Na borda                      | Virar gargalo ou a fila de um único time                               |
+| **Service discovery** | Instâncias que vêm e vão com deploys e escala                    | Um registro, muitas vezes DNS | Entradas velhas; combine com health checks                             |
+| **Sidecar e mesh**    | Retries, mutual TLS e métricas reescritos em cada linguagem      | Ao lado de cada instância     | Um salto a mais e um plano de controle complexo para operar            |
+
+## Vídeo: todos os erros com microsserviços, explicados
+
+Abaixo estão 10 erros comuns (e como superá-los), apresentados em um vídeo desenhado e narrado num quadro branco, com menos de 4 minutos: ir para micro cedo demais, o banco compartilhado, cadeias de chamadas tagarelas, timeouts ausentes e mais.
+
+<YouTubeEmbed
+  id="ddJaSEnbHPQ"
+  title="Todos os erros com microsserviços, explicados (em inglês)"
+/>
+
+Se preferir, [veja o vídeo no YouTube](https://www.youtube.com/watch?v=ddJaSEnbHPQ).
+
+## Os dez erros e suas correções
+
+Versão em texto do vídeo, para você ler (ou voltar a trechos específicos).
+
+| #   | Erro                                  | Por que dói                                                                                                                                                       | A correção                                                                                                                                       |
+| --- | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **Ir para micro cedo demais**         | Um time pequeno paga o custo de sustentar sistemas distribuídos antes de ter escala.                                                                              | Comece com um monólito modular. Só extraia serviços quando o aumento de carga e/ou o crescimento do time exigirem.                               |
+| 2   | **Dividir por camada técnica**        | Cada funcionalidade atravessa três serviços: interface, lógica e dados, cada um com o próprio time e deploy.                                                      | Divida por função de negócio, para que um time cuide de cada serviço (incluindo lógica e dados).                                                 |
+| 3   | **O monólito distribuído**            | Código comum e chamadas em sequência fazem os serviços precisarem de deploy juntos.                                                                               | Mantenha baixo acoplamento entre os serviços e use interfaces versionadas para permitir deploys individuais.                                     |
+| 4   | **O banco compartilhado**             | Todos os serviços acessam e atualizam tabelas em comum. Uma única mudança na estrutura do banco quebra todos.                                                     | Cada serviço tem o próprio banco. Os outros interagem com o serviço dono (por API ou por eventos).                                               |
+| 5   | **Cadeias síncronas tagarelas**       | Os tempos de resposta se somam e a disponibilidade cai. Quatro serviços com 99,9% de disponibilidade dão só 99,6%. E um elo lento pode parar a sequência inteira. | Use processamento assíncrono onde for possível. Mantenha as sequências síncronas curtas e faça chamadas em paralelo.                             |
+| 6   | **Sem timeouts, retries sem fim**     | Um serviço lento faz quem chama esperar. As threads se acumulam, e as repetições automáticas geram uma enxurrada de novas tentativas.                             | Timeout em toda chamada a serviço. Número limitado de retries (com backoff e atraso aleatório), mais um circuit breaker e uma resposta padrão.   |
+| 7   | **Transações distribuídas**           | O two-phase commit coordenando vários serviços é lento e sujeito a erros. Também trava todos os serviços enquanto um nó está indisponível.                        | Use sagas: commits locais, eventos e ações compensatórias. Aceite consistência eventual.                                                         |
+| 8   | **Handlers que não são idempotentes** | Mensagens podem ser entregues mais de uma vez. Por exemplo, um cliente pode ser cobrado duas vezes.                                                               | Adicione um identificador de idempotência a cada mensagem. Ignore as já processadas. Publique mensagens com o padrão outbox.                     |
+| 9   | **Quebrar contratos de API**          | Mudar (ou apagar) um campo em um serviço afeta quem o consome. Só se descobre em produção.                                                                        | Faça apenas mudanças compatíveis, como adicionar campos. Rode a versão nova e a existente em paralelo. Valide com testes baseados nos contratos. |
+| 10  | **Voar às cegas**                     | Requisições costumam passar por vários serviços, e é difícil saber onde alguma falhou.                                                                            | Inclua um identificador de trace em cada requisição. Use tracing distribuído. Colete métricas e mantenha um serviço de logs centralizado.        |
+
+## Na entrevista
+
+- Não comece com microsserviços. Diga o que faria você dividir: times travando uns aos outros, partes que precisam de escala muito diferente ou ritmos de release diferentes.
+- Desenhe o gateway e diga o que ele faz (autenticação, rate limits, roteamento). Mencione discovery e health checks quando as instâncias aumentam e diminuem.
+- Se perguntarem como migrar, descreva o strangler: um roteador na frente, mova uma rota por vez, mantenha os dois caminhos atrás de uma feature flag até o novo se provar.

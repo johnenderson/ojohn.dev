@@ -338,6 +338,23 @@ const credits: Item[] = [
     ),
   },
   {
+    name: 'System design',
+    translate: true,
+    desc: (
+      <>
+        Textos e desenhos traduzidos e adaptados do{' '}
+        <A href="https://armantik.com/lab/system-design-casebook.html">
+          System Design Casebook
+        </A>
+        , de Arman Ajabkhani, armantik.com, em{' '}
+        <A href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">
+          CC BY 4.0
+        </A>
+        , como exceção à licença acima.
+      </>
+    ),
+  },
+  {
     name: 'Fontes',
     translate: true,
     desc: 'SIL Open Font License.',
@@ -402,12 +419,17 @@ const sections: Section[] = [
     content: (
       <Prose>
         <p className="m-0">
-          Sem analytics, anúncios ou cookies. Suas preferências e seus likes
-          ficam no <Code>localStorage</Code> do seu navegador.
+          Sem analytics, anúncios ou cookies. Suas preferências, seus likes e as
+          fichas de system design que você marca como concluídas ficam no{' '}
+          <Code>localStorage</Code> do seu navegador.
         </p>
         <p className="m-0">
           Quando você curte ou reage, seu IP passa pelo limite de cliques do
           Upstash. No banco fica só o contador.
+        </p>
+        <p className="m-0">
+          Um vídeo do YouTube incorporado só é carregado depois do seu clique,
+          pelo domínio sem cookies. Daí em diante vale a política do YouTube.
         </p>
       </Prose>
     ),
@@ -442,7 +464,7 @@ export default function ColophonPage() {
     <PageWrapper>
       <main id="main">
         <div className="content">
-          <div className="flex max-w-5xl flex-col items-start">
+          <div className="prose-measure flex w-full flex-col items-start">
             <PageTitle title={COLOPHON_TITLE} subtitle={COLOPHON_DESCRIPTION} />
             <p className="-mt-2 mb-12 text-pretty leading-relaxed text-site-body-muted">
               Nos livros, o colofão é a nota no fim que conta a fonte, o papel e

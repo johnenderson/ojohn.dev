@@ -1,0 +1,66 @@
+Uma API é uma promessa a todos os clientes que você vai ter. As boas são um pouco sem graça: nomes previsíveis, códigos de status honestos, páginas que não se deslocam e requisições que é seguro enviar duas vezes.
+
+A maioria das respostas de system design começa escrevendo a API, porque ela fixa o que o sistema precisa fazer. Acerte primeiro os substantivos (os recursos), depois os verbos, depois as bordas: erros, paginação, retries e versões. Mudar qualquer um deles depois quebra clientes que você não controla.
+
+<Terms>
+
+- **Cliente-servidor** Clientes (apps, navegadores, outros serviços) enviam requisições; servidores são donos dos dados e respondem. O cliente sabe onde o servidor está; o servidor não precisa conhecer nenhum cliente de antemão.
+- **Design de API** Escolher os recursos, as operações, os campos e os erros que os clientes veem. É o contrato sobre o qual todos constroem, então é a decisão para acertar primeiro.
+- **REST** Recursos nomeados por URLs, como `/users/42/orders`, manipulados com métodos HTTP: GET lê, POST cria, PUT substitui, PATCH altera, DELETE remove. Simples, cacheável e entendido por qualquer ferramenta.
+- **GraphQL** Um único endpoint para onde o cliente envia uma consulta que nomeia exatamente os campos que quer, de vários recursos, em uma só ida e volta. Ótimo para telas variadas; mais difícil de cachear e de proteger contra consultas caras.
+- **gRPC** Chamadas de procedimento remoto sobre HTTP/2 com contratos escritos em Protobuf. Rápido, tipado e capaz de streaming, uma escolha comum entre serviços internos. Navegadores precisam de um proxy para usar.
+- **Serialização** Transformar um objeto em memória em bytes para enviar ou guardar, como JSON, Protobuf ou Avro.
+- **Desserialização** Ler esses bytes de volta para um objeto. Deve pular campos que não conhece, para que um leitor antigo e um escritor novo continuem se entendendo.
+- **Chave de idempotência** Um ID único que o cliente envia junto de uma requisição que muda algo. O servidor guarda o resultado sob essa chave, então uma requisição repetida recebe o primeiro resultado em vez de agir duas vezes.
+
+</Terms>
+
+## No quadro
+
+O simulador abaixo, desenhado como você faria numa entrevista, depois uma tela buscada de três maneiras.
+
+### 1. Offset ou cursor
+
+**Diga:** pagine pelo último item que o cliente viu, não por uma contagem de linhas, porque o feed continua andando.
+
+<Drawing id="api-paging" caption="Offset ou cursor" />
+
+1. A página 1 mostrou os posts 30 a 26. Então 2 posts novos, 31 e 32, chegam no topo.
+2. OFFSET 5 pula 5 linhas, que agora são 32 a 28, e devolve 27 a 23: o 27 e o 26 pela segunda vez.
+3. Um cursor pede posts mais antigos que o último mostrado, `WHERE id < 26`, e devolve 25 a 21 sem repetições.
+
+**A pegadinha:** um cursor não consegue pular para a página 7 e precisa de uma chave de ordenação estável e única. Devolva-o como um `next_cursor` opaco para poder mudar o conteúdo depois.
+
+### 2. Uma tela, três estilos
+
+**Diga:** REST para APIs públicas, gRPC entre serviços, GraphQL quando muitas telas precisam de formatos diferentes.
+
+<Drawing id="api-styles" caption="Uma tela, três estilos" />
+
+1. Com REST, a tela precisa de três recursos, então o app faz três idas e voltas.
+2. Com GraphQL, ele envia uma consulta que nomeia só os campos que mostra.
+3. Atrás da API, os serviços se chamam com gRPC: contratos Protobuf tipados sobre HTTP/2.
+
+**A pegadinha:** o GraphQL leva a parte difícil para o servidor. Uma única consulta pode pedir uma árvore enorme, então limite a profundidade e o custo, e ele é mais difícil de cachear que um GET simples.
+
+<ApiPagingSim />
+
+| Status                        | Significa                                              | Por exemplo                           |
+| ----------------------------- | ------------------------------------------------------ | ------------------------------------- |
+| **200 OK**                    | Funcionou; aqui está o resultado                       | GET `/orders/42`                      |
+| **201 Created**               | Existe um recurso novo; a URL está no header Location  | POST `/orders`                        |
+| **204 No Content**            | Funcionou e não há nada para devolver                  | DELETE `/orders/42`                   |
+| **400 Bad Request**           | A requisição está malformada ou não passa na validação | Falta um campo obrigatório            |
+| **401 Unauthorized**          | Sem credenciais válidas: quem é você?                  | Um token expirado                     |
+| **403 Forbidden**             | Chamador conhecido, sem permissão para isso            | Ler o pedido de outro usuário         |
+| **404 Not Found**             | Não existe esse recurso                                | GET `/orders/999`                     |
+| **409 Conflict**              | A requisição colide com o estado atual                 | Cancelar um pedido que já foi enviado |
+| **429 Too Many Requests**     | Vá mais devagar; o Retry-After diz quando tentar       | Acima do rate limit                   |
+| **500 Internal Server Error** | O servidor falhou, não o cliente                       | Uma exceção não tratada               |
+| **503 Service Unavailable**   | Temporariamente indisponível; tente depois             | Sobrecarregado ou descartando carga   |
+
+## Na entrevista
+
+- Escreva os três ou quatro endpoints principais (método, caminho, requisição, resposta) antes de desenhar qualquer caixa. Eles decidem o modelo de dados.
+- Use paginação por cursor para tudo que cresce, aceite uma chave de idempotência em todo POST que movimenta dinheiro ou envia mensagem e diga como um campo é adicionado sem quebrar clientes antigos.
+- REST para APIs públicas, gRPC entre serviços, GraphQL quando muitas telas precisam de formatos diferentes dos mesmos dados.

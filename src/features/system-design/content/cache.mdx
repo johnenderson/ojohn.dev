@@ -1,0 +1,65 @@
+Um cache guarda uma cópia dos dados quentes em memória, para que a maioria das leituras pule o caminho lento. Funciona porque o tráfego real é concentrado: uma pequena parte das chaves recebe a maioria das requisições.
+
+<VideoPlayer name="cache" />
+
+Há cache em todas as camadas: o navegador, a CDN, o API gateway, um cache de aplicação como Redis ou Memcached e o buffer pool do próprio banco de dados. Em entrevistas, “adicionar um cache” geralmente significa um cache de aplicação, e a pergunta seguinte é sempre a mesma: como o dado entra e como o dado velho sai?
+
+## Estratégias
+
+<CacheStrategies />
+
+## Políticas de descarte
+
+- **LRU** descarta a chave usada há mais tempo. O padrão em quase todo lugar.
+- **LFU** descarta a usada com menos frequência. Melhor quando a popularidade é estável.
+- **TTL** expira as chaves depois de um tempo fixo. Sua rede de segurança contra dado velho.
+
+Acompanhe as duas políticas, uma chamada por vez, no [guia LRU and LFU Cache](https://armantik.com/lab/lru-lfu-cache.html) (em inglês).
+
+## Falhas para citar
+
+- **Stampede.** Uma chave quente expira e milhares de requisições atingem o banco de uma vez. Deixe uma requisição recarregar enquanto as outras esperam, e adicione um jitter aleatório aos TTLs.
+- **Chave quente.** Uma chave sobrecarrega um nó do cache. Replique-a sob sufixos (`key#1` a `key#8`) ou mantenha um pequeno cache local em cada servidor.
+- **Leituras velhas.** Atualize o banco primeiro, depois apague a chave do cache.
+
+## No quadro
+
+Cache-aside passo a passo, por que um cache pequeno funciona com o tráfego do simulador abaixo e o stampede das falhas acima.
+
+### 1. Cache-aside
+
+**Diga:** a aplicação consulta o cache e, se não encontra, lê o banco e preenche o cache ela mesma.
+
+<Drawing id="cache-aside" caption="Cache-aside" />
+
+1. A aplicação pede `user:42` ao cache. Não está lá: um miss.
+2. A própria aplicação lê o banco e guarda `user:42` no cache com um TTL.
+3. Numa escrita, atualize o banco primeiro, depois apague a chave. A próxima leitura dá miss e carrega o valor novo.
+
+**A pegadinha:** a primeira leitura de cada chave é lenta, e uma escrita no meio dos passos pode deixar uma cópia velha até o TTL acabar. O TTL é a rede de segurança, então nunca use cache sem um.
+
+### 2. Por que um cache pequeno funciona
+
+**Diga:** o tráfego real é concentrado, então poucas chaves levam a maioria das requisições.
+
+<Drawing id="cache-skew" caption="Por que um cache pequeno funciona" />
+
+1. No tráfego concentrado do simulador, A recebe 30% das requisições e B, 20%: metade do tráfego em duas chaves.
+2. Um cache de 4 que guarda A, B, C e D consegue servir 70% das requisições.
+3. Com oito chaves igualmente populares, quaisquer 4 servem no máximo 50%.
+
+**A pegadinha:** o LRU só mantém as chaves quentes se elas voltarem com frequência. Uma varredura que toca cada chave uma vez expulsa todas elas; LFU ou um TTL por chave protege contra isso.
+
+### 3. Stampede
+
+**Diga:** quando uma chave quente expira, deixe uma requisição recarregá-la enquanto as outras esperam.
+
+<Drawing id="cache-stampede" caption="Stampede" />
+
+1. Uma chave quente expira. Toda requisição que chega nesse momento dá miss, e todas consultam o banco.
+2. Em vez disso, a primeira requisição pega um lock e recarrega a chave; as outras esperam um momento ou recebem a cópia antiga.
+3. Adicione um jitter aleatório aos TTLs para que as chaves quentes não expirem todas no mesmo segundo.
+
+**A pegadinha:** o lock precisa de um timeout. Se a requisição que recarrega morrer segurando o lock, ninguém recarrega a chave e todos esperam.
+
+<LruSim />

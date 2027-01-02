@@ -1,0 +1,70 @@
+Algumas perguntas não precisam de resposta exata: já vi esta URL antes, quantas pessoas diferentes, mais ou menos, visitaram hoje? Estruturas probabilísticas respondem com uma lasca da memória, com um erro que você escolhe.
+
+Lembrar um bilhão de URLs para saber quais você já rastreou leva uns 100 GB. Um Bloom filter responde à mesma pergunta com cerca de 1,2 GB, errado 1% das vezes e só em uma direção. Contar um bilhão de visitantes distintos com exatidão exige memória para cada ID; um HyperLogLog faz isso com cerca de 1% de erro em 12 KB.
+
+<Terms>
+
+- **Estrutura de dados probabilística** Uma estrutura compacta que responde a uma pergunta de forma aproximada, com um erro conhecido que você pode ajustar, em troca de muito menos memória do que a resposta exata exige.
+- **Bloom filter** Um array de bits mais algumas funções de hash. Adicionar um item liga os bits dele; consultar um item olha os mesmos bits. Se algum for 0, o item nunca foi adicionado; se todos forem 1, provavelmente foi.
+- **Falso positivo** Um “sim” errado: o filtro diz talvez para um item que nunca foi adicionado, porque outros itens acabaram ligando todos os bits dele. Um Bloom filter nunca dá um “não” falso.
+- **HyperLogLog** Um contador de itens distintos. Ele faz o hash de cada item, guarda por registrador a maior sequência de zeros iniciais que já viu e estima a contagem a partir desses máximos. Adicionar um item já visto não muda nada.
+
+</Terms>
+
+## No quadro
+
+Os simuladores abaixo, desenhados como você os faria numa entrevista: os mesmos 32 bits e as mesmas palavras, que tamanho um filtro deve ter e depois um HyperLogLog com os mesmos 64 registradores.
+
+### 1. Adicionar, depois consultar
+
+**Diga:** um Bloom filter guarda um array de bits e k funções de hash, e nunca os itens em si.
+
+<Drawing id="bloomadd" caption="Adicionar, depois consultar" />
+
+1. Adicionar: faça o hash do item k vezes e ligue esses k bits em 1.
+2. Consultar: faça o hash do mesmo jeito e olhe os mesmos k bits.
+3. Algum bit é 0: com certeza não foi adicionado. Todos são 1: provavelmente foi.
+
+**A pegadinha:** outros itens podem ligar todos os bits de um item, então um sim pode estar errado. Um não, nunca.
+
+### 2. Que tamanho fazer
+
+**Diga:** cerca de 10 bits por item compram um erro de 1%, por mais longos que os itens sejam.
+
+<Drawing id="bloomsize" caption="Que tamanho fazer" />
+
+1. Escolha o erro com que você consegue viver e quantos itens espera.
+2. Os bits por item vêm do erro; o número de hashes vem dos bits por item.
+3. Coloque o filtro na frente do armazenamento exato, para que a maioria das buscas sem resultado nem toque no disco.
+
+**A pegadinha:** adicione mais itens do que o dimensionado e os bits se enchem, e o erro sobe rápido. Não dá para encolher nem limpar; você constrói um novo.
+
+### 3. Contar pelo hash mais raro
+
+**Diga:** o sketch guarda 64 números pequenos, a maior sequência de zeros que cada registrador viu, e nunca os visitantes em si.
+
+<Drawing id="sketches-hll" caption="Contar pelo hash mais raro" />
+
+1. Faça o hash de cada visitante. Os primeiros 6 bits escolhem um de 64 registradores.
+2. Conte os zeros no começo do resto: o visitante 9 cai no registrador 37 com 5.
+3. Cada registrador guarda a maior sequência que viu. Só 1 hash em 32 começa com 5 zeros, então sequências longas significam muitos visitantes.
+4. Combine os 64 máximos numa estimativa: 780 para 1.000 visitantes, 1.699 para 2.000. O mesmo visitante duas vezes não muda nada.
+
+**A pegadinha:** é uma estimativa. Com 64 registradores o erro típico é de uns 13%; implantações reais usam 12 KB de registradores para cerca de 1%. E ele só conta visitantes, nunca os lista.
+
+<BloomSim />
+
+<HyperLogLogSim />
+
+| Estrutura             | Responde                | Erro                                  | Memória                            | Usada em                                     |
+| --------------------- | ----------------------- | ------------------------------------- | ---------------------------------- | -------------------------------------------- |
+| **Bloom filter**      | Já vi isto?             | Alguns sim falsos, nunca um não falso | Cerca de 10 bits por item para 1%  | Crawlers da web, bancos com LSM tree, caches |
+| **HyperLogLog**       | Quantos distintos?      | Cerca de 1% com 12 KB                 | Fixa, qualquer que seja a contagem | Redis PFCOUNT, analytics                     |
+| **Count min sketch**  | Quantas vezes apareceu? | Conta um pouco a mais, nunca a menos  | Fixa, definida pelo erro aceito    | Itens em alta, heavy hitters                 |
+| **Set ou mapa exato** | Todas as anteriores     | Nenhum                                | Cresce a cada item                 | Dados pequenos, dinheiro                     |
+
+## Na entrevista
+
+- Quando a pergunta é “já visto?” sobre bilhões de chaves (URLs rastreadas, nomes de usuário já usados), ponha um Bloom filter na frente do armazenamento exato para que a maioria das buscas sem resultado nem toque no disco.
+- Para contagens únicas por dia ou por página, use HyperLogLog e mencione que os sketches se fundem: os diários se combinam numa contagem semanal.
+- Sempre diga o erro e a direção dele. Um Bloom filter pode fazer um crawler pular uma URL que ele nunca buscou; diga se isso é aceitável.

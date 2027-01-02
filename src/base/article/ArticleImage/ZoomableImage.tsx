@@ -58,7 +58,7 @@ export const ZoomableImage = ({
           priority={priority}
           placeholder={placeholder}
           blurDataURL={blurDataURL}
-          sizes="(max-width: 768px) 100vw, 672px"
+          sizes="(max-width: 768px) 100vw, 840px"
           className="rounded-md border border-site-border-subtle transition-[filter] duration-300 group-hover/zoom:brightness-105"
           style={{ width: '100%', height: 'auto' }}
         />

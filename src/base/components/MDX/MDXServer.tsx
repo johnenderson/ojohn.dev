@@ -43,6 +43,8 @@ const rehypeShikiOptions = {
 
 interface MDXServerProps {
   source: string;
+  /** Componentes extras, só para a página que os usa. */
+  extraComponents?: Parameters<typeof compileMDX>[0]['components'];
 }
 
 function withSmoothRender(source: string) {
@@ -53,10 +55,10 @@ function withSmoothRender(source: string) {
   return `<SmoothRender>\n\n${source}\n\n</SmoothRender>`;
 }
 
-export async function MDXServer({ source }: MDXServerProps) {
+export async function MDXServer({ source, extraComponents }: MDXServerProps) {
   const { content } = await compileMDX({
     source: withSmoothRender(source),
-    components,
+    components: { ...components, ...extraComponents },
     options: {
       mdxOptions: {
         // rehype-slug (github-slugger) is the single source of heading ids.
