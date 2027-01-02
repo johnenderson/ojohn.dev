@@ -13,20 +13,48 @@ const DOWNLOAD = 32;
 
 const phasesFor = (rtt: number, protocol: Protocol, reuse: boolean) => {
   const quic = protocol === 'h3';
+  const skipped = 'pulado: conexão reaproveitada';
   const rows = [
-    { name: 'Consulta DNS', ms: reuse ? 0 : DNS, setup: true },
+    {
+      name: 'Consulta DNS',
+      ms: reuse ? 0 : DNS,
+      setup: true,
+      why: reuse
+        ? 'pulado: resposta já em cache'
+        : 'resolvedor próximo, resposta em cache',
+    },
     {
       name: quic ? 'Handshake de transporte' : 'Handshake TCP',
       ms: reuse || quic ? 0 : rtt,
       setup: true,
+      why: reuse
+        ? skipped
+        : quic
+        ? 'embutido no handshake do QUIC'
+        : 'SYN, SYN-ACK, ACK: 1 ida e volta',
     },
     {
       name: quic ? 'Handshake QUIC + TLS 1.3' : 'Handshake TLS',
       ms: reuse ? 0 : protocol === 'h1' ? 2 * rtt : rtt,
       setup: true,
+      why: reuse
+        ? skipped
+        : protocol === 'h1'
+        ? 'TLS 1.2: 2 idas e voltas'
+        : 'TLS 1.3: 1 ida e volta',
     },
-    { name: 'Requisição e servidor', ms: rtt + SERVER, setup: false },
-    { name: 'Download de 200 KB', ms: DOWNLOAD, setup: false },
+    {
+      name: 'Requisição e servidor',
+      ms: rtt + SERVER,
+      setup: false,
+      why: `1 ida e volta + ${SERVER} ms de trabalho no servidor`,
+    },
+    {
+      name: 'Download de 200 KB',
+      ms: DOWNLOAD,
+      setup: false,
+      why: '200 KB a 50 Mbps',
+    },
   ];
   let start = 0;
   return rows.map((row) => {
@@ -96,13 +124,15 @@ export const RequestSim = () => {
         </Check>
       </Row>
       <Bars
+        mark={[share(firstByte), `primeiro byte aos ${firstByte} ms`]}
         label="Cascata das fases da requisição"
         axis={scale.map((ms) => [share(ms), `${ms} ms`])}
         rows={phases.map((phase) => ({
           name: phase.name,
           from: share(phase.start),
           to: share(phase.start + phase.ms),
-          value: `${phase.ms} ms`,
+          value: phase.ms ? `${phase.ms} ms` : `0 ms · ${phase.why}`,
+          title: `${phase.ms} ms · ${phase.why} · começa aos ${phase.start} ms`,
           color: phase.setup ? 'var(--sd-o)' : 'var(--sd-b)',
         }))}
       />

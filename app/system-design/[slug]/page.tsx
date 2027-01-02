@@ -7,9 +7,12 @@ import { HeadingAnchors } from '@/base/article/HeadingAnchors';
 import { TableOfContents } from '@/base/article/TableOfContents/TableOfContents';
 import { MDXServer } from '@/base/components/MDX/MDXServer';
 import { PageTitle } from '@/base/components/PageTitle';
+import { DiagramLegend } from '@/features/system-design/components/DiagramLegend';
 import { Drawing } from '@/features/system-design/components/Drawing';
 import { Table } from '@/features/system-design/components/Table';
 import { YouTubeEmbed } from '@/features/system-design/components/YouTubeEmbed';
+import { Faq } from '@/features/system-design/components/faq/Faq';
+import { Glossary } from '@/features/system-design/components/glossary/Glossary';
 import { ApiPagingSim } from '@/features/system-design/components/sims/ApiPagingSim';
 import {
   NinesChart,
@@ -59,7 +62,14 @@ import { WindowSim } from '@/features/system-design/components/sims/WindowSim';
 import { VideoPlayer } from '@/features/system-design/components/video/VideoPlayer';
 import { TOPICS, getTopic } from '@/features/system-design/topics';
 
+const TITLES = Object.fromEntries(
+  TOPICS.map(({ slug, title }) => [slug, title]),
+);
+
 const FICHA_COMPONENTS = {
+  DiagramLegend,
+  Glossary: () => <Glossary titles={TITLES} />,
+  Faq,
   NinesChart,
   ChainSim,
   CommSim,
@@ -165,7 +175,6 @@ export default async function Page({ params }: Readonly<Props>) {
           , com mudanças: tradução; simulações e animações reescritas; links; e
           cores dos desenhos (verde: o que funciona; vermelho: falha; laranja:
           atenção; azul: destaque). Versão traduzida em 1º de janeiro de 2027.
-          {topic.ownText ? ` ${topic.ownText}` : null}
         </footer>
         <CodeCopyButtons />
         <HeadingAnchors />

@@ -12,6 +12,20 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
+// Aberturas de cada parte, traduzidas da fonte.
+const PARTS: Record<string, string> = {
+  Fundamentos:
+    'O vocabulário e o punhado de fatos básicos que toda discussão de design pressupõe. Aprenda estes primeiro; tudo depois se apoia neles.',
+  Método:
+    'Um jeito repetível de atacar qualquer enunciado, e os números de que você precisa para raciocinar sobre escala em voz alta.',
+  Escala:
+    'Todo sistema grande começou como uma máquina só. Cada passo abaixo existe porque um limite específico foi atingido.',
+  Blocos:
+    'Os componentes e padrões que aparecem em quase todo design. Aprenda o que cada um compra para você e o que ele quebra.',
+  Revisão:
+    'As perguntas que aparecem em quase toda entrevista e os trade-offs por trás delas.',
+};
+
 export default function Page() {
   return (
     <>
@@ -20,11 +34,19 @@ export default function Page() {
         subtitle="Fichas de consulta: fundamentos, método e blocos de construção de sistemas."
       />
 
+      <p className="text-site-body">
+        Aprenda system design do jeito que as entrevistas e as quedas em
+        produção ensinam. Comece com um servidor, acrescente cada componente só
+        quando um número obrigar e defenda cada escolha com uma estimativa. Cada
+        tema traz um diagrama para percorrer ou um simulador para quebrar.
+      </p>
+
       {[...new Set(TOPICS.map(({ part }) => part))].map((part) => (
         <section key={part}>
           <h2 className="m-0 mb-3 text-lg font-bold text-site-foreground">
             {part}
           </h2>
+          <p className="mt-0 text-sm text-site-body">{PARTS[part]}</p>
           <ul className="m-0 mb-10 grid list-none gap-3 p-0 sm:grid-cols-2">
             {TOPICS.filter((topic) => topic.part === part).map((topic) => (
               <li key={topic.slug}>
@@ -50,6 +72,11 @@ export default function Page() {
         </section>
       ))}
 
+      <p className="text-sm text-site-body-muted">
+        <strong>Sobre os números.</strong> São ordens de grandeza arredondadas,
+        para raciocinar em voz alta. Produtos são citados como exemplos de uma
+        técnica.
+      </p>
       <p className="text-sm text-site-body-muted">
         Baseado no{' '}
         <a

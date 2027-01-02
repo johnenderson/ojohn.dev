@@ -12,6 +12,8 @@
   existe no script da fonte: o glossário (I.1), as perguntas frequentes (VI.1)
   e o quiz (VI.3). Onde um simulador novo exibe prosa que na fonte está no
   script, o texto é próprio.
+- Terceira mudança de escopo (2027-01-01): entram as perguntas frequentes (VI.1). O autor do site autorizou copiar o que está no script, segundo o John.
+- Quarta mudança de escopo (2027-01-02): entram o glossário (I.1), as aberturas de parte e os textos do script, no lugar dos textos próprios. Quiz e estudos de caso continuam fora.
 
 ## Visão geral
 

@@ -12,6 +12,7 @@ import extra2 from './content/disponibilidade.mdx?raw';
 import topic7 from './content/estruturas-probabilisticas.mdx?raw';
 import topic10 from './content/eventos.mdx?raw';
 import topic9 from './content/filas-e-streams.mdx?raw';
+import extra13 from './content/glossario.mdx?raw';
 import topic15 from './content/identidade-e-segredos.mdx?raw';
 import extra1 from './content/latencia-e-percentis.mdx?raw';
 import topic2 from './content/load-balancing.mdx?raw';
@@ -21,6 +22,7 @@ import extra9 from './content/numeros-de-latencia.mdx?raw';
 import topic13 from './content/observabilidade.mdx?raw';
 import extra5 from './content/padroes-de-comunicacao.mdx?raw';
 import topic3 from './content/performance-de-banco.mdx?raw';
+import extra12 from './content/perguntas-frequentes.mdx?raw';
 import extra7 from './content/plano-de-45-minutos.mdx?raw';
 import topic1 from './content/rate-limiting.mdx?raw';
 import extra11 from './content/tabela-de-tradeoffs.mdx?raw';
@@ -41,12 +43,20 @@ export type Topic = {
   part: 'Fundamentos' | 'Método' | 'Escala' | 'Blocos' | 'Revisão';
   /** Âncora do bloco no Casebook. */
   source: string;
-  /** Trecho da ficha que não veio do Casebook, citado no rodapé. */
-  ownText?: string;
   content: string;
 };
 
 export const TOPICS: Topic[] = [
+  {
+    slug: 'glossario',
+    origin: 'I.1',
+    title: 'Glossário',
+    summary: 'Os termos básicos de toda conversa de design.',
+    level: 'Básico',
+    part: 'Fundamentos',
+    source: 'glossary',
+    content: extra13,
+  },
   {
     slug: 'anatomia-de-uma-requisicao',
     origin: 'I.2',
@@ -95,7 +105,6 @@ export const TOPICS: Topic[] = [
     level: 'Básico',
     part: 'Fundamentos',
     source: 'f-data',
-    ownText: 'Os exemplos e descrições dos modelos de dados são texto próprio.',
     content: extra4,
   },
   {
@@ -106,7 +115,6 @@ export const TOPICS: Topic[] = [
     level: 'Básico',
     part: 'Fundamentos',
     source: 'f-comm',
-    ownText: 'As explicações do diagrama de comunicação são texto próprio.',
     content: extra5,
   },
   {
@@ -157,7 +165,6 @@ export const TOPICS: Topic[] = [
     level: 'Básico',
     part: 'Escala',
     source: 'scale',
-    ownText: 'As explicações dos passos e o diagrama são próprios.',
     content: extra10,
   },
   {
@@ -178,7 +185,6 @@ export const TOPICS: Topic[] = [
     level: 'Básico',
     part: 'Blocos',
     source: 'cache',
-    ownText: 'A seção sobre as estratégias de cache é texto próprio.',
     content: topic4,
   },
   {
@@ -320,6 +326,16 @@ export const TOPICS: Topic[] = [
     part: 'Blocos',
     source: 'dbperf',
     content: topic3,
+  },
+  {
+    slug: 'perguntas-frequentes',
+    origin: 'VI.1',
+    title: 'Perguntas frequentes',
+    summary: 'As perguntas conceituais mais comuns, com cartões de treino.',
+    level: 'Misto',
+    part: 'Revisão',
+    source: 'faq',
+    content: extra12,
   },
   {
     slug: 'tabela-de-tradeoffs',

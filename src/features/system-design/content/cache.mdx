@@ -6,10 +6,6 @@ Há cache em todas as camadas: o navegador, a CDN, o API gateway, um cache de ap
 
 ## Estratégias
 
-- **Cache-aside:** quem cuida do cache é a aplicação. Na leitura, ela procura a chave; se não estiver lá, busca no banco, guarda uma cópia no cache e responde. Na escrita, grava no banco e remove a chave, para que a próxima leitura traga o valor novo.
-- **Write-through:** a aplicação grava por meio do cache, que repassa ao banco antes de confirmar. Os dois ficam iguais, ao custo de uma escrita mais demorada e de ocupar memória com chaves que talvez ninguém leia.
-- **Write-back (ou write-behind):** a escrita é confirmada assim que entra no cache, e o banco é atualizado depois, em lotes. As escritas ficam rápidas, mas o que ainda não foi para o banco se perde se o cache cair. Aceitável para contadores; arriscado para pedidos e pagamentos.
-
 <CacheStrategies />
 
 ## Políticas de descarte

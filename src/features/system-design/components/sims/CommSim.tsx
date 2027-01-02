@@ -6,10 +6,12 @@ import { Chart } from './chart';
 import { Note, Segmented, Sim } from './kit';
 
 type Pattern = 'poll' | 'long' | 'sse' | 'ws' | 'hook';
-// [texto, vai da esquerda para a direita?, destaque: traz novidade?]
-type Message = [string, boolean, boolean?];
+// [texto, vai da esquerda para a direita? (null: aviso sem seta), destaque, falha]
+type Message = [string, boolean | null, boolean?, boolean?];
 
-// Sequências e explicações próprias: na fonte, estes textos vêm do script.
+const NEWS: Message = ['● dado novo no servidor', null, true];
+
+// Sequências e explicações traduzidas do script da fonte (ver NOTICE.md).
 const PATTERNS: Record<
   Pattern,
   { messages: Message[]; how: string; cost: string }
@@ -17,62 +19,80 @@ const PATTERNS: Record<
   poll: {
     messages: [
       ['tem novidade?', true],
-      ['não', false],
+      ['nada novo', false],
       ['tem novidade?', true],
-      ['não', false],
+      ['nada novo', false],
+      NEWS,
       ['tem novidade?', true],
-      ['sim, aqui está', false, true],
+      ['aqui está o dado', false, true],
+      ['tem novidade?', true],
+      ['nada novo', false],
+      NEWS,
+      ['tem novidade?', true],
+      ['aqui está o dado', false, true],
     ],
-    how: 'O cliente pergunta de tempos em tempos. Quase toda resposta vem vazia, e a novidade espera até a próxima pergunta.',
-    cost: 'Painéis que atualizam de vez em quando. Custa requisições desperdiçadas e até um intervalo de atraso; intervalo menor multiplica a carga.',
+    how: 'O cliente pergunta de tempos em tempos. A maioria das respostas vem vazia, e a novidade espera até a próxima pergunta.',
+    cost: 'Painéis que atualizam de vez em quando. Custos: requisições desperdiçadas e até um intervalo de atraso; intervalos menores multiplicam a carga.',
   },
   long: {
     messages: [
       ['tem novidade? (eu espero)', true],
-      ['… servidor segura a resposta …', false],
-      ['aqui está', false, true],
-      ['tem novidade? (eu espero)', true],
-      ['… segura de novo …', false],
-      ['aqui está', false, true],
+      ['aberta, esperando', null],
+      NEWS,
+      ['aqui está o dado', false, true],
+      ['tem novidade?', true],
+      ['aberta, esperando', null],
+      NEWS,
+      ['aqui está o dado', false, true],
+      ['tem novidade?', true],
+      ['aberta, esperando', null],
     ],
-    how: 'O servidor segura a requisição até ter novidade ou estourar o tempo, e o cliente pergunta de novo em seguida.',
-    cost: 'Quando não dá para usar WebSocket. Custa uma conexão presa por cliente e uma requisição nova a cada mensagem.',
+    how: 'O cliente pergunta e o servidor segura a requisição aberta até haver novidade ou estourar o tempo. O cliente pergunta de novo em seguida.',
+    cost: 'Quando não há WebSockets. Custos: uma conexão presa por cliente e uma requisição nova a cada mensagem.',
   },
   sse: {
     messages: [
-      ['GET /eventos', true],
+      ['GET /events', true],
       ['200, o fluxo fica aberto', false],
-      ['evento', false, true],
-      ['evento', false, true],
-      ['sinal de vida', false],
-      ['evento', false, true],
+      ['uma conexão HTTP fica aberta', null],
+      NEWS,
+      ['event: data', false, true],
+      [': comentário de keep-alive', false],
+      NEWS,
+      ['event: data', false, true],
     ],
-    how: 'Uma requisição HTTP abre um fluxo, e o servidor escreve eventos nele quando acontecem. O navegador reconecta sozinho.',
-    cost: 'Feeds, notificações, progresso, placares. Só vai do servidor para o cliente: para enviar, usa requisições comuns.',
+    how: 'Uma requisição HTTP abre um fluxo, e o servidor escreve eventos nele conforme acontecem. O navegador reconecta sozinho.',
+    cost: 'Feeds, notificações, barras de progresso e placares ao vivo. Só em um sentido: o cliente continua usando requisições comuns para enviar.',
   },
   ws: {
     messages: [
-      ['GET com Upgrade: websocket', true],
+      ['GET, Upgrade: websocket', true],
       ['101 Switching Protocols', false],
+      ['conexão full duplex, qualquer lado envia', null],
+      NEWS,
       ['mensagem', false, true],
-      ['mensagem', true, true],
-      ['mensagem', true, true],
+      ['mensagem', true],
+      NEWS,
       ['mensagem', false, true],
     ],
-    how: 'A requisição HTTP vira uma conexão nos dois sentidos, em que cada lado envia quando quiser, com pouco custo por mensagem.',
-    cost: 'Chat, jogos, edição colaborativa. Custa servidores com estado, roteamento fixo e lógica de reconexão.',
+    how: 'Uma requisição HTTP é promovida a WebSocket, uma conexão full duplex em que qualquer lado envia quando quiser, com pouquíssimo custo.',
+    cost: 'Chat, jogos e edição colaborativa. Custos: servidores com estado, roteamento fixo e lógica de reconexão.',
   },
   hook: {
     messages: [
-      ['registra a sua URL', true],
+      ['registra https://you.example/hooks', true],
       ['200', false],
-      ['POST evento 1', false, true],
+      NEWS,
+      ['POST evento evt_1', false, true],
       ['200 OK', true],
-      ['POST evento 2 (você não responde)', false, true],
-      ['reenvio do evento 2, mesmo ID', false, true],
+      NEWS,
+      ['POST evento evt_2', false, false, true],
+      ['você estourou o tempo', null, false, true],
+      ['reenvia evt_2, mesmo ID', false, true],
+      ['200 OK', true],
     ],
-    how: 'Em vez de você perguntar, o provedor chama a sua URL quando algo acontece e repete até receber 200.',
-    cost: 'Pagamentos, CI, integrações entre empresas. Custa um endpoint público, conferir assinatura e tratar eventos repetidos e fora de ordem.',
+    how: 'Em vez de você consultar um provedor, você dá a ele uma URL e ele chama você quando algo acontece, repetindo até receber 200.',
+    cost: 'Pagamentos, CI e integrações entre empresas. Custos: um endpoint público, conferência de assinatura e tratamento de eventos duplicados e fora de ordem.',
   },
 };
 
@@ -98,7 +118,10 @@ export const CommSim = () => {
         ]}
         onChange={setPattern}
       />
-      <Chart label="Mensagens trocadas entre os dois lados" height={330}>
+      <Chart
+        label="Mensagens trocadas entre os dois lados"
+        height={44 + messages.length * 34}
+      >
         {(width) => {
           const left = Math.max(52, Math.round(width * 0.16));
           const right = width - left;
@@ -106,7 +129,7 @@ export const CommSim = () => {
             <>
               {[
                 [left, hook ? 'Seu servidor' : 'Cliente'],
-                [right, hook ? 'Provedor' : 'Servidor'],
+                [right, hook ? 'Provedor (ex.: Stripe)' : 'Servidor'],
               ].map(([x, name]) => (
                 <g key={name}>
                   <text
@@ -118,12 +141,36 @@ export const CommSim = () => {
                   >
                     {name}
                   </text>
-                  <path d={`M${x} 32V320`} stroke="var(--site-border-muted)" />
+                  <path
+                    d={`M${x} 32V${40 + messages.length * 34}`}
+                    stroke="var(--site-border-muted)"
+                  />
                 </g>
               ))}
-              {messages.map(([text, toRight, news], i) => {
-                const y = 66 + i * 46;
-                const color = news ? 'var(--sd-b)' : 'var(--site-body-muted)';
+              <text x={0} y={20}>
+                tempo ↓
+              </text>
+              {messages.map(([text, toRight, news, failed], i) => {
+                const y = 58 + i * 34;
+                const color = failed
+                  ? 'var(--sd-r)'
+                  : news
+                  ? 'var(--sd-b)'
+                  : 'var(--site-body-muted)';
+                if (toRight === null) {
+                  return (
+                    <text
+                      key={i}
+                      x={width / 2}
+                      y={y - 4}
+                      textAnchor="middle"
+                      fontStyle="italic"
+                      style={{ fill: color }}
+                    >
+                      {text}
+                    </text>
+                  );
+                }
                 const [from, to] = toRight ? [left, right] : [right, left];
                 return (
                   <g key={i}>

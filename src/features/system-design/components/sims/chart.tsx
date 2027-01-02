@@ -65,10 +65,13 @@ export const Bars = ({
   label,
   rows,
   axis,
+  mark,
 }: {
   label: string;
   rows: Bar[];
   axis: [number, string][];
+  /** Linha vertical tracejada com nome, na posição de 0 a 1. */
+  mark?: [number, string];
 }) => {
   const [ref, width] = useWidth();
   const narrow = width < 520;
@@ -88,7 +91,7 @@ export const Bars = ({
   return (
     <div ref={ref}>
       <svg
-        viewBox={`0 0 ${width} ${bottom + 20}`}
+        viewBox={`0 ${mark ? -18 : 0} ${width} ${bottom + (mark ? 38 : 20)}`}
         role="img"
         aria-label={label}
         className="block w-full fill-site-body-muted text-xs"
@@ -108,6 +111,22 @@ export const Bars = ({
             </text>
           </g>
         ))}
+        {mark ? (
+          <g>
+            <path
+              d={`M${x(mark[0])} -4V${bottom}`}
+              stroke="var(--site-foreground)"
+              strokeDasharray="4 3"
+            />
+            <text
+              x={x(mark[0])}
+              y={-7}
+              textAnchor={mark[0] > 0.7 ? 'end' : 'middle'}
+            >
+              {mark[1]}
+            </text>
+          </g>
+        ) : null}
         {rows.map(({ name, from = 0, to, value, color, title }, i) => {
           const y = i * rowHeight + (narrow ? 20 : 8);
           return (

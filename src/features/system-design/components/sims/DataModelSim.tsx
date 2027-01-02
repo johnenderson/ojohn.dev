@@ -6,53 +6,53 @@ import { Facts, Note, Segmented, Sim } from './kit';
 
 type Model = 'rel' | 'kv' | 'doc' | 'wide' | 'graph' | 'search';
 
-// Exemplos e descrições próprios: na fonte, estes textos vêm do script.
+// Exemplos e descrições traduzidos do script da fonte (ver NOTICE.md).
 const MODELS: Record<
   Model,
   { code: string; shape: string; good: string; weak: string; tools: string }
 > = {
   rel: {
-    code: "clientes (id, nome, cidade)\n  7, 'Lia', 'Recife'\n\npedidos (id, cliente_id, total)\n  501, 7, 90\n  502, 7, 40\n\nSELECT p.id, p.total\nFROM pedidos p\nJOIN clientes c ON c.id = p.cliente_id\nWHERE c.cidade = 'Recife';",
-    shape: 'Tabelas com esquema fixo, ligadas por chaves.',
-    good: 'Joins, transações, restrições e perguntas que você não previu.',
-    weak: 'Dividir um banco entre várias máquinas exige sharding planejado.',
+    code: "users\n id  name  city\n 42  Ada   Malmö\n\norders\n id    user_id  total  placed_at\n 9001  42       120    2026-09-01\n 9002  42       35     2026-09-14\n\nSELECT o.id, o.total\nFROM orders o JOIN users u ON u.id = o.user_id\nWHERE u.city = 'Malmö';",
+    shape: 'Tabelas de linhas com esquema fixo, ligadas por chaves.',
+    good: 'Joins, transações, restrições e perguntas novas que você não previu.',
+    weak: 'Espalhar um banco por muitas máquinas exige um trabalho deliberado de sharding.',
     tools: 'PostgreSQL, MySQL, SQL Server',
   },
   kv: {
-    code: 'GET cliente:7\n→ {"nome":"Lia","cidade":"Recife"}\n\nGET pedido:501\n→ {"cliente":7,"total":90}\n\nSET sessao:abc "7" EX 1800',
-    shape: 'Um mapa gigante de chave para um valor que o banco não interpreta.',
-    good: 'Buscar por chave, muito rápido em qualquer escala: cache, sessão, carrinho.',
-    weak: 'Qualquer pergunta que não seja pela chave.',
+    code: 'GET user:42\n→ {"name":"Ada","city":"Malmö"}\n\nGET order:9001\n→ {"user":42,"total":120}\n\nSET cart:42 "[...]" EX 3600',
+    shape: 'Um hash map gigante: uma chave e um valor opaco.',
+    good: 'Uma busca por chave em qualquer escala, em micro a milissegundos. Caches, sessões, carrinhos.',
+    weak: 'Qualquer coisa além de “pegue esta chave”: sem consultas por valor, sem joins.',
     tools: 'Redis, DynamoDB, Memcached',
   },
   doc: {
-    code: '{\n  "_id": 7,\n  "nome": "Lia",\n  "cidade": "Recife",\n  "pedidos": [\n    { "id": 501, "total": 90 },\n    { "id": 502, "total": 40 }\n  ]\n}',
-    shape: 'Documentos JSON completos, com dados aninhados.',
-    good: 'Ler ou gravar o objeto inteiro de uma vez; campos que variam entre registros.',
-    weak: 'Relações entre documentos; dados duplicados que divergem.',
+    code: '{\n  "_id": 42, "name": "Ada", "city": "Malmö",\n  "orders": [\n    { "id": 9001, "total": 120, "items": ["keyboard"] },\n    { "id": 9002, "total": 35,  "items": ["cable"] }\n  ]\n}',
+    shape: 'Documentos JSON autocontidos, muitas vezes com dados aninhados.',
+    good: 'Ler ou gravar um objeto inteiro de uma vez; campos que variam entre registros.',
+    weak: 'Joins entre documentos e relações muitos para muitos; dados duplicados divergem.',
     tools: 'MongoDB, Firestore, Couchbase',
   },
   wide: {
-    code: 'PRIMARY KEY ((cliente_id), criado_em)\n\ncliente_id  criado_em   pedido  total\n7           2026-10-02  502     40\n7           2026-09-20  501     90\n\n-- uma partição por cliente, já ordenada:\n-- os últimos pedidos saem em uma leitura',
+    code: 'PRIMARY KEY ((user_id), placed_at)\n\nuser_id  placed_at   order_id  total\n42       2026-09-14  9002      35\n42       2026-09-01  9001      120\n\n/* uma partição por usuário, linhas ordenadas por tempo:\n   "últimos pedidos do usuário 42" é uma leitura só */',
     shape:
-      'Linhas agrupadas por uma chave de partição e ordenadas dentro dela.',
-    good: 'Muitas escritas e leituras por tempo dentro de uma chave: mensagens, eventos.',
-    weak: 'Consultas que não seguem a chave de partição: desenha-se uma tabela por consulta.',
+      'Linhas agrupadas em partições por chave e ordenadas dentro de cada partição.',
+    good: 'Volumes enormes de escrita e leituras ordenadas por tempo dentro de uma chave: mensagens, eventos, feeds.',
+    weak: 'Qualquer consulta fora do formato da chave de partição; você desenha as tabelas por consulta.',
     tools: 'Cassandra, ScyllaDB, HBase, Bigtable',
   },
   graph: {
-    code: "(Lia)-[:COMPROU]->(Teclado)<-[:COMPROU]-(Rui)\n(Rui)-[:COMPROU]->(Mouse)\n\nMATCH (:Cliente {nome:'Lia'})-[:COMPROU]->()\n  <-[:COMPROU]-()-[:COMPROU]->(sugestao)\nRETURN sugestao  // Mouse",
-    shape: 'Nós e relações, ambos guardados como dados.',
-    good: 'Vários saltos entre relações: amigos de amigos, fraude, recomendação.',
-    weak: 'Varreduras e análises sobre tudo; dividir um grafo é difícil.',
+    code: "(Ada)-[:BOUGHT]->(Keyboard)<-[:BOUGHT]-(Bo)\n(Bo)-[:BOUGHT]->(Wrist rest)\n\nMATCH (:User {name:'Ada'})-[:BOUGHT]->(p)\n      <-[:BOUGHT]-(other)-[:BOUGHT]->(rec)\nRETURN rec   /* → Wrist rest */",
+    shape: 'Nós e as relações entre eles, os dois de primeira classe.',
+    good: 'Muitos saltos entre relações: amigos de amigos, redes de fraude, recomendações.',
+    weak: 'Análises e varreduras em massa sobre tudo; fazer sharding de um grafo é difícil.',
     tools: 'Neo4j, Amazon Neptune',
   },
   search: {
-    code: 'termo       documentos\n"teclado"   501, 830\n"sem"       114, 501\n"fio"       114, 501, 977\n\nbusca "teclado sem fio"\n→ cruza as listas → 501, ordenado por relevância',
+    code: 'termo         documentos\n"wireless"    17, 204, 9001\n"keyboard"    9001, 9310\n"ergonomic"   204, 9001\n\nbusca "wireless keyboard"\n→ cruza as listas → 9001, ordenado por relevância',
     shape:
-      'Índice invertido: cada palavra aponta para os documentos que a contêm.',
-    good: 'Busca em texto, relevância, tolerância a erro de digitação, filtros.',
-    weak: 'Ser a fonte da verdade: atualiza com um pequeno atraso, alimentado pelo banco principal.',
+      'Um índice invertido: cada palavra aponta para os documentos que a contêm.',
+    good: 'Busca em texto completo, ordenação por relevância, tolerância a erro de digitação, facetas.',
+    weak: 'Ser a fonte da verdade: as atualizações aparecem com um pequeno atraso, então alimente a partir do banco principal.',
     tools: 'Elasticsearch, OpenSearch, Solr',
   },
 };
@@ -94,40 +94,45 @@ export const DataModelSim = () => {
   );
 };
 
+const COLUMNS = ['id', 'user', 'total', 'date'];
 const ROWS = [
-  ['9001', '42', '120'],
-  ['9002', '42', '35'],
-  ['9003', '7', '64'],
+  ['9001', '42', '120', '09-01'],
+  ['9002', '42', '35', '09-14'],
+  ['9003', '7', '64', '09-15'],
+  ['9004', '19', '210', '09-20'],
 ];
+const HOT = 2;
+
+const Cell = ({ value, hot }: { value: string; hot: boolean }) => (
+  <span
+    className="rounded border py-2 text-center text-[0.65rem] whitespace-nowrap sm:text-xs"
+    style={{
+      borderColor: hot ? 'var(--sd-b)' : 'var(--site-border-muted)',
+      background: hot ? 'var(--sd-b)' : undefined,
+      color: hot ? 'var(--site-background)' : 'var(--site-foreground)',
+    }}
+  >
+    {value}
+  </span>
+);
 
 export const RowColumnFigure = () => {
-  const strip = (title: string, cells: [string, boolean][]) => (
+  const strip = (title: string, cells: [string, boolean][], total: string) => (
     <div className="flex flex-col gap-1">
-      <span className="text-xs text-site-body-muted">{title}</span>
-      <div className="grid grid-cols-9 gap-0.5 font-mono text-xs">
-        {cells.map(([value, total], i) => (
-          <span
-            key={i}
-            className="rounded border py-2 text-center"
-            style={{
-              borderColor: total ? 'var(--sd-b)' : 'var(--site-border-muted)',
-              background: total ? 'var(--sd-b)' : undefined,
-              color: total
-                ? 'var(--site-background)'
-                : 'var(--site-foreground)',
-            }}
-          >
-            {value}
-          </span>
+      <span className="text-xs font-bold text-site-foreground">{title}</span>
+      <div className="grid grid-cols-8 gap-0.5 font-mono text-xs">
+        {cells.map(([value, hot], i) => (
+          <Cell key={i} value={value} hot={hot} />
         ))}
       </div>
+      <span className="text-xs text-site-body-muted">{total}</span>
     </div>
   );
   const byRow = ROWS.flatMap((row) =>
-    row.map((value, j): [string, boolean] => [value, j === 2]),
+    row.map((value, j): [string, boolean] => [value, j === HOT]),
   );
-  const byColumn = [0, 1, 2].flatMap((j) =>
-    ROWS.map((row): [string, boolean] => [row[j], j === 2]),
+  const byColumn = COLUMNS.flatMap((_, j) =>
+    ROWS.map((row): [string, boolean] => [row[j], j === HOT]),
   );
 
   return (
@@ -135,10 +140,30 @@ export const RowColumnFigure = () => {
       title="Linhas ou colunas no disco"
       intro="Compare onde ficam, no disco, as células da coluna em azul."
     >
-      {strip('Por linha: id, cliente, total, id, cliente, total…', byRow)}
+      <div className="flex flex-col gap-1">
+        <span className="text-xs font-bold text-site-foreground">
+          Tabela: orders
+        </span>
+        <div className="grid w-60 grid-cols-4 gap-0.5 font-mono text-xs">
+          {COLUMNS.map((column) => (
+            <span key={column} className="text-center text-site-body-muted">
+              {column}
+            </span>
+          ))}
+          {byRow.map(([value, hot], i) => (
+            <Cell key={i} value={value} hot={hot} />
+          ))}
+        </div>
+      </div>
       {strip(
-        'Por coluna: todos os ids, depois clientes, depois totais',
+        'Armazenamento por linha no disco',
+        byRow,
+        'Soma dos totais: lê as 16 células, linha por linha',
+      )}
+      {strip(
+        'Armazenamento colunar no disco',
         byColumn,
+        'Soma dos totais: lê 4 células numa sequência só',
       )}
       <Note>
         Para somar uma coluna (em azul), o armazenamento por linha lê todas as

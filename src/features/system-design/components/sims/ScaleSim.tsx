@@ -5,80 +5,121 @@ import { useEffect, useState } from 'react';
 import { useWidth } from './chart';
 import { Button, Note, Row, Segmented, Sim } from './kit';
 
-// Títulos, explicações e diagrama próprios: na fonte, eles vêm do script.
+// Passos, rótulos e legenda traduzidos do script da fonte (ver NOTICE.md).
 const STEPS = [
   [
     'Um servidor faz tudo',
-    'É o jeito mais rápido de publicar: aplicação, banco e arquivos na mesma máquina, com o DNS apontando para ela.',
-    'Se a máquina cai, cai tudo. Uma máquina maior adia o problema, mas tem teto e continua sem failover.',
+    'O jeito mais rápido de publicar. O DNS devolve o endereço IP do servidor, e os navegadores falam direto com ele. Aplicação web, banco e arquivos enviados dividem a mesma máquina.',
+    'Um ponto único de falha, e vai faltar CPU, memória ou disco. Uma máquina maior (escalar na vertical) ganha tempo, mas tem um teto rígido e continua sem failover.',
   ],
   [
     'Separar o banco',
-    'Web e dados passam a crescer separados, e o banco pode ser escolhido para o tipo de consulta.',
-    'Cada consulta ganha uma ida e volta na rede, e agora há dois pontos únicos de falha.',
+    'A camada web e a de dados passam a escalar de forma independente, e você pode escolher o banco certo: relacional para joins e transações, chave-valor ou documento para buscas simples em escala enorme.',
+    'Um salto de rede a mais por consulta, cerca de meio milissegundo dentro de um data center. As duas caixas continuam sendo pontos únicos de falha.',
   ],
   [
-    'Load balancer e mais servidores web',
-    'O balanceador reparte as requisições e deixa de enviar para quem falha no health check. Crescer vira adicionar máquina.',
-    'O banco é o próximo ponto único de falha, e sessão guardada na memória de um servidor se perde quando a requisição cai em outro.',
+    'Adicionar um load balancer e mais servidores web',
+    'Os usuários chegam ao IP público do balanceador, e ele espalha as requisições entre servidores web numa rede privada. Quando um servidor falha no health check, o tráfego vai para os outros. Ganhar capacidade é adicionar servidores.',
+    'O banco agora é o ponto único de falha evidente. E um servidor que guarda dados de sessão na própria memória quebra quando a próxima requisição do usuário cai em outro.',
   ],
   [
     'Replicar o banco',
-    'Lê-se muito mais do que se escreve: o primário recebe as escritas, e as réplicas atendem leituras e assumem se ele cair.',
-    'A réplica atrasa. Quem acabou de gravar precisa ler do primário.',
+    'A maioria das aplicações lê muito mais do que escreve. O primário recebe todas as escritas; as réplicas copiam o log dele e atendem leituras. Se o primário cair, uma réplica é promovida.',
+    'Atraso de replicação: uma leitura logo depois de uma escrita pode devolver dado velho. Leia do primário as suas próprias escritas recentes quando isso importar.',
   ],
   [
-    'Colocar um cache',
-    'Os dados mais pedidos saem da memória em menos de um milissegundo, sem tocar no banco.',
-    'Dado velho, invalidação para acertar e um cache frio depois de reiniciar.',
+    'Adicionar um cache',
+    'Os dados quentes vêm da memória em menos de um milissegundo, em vez de uma consulta ao banco. Com cache-aside, o servidor lê o cache primeiro e, no miss, lê o banco e guarda o resultado com um TTL.',
+    'Dado velho, bugs de invalidação e um cache frio depois de reiniciar. Planeje o descarte (LRU) e proteja contra stampedes quando uma chave quente expira.',
   ],
   [
-    'Arquivos estáticos na CDN',
-    'Imagens, vídeo, JavaScript e CSS saem de um ponto perto de cada pessoa, e o tráfego nos seus servidores cai muito.',
-    'Conta da CDN e invalidação quando o arquivo muda; versionar o nome do arquivo resolve a maior parte.',
+    'Servir arquivos estáticos por uma CDN',
+    'Imagens, vídeo, JavaScript e CSS vêm de servidores de borda perto de cada usuário. A latência cai e o tráfego nos seus servidores despenca.',
+    'A conta da CDN, e a invalidação quando os arquivos mudam. Ponha uma versão no nome do arquivo (app.3f9a.js) em vez de expurgar.',
   ],
   [
-    'Web sem estado',
-    'A sessão sai da memória do servidor para um armazenamento compartilhado: qualquer servidor atende qualquer requisição.',
-    'Toda requisição lê a sessão pela rede, então esse armazenamento precisa ser rápido e redundante.',
+    'Tornar a camada web sem estado',
+    'Os dados de sessão saem da memória do servidor para um armazenamento compartilhado. Qualquer servidor passa a atender qualquer requisição, então autoscaling e rolling deploys viram rotina.',
+    'Toda requisição lê o estado da sessão pela rede, então o armazenamento compartilhado precisa ser rápido e altamente disponível.',
   ],
   [
-    'Trabalho lento numa fila',
-    'E-mail, redimensionar imagem, fan-out: o web publica uma tarefa e responde na hora; os workers consomem no próprio ritmo.',
-    'O trabalho termina depois, e a mensagem pode chegar duas vezes: os workers precisam ser idempotentes.',
+    'Mover o trabalho lento para uma fila',
+    'Enviar e-mail, redimensionar imagens, fazer fan-out de posts: o servidor web publica uma tarefa e responde na hora. Os workers consomem no próprio ritmo, e as rajadas esperam na fila em vez de estourar o tempo.',
+    'O trabalho termina mais tarde, e as mensagens podem ser entregues duas vezes. Os workers precisam ser idempotentes, e você precisa vigiar o atraso da fila.',
   ],
   [
-    'Sharding do banco',
-    'Quando escrita ou volume não cabem num primário, as linhas são divididas por uma chave, como o id do usuário.',
-    'Join e transação entre shards ficam difíceis, uma chave quente sobrecarrega um deles, e mudar a quantidade exige consistent hashing ou um diretório.',
+    'Fazer sharding do banco',
+    'Quando as escritas ou o volume de dados não cabem num primário, divida as linhas entre shards por uma shard key, como user_id. Cada shard é um primário com as próprias réplicas.',
+    'Joins e transações entre shards ficam difíceis, uma chave quente (uma celebridade) pode sobrecarregar um shard, e mudar a quantidade de shards exige consistent hashing ou um diretório de busca. Além disso: vários data centers com geo DNS, e métricas, logs e alertas em todo lugar.',
   ],
 ] as const;
 
 // id, x, y, rótulo, do passo, até o passo
 const NODES = [
+  ['dns', 10, 30, 'DNS', 0, 8],
   ['users', 10, 150, 'Usuários', 0, 8],
   ['cdn', 170, 30, 'CDN', 5, 8],
   ['lb', 170, 150, 'Load balancer', 2, 8],
-  ['one', 330, 150, 'Web + banco', 0, 0],
-  ['web', 330, 150, 'Web', 1, 1],
+  ['one', 330, 150, 'Servidor único', 0, 0],
+  ['web', 330, 150, 'Servidor web', 1, 1],
   ['web1', 330, 100, 'Web 1', 2, 8],
   ['web2', 330, 200, 'Web 2', 2, 8],
   ['cache', 490, 30, 'Cache', 4, 8],
   ['db', 650, 150, 'Banco', 1, 2],
   ['primary', 650, 90, 'Primário', 3, 7],
-  ['replica', 650, 170, 'Réplicas', 3, 7],
+  ['replica', 650, 170, 'Réplicas ×2', 3, 7],
   ['s1', 650, 80, 'Shard 1', 8, 8],
   ['s2', 650, 145, 'Shard 2', 8, 8],
   ['s3', 650, 210, 'Shard 3', 8, 8],
   ['session', 170, 290, 'Sessões', 6, 8],
-  ['queue', 490, 290, 'Fila', 7, 8],
+  ['queue', 490, 290, 'Fila de tarefas', 7, 8],
   ['workers', 650, 290, 'Workers', 7, 8],
 ] as const;
 
 type Id = (typeof NODES)[number][0];
 
+// Segunda linha de cada caixa.
+const SUB: Partial<Record<Id, string>> = {
+  dns: 'nome → IP',
+  users: 'web e celular',
+  cdn: 'na borda',
+  lb: 'IP público',
+  one: 'app + DB + arquivos',
+  web1: 'IP privado',
+  web2: 'IP privado',
+  cache: 'em memória',
+  db: 'uma instância',
+  primary: 'só escritas',
+  replica: 'leituras',
+  s1: 'user_id % 3 = 0',
+  s2: 'user_id % 3 = 1',
+  s3: 'user_id % 3 = 2',
+  session: 'compartilhado',
+  workers: 'e-mail, miniaturas',
+};
+
+// Nome de cada ligação, mostrado só na tela larga.
+const LABELS: Record<string, string> = {
+  'users-dns': 'consulta',
+  'users-one': 'HTTP',
+  'users-web': 'HTTP',
+  'web-db': 'SQL',
+  'users-lb': 'HTTPS',
+  'web1-db': 'SQL',
+  'web1-primary': 'escritas',
+  'web2-replica': 'leituras',
+  'primary-replica': 'replica',
+  'web1-cache': 'lê primeiro',
+  'users-cdn': 'estáticos',
+  'web2-session': 'sessões',
+  'web2-queue': 'publica tarefa',
+  'web1-s1': 'por user_id',
+};
+
 // origem, destino, do passo, até o passo
 const EDGES: [Id, Id, number, number][] = [
+  ['users', 'dns', 0, 8],
+  ['primary', 'replica', 3, 7],
   ['users', 'one', 0, 0],
   ['users', 'web', 1, 1],
   ['web', 'db', 1, 1],
@@ -102,6 +143,7 @@ const EDGES: [Id, Id, number, number][] = [
 // Posições em tela estreita, em três colunas. Os apoios ficam acima dos
 // servidores web, para nenhuma ligação com o banco atravessar uma caixa.
 const NARROW: Record<Id, [number, number]> = {
+  dns: [110, -70],
   cdn: [0, 0],
   users: [110, 0],
   workers: [220, 0],
@@ -208,6 +250,7 @@ export const ScaleSim = () => {
               return (
                 <path
                   key={`${a}-${b}`}
+                  strokeDasharray={a === 'primary' ? '5 4' : undefined}
                   d={`M${x1} ${y1}L${x2} ${y2}`}
                   stroke={
                     from === step && step
@@ -240,16 +283,54 @@ export const ScaleSim = () => {
                 />
                 <text
                   x={x + size / 2}
-                  y={y + 27}
+                  y={y + (SUB[id] ? 19 : 27)}
                   textAnchor="middle"
-                  fontSize={narrow ? 13 : 14}
+                  fontSize={narrow ? 12 : 13}
                   fill="var(--site-foreground)"
                 >
                   {label}
                 </text>
+                {SUB[id] ? (
+                  <text
+                    x={x + size / 2}
+                    y={y + 35}
+                    textAnchor="middle"
+                    fontSize={10}
+                    fill="var(--site-body-muted)"
+                  >
+                    {/* a sessão e os servidores mudam de nome no passo 6 */}
+                    {(id === 'web1' || id === 'web2') && step >= 6
+                      ? 'sem estado'
+                      : SUB[id]}
+                  </text>
+                ) : null}
               </g>
             );
           })}
+          {!narrow &&
+            EDGES.filter(([, , from, to]) => visible(from, to)).map(
+              ([a, b]) => {
+                const label = LABELS[`${a}-${b}`];
+                if (!label) return null;
+                const [x1, y1] = center(a);
+                const [x2, y2] = center(b);
+                return (
+                  <text
+                    key={label + a + b}
+                    x={(x1 + x2) / 2}
+                    y={(y1 + y2) / 2 - 3}
+                    textAnchor="middle"
+                    fontSize={10}
+                    fill="var(--site-body-muted)"
+                    stroke="var(--site-card)"
+                    strokeWidth={3}
+                    paintOrder="stroke"
+                  >
+                    {label}
+                  </text>
+                );
+              },
+            )}
         </svg>
       </div>
       <p className="m-0 font-mono text-xs tracking-wider uppercase">

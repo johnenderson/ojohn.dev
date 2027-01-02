@@ -61,13 +61,19 @@ export const TransferSim = () => {
               name: `${rate} (${name})`,
               to: share(times[i]),
               value: seconds(times[i]),
+              title: `${seconds(times[i])} · ${fmt(
+                size,
+              )} ${unitName} a ${rate} · cerca de ${seconds(
+                times[i] / 0.8,
+              )} a 80% realistas da capacidade do link`,
             }))}
           />
           <Note>
             Mover {fmt(size)} {unitName} leva {seconds(times[1])} em banda larga
             e {seconds(times[3])} num link de 10 Gbps, sem contar a sobrecarga.
             A escala do gráfico é logarítmica. Na casa dos petabytes, empresas
-            despacham discos físicos.
+            despacham discos físicos; o AWS Snowball existe exatamente para
+            isso.
           </Note>
         </>
       ) : (

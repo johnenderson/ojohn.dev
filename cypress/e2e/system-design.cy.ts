@@ -7,6 +7,7 @@ import {
 import { simulatePool } from '../../src/features/system-design/components/sims/threadPool';
 
 const SLUGS: [string, number][] = [
+  ['glossario', 0],
   ['anatomia-de-uma-requisicao', 1],
   ['latencia-e-percentis', 0],
   ['disponibilidade', 0],
@@ -18,6 +19,7 @@ const SLUGS: [string, number][] = [
   ['conta-de-padaria', 0],
   ['numeros-de-latencia', 0],
   ['de-um-servidor-a-milhoes', 0],
+  ['perguntas-frequentes', 0],
   ['tabela-de-tradeoffs', 0],
   ['load-balancing', 2],
   ['cache', 3],
@@ -38,7 +40,7 @@ const SLUGS: [string, number][] = [
 ];
 
 describe('/system-design', () => {
-  it('abre o índice e as 28 fichas, sem indexação, com os desenhos', () => {
+  it('abre o índice e as 30 fichas, sem indexação, com os desenhos', () => {
     for (const [slug, drawings] of SLUGS) {
       cy.visit(`/system-design/${slug}`);
       cy.get('meta[name="robots"]')
@@ -50,7 +52,7 @@ describe('/system-design', () => {
       );
     }
     cy.visit('/system-design');
-    cy.get('main h3 a').should('have.length', 28);
+    cy.get('main h3 a').should('have.length', 30);
     cy.request({ url: '/system-design/nao-existe', failOnStatusCode: false })
       .its('status')
       .should('eq', 404);
@@ -175,6 +177,25 @@ describe('/system-design', () => {
     const first = addVisitors(Array<number>(64).fill(0), 0);
     expect(estimate(first)).to.eq(780);
     expect(estimate(addVisitors(first, 1000))).to.eq(1699);
+  });
+
+  it('busca, filtra e treina as perguntas frequentes', () => {
+    cy.visit('/system-design/perguntas-frequentes');
+    // Espera a hidratação: antes dela a busca não filtra.
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(1000);
+    cy.get('.sd-sim details').should('have.length', 70);
+    cy.get('input[type="search"]').type('replicacao lider');
+    cy.get('.sd-sim details').should('have.length.lessThan', 70);
+    cy.get('input[type="search"]').clear();
+    cy.contains('button', 'Segurança 5').click();
+    cy.get('.sd-sim details').should('have.length', 5);
+    cy.contains('button', 'Treinar com cartões').click();
+    cy.contains('Cartão 1 de 5');
+    cy.contains('button', 'Mostrar a resposta').click();
+    cy.contains('Use TLS em todo lugar').should('not.exist');
+    cy.contains('button', 'Próximo').click();
+    cy.contains('Cartão 2 de 5');
   });
 
   it('calcula os números dos fundamentos e do método', () => {
