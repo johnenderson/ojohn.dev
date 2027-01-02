@@ -7,7 +7,7 @@ de Arman Ajabkhani (armantik.com), sob
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br). Seguem a
 mesma licença, e não a CC BY-NC-SA 4.0 do resto do site.
 
-Mudanças: tradução para o português; links ajustados; cores dos desenhos;
+Mudanças: tradução para o português; links ajustados; cores, cantos e ligações dos desenhos;
 versão em pé dos desenhos (`*.narrow.svg`) para telas estreitas; e simulações e
 animações reescritas. O quiz e os estudos de caso não foram copiados.
 

@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 260" role="img" aria-label="Resolução de DNS: o navegador pergunta ao resolvedor, que consulta o servidor raiz, o servidor .com e o servidor autoritativo, e devolve a resposta em cache.">
-<path class="sk" stroke-width="1.6" d="M10 100h120v52H10z M230 96h150v60H230z M480 20h150v48H480z M480 102h150v48H480z M480 184h150v48H480z" />
-<path class="sm" stroke-width="1.4" d="M130 116H230 M222 112l8 4l-8 4 M380 108L480 48 M473 48l7 0l-2 7 M380 126H480 M473 122l7 4l-7 4 M380 144L480 204 M478 197l2 7l-7 0" />
+<path class="sk" stroke-width="1.6" d="M16 100h108a6 6 0 0 1 6 6v40a6 6 0 0 1 -6 6h-108a6 6 0 0 1 -6 -6v-40a6 6 0 0 1 6 -6z M236 96h138a6 6 0 0 1 6 6v48a6 6 0 0 1 -6 6h-138a6 6 0 0 1 -6 -6v-48a6 6 0 0 1 6 -6z M486 20h138a6 6 0 0 1 6 6v36a6 6 0 0 1 -6 6h-138a6 6 0 0 1 -6 -6v-36a6 6 0 0 1 6 -6z M486 102h138a6 6 0 0 1 6 6v36a6 6 0 0 1 -6 6h-138a6 6 0 0 1 -6 -6v-36a6 6 0 0 1 6 -6z M486 184h138a6 6 0 0 1 6 6v36a6 6 0 0 1 -6 6h-138a6 6 0 0 1 -6 -6v-36a6 6 0 0 1 6 -6z" />
+<path class="sm" stroke-width="1.4" d="M130 116H230 M222 112l8 4l-8 4 M380 112H430V44H480 M472 40l8 4l-8 4 M380 126H480 M472 122l8 4l-8 4 M380 140H430V208H480 M472 204l8 4l-8 4" />
 <path class="sb" stroke-width="1.8" d="M230 138H130 M138 134l-8 4l8 4" />
 <text class="tk" font-size="14" text-anchor="middle" x="70" y="122">navegador</text>
 <text class="tm" font-size="12" text-anchor="middle" x="70" y="140">+ cache do SO</text>
@@ -14,7 +14,7 @@
 <text class="tm" font-size="12" text-anchor="middle" x="555" y="223">IP 93.184.216.34</text>
 <text class="tm" font-size="12" text-anchor="middle" x="180" y="106">1: example.com?</text>
 <text class="tb" font-size="12" text-anchor="middle" x="180" y="158">5: resposta</text>
-<text class="tm" font-size="13" text-anchor="middle" x="420" y="68">2</text>
-<text class="tm" font-size="13" text-anchor="middle" x="430" y="118">3</text>
-<text class="tm" font-size="13" text-anchor="middle" x="420" y="196">4</text>
+<text class="tm" font-size="13" text-anchor="middle" x="420" y="82">2</text>
+<text class="tm" font-size="13" text-anchor="middle" x="455" y="120">3</text>
+<text class="tm" font-size="13" text-anchor="middle" x="420" y="180">4</text>
 </svg>

@@ -1,3 +1,5 @@
+import type { ReactNode } from 'react';
+
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 
@@ -11,7 +13,16 @@ const DRAWINGS_DIR = path.join(
  * e contêm só path, circle, text e tspan, porque entram na página como HTML.
  * Um id sem arquivo lança erro e derruba o build.
  */
-export const Drawing = ({ id, caption }: { id: string; caption: string }) => {
+export const Drawing = ({
+  id,
+  caption,
+  children,
+}: {
+  id: string;
+  caption: string;
+  /** Explicação que acompanha o desenho, dentro da mesma moldura. */
+  children?: ReactNode;
+}) => {
   const narrow = path.join(DRAWINGS_DIR, `${id}.narrow.svg`);
   const hasNarrow = existsSync(narrow);
 
@@ -29,8 +40,9 @@ export const Drawing = ({ id, caption }: { id: string; caption: string }) => {
           dangerouslySetInnerHTML={{ __html: readFileSync(narrow, 'utf8') }}
         />
       )}
-      <figcaption className="text-center text-sm text-site-body-muted">
-        {caption}
+      <figcaption className="mt-3 text-sm leading-6 text-site-body">
+        <strong className="text-site-foreground">{caption}</strong>
+        {children}
       </figcaption>
     </figure>
   );

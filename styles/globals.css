@@ -1986,9 +1986,22 @@ article.post .article-body .sd-terms li > strong:first-child {
   --sd-p: #a78bfa;
   --sd-t: #2dd4bf;
 }
+figure.sd-drawing {
+  border: 1px solid var(--site-border-muted);
+  border-radius: 0.5rem;
+  background: var(--site-card);
+  padding: 1rem;
+}
 .sd-drawing svg {
   width: 100%;
   min-width: 30rem;
+  max-width: 48rem;
+  margin-inline: auto;
+}
+article.post .article-body .sd-drawing p {
+  margin: 0.25rem 0 0;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 /* Desenho com versão em pé (<id>.narrow.svg) para telas estreitas. */
