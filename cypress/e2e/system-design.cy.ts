@@ -188,7 +188,7 @@ describe('/system-design', () => {
     // Espera a hidratação: antes dela o clique no botão não faz nada.
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(1000);
-    cy.contains('.sd-sim', 'Passo 0 de 8').within(() => {
+    cy.contains('.sd-sim', 'de um servidor a milhões').within(() => {
       cy.contains('button', 'Próximo passo').should('not.be.disabled');
       cy.get('[role="group"] button').last().click();
       cy.contains('Passo 8 de 8');
