@@ -64,7 +64,9 @@ const warm = (algorithm: Algorithm, slow: boolean) => {
 
 const noteFor = (algorithm: Algorithm, slow: boolean) => {
   if (algorithm === 'random') {
-    return 'O sorteio não guarda estado, mas uma maré de azar empilha trabalho num servidor só, e ele não percebe que C é lento.';
+    return `O sorteio não guarda estado, mas uma maré de azar empilha trabalho num servidor só${
+      slow ? ', e ele não percebe que C é lento' : ''
+    }.`;
   }
   if (algorithm === 'least') {
     return slow

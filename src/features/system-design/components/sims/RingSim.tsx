@@ -258,8 +258,10 @@ export const RingSim = () => {
       </label>
       <Note>
         {selected} cai na posição {hash(selected).toFixed(3).replace('.', ',')}.
-        Primário: {replicas[0]}. Réplicas, os próximos servidores distintos no
-        sentido horário: {replicas.slice(1).join(' e ')}.
+        Primário: {replicas[0]}.{' '}
+        {replicas.length > 2
+          ? `Réplicas, os próximos servidores distintos no sentido horário: ${replicas[1]} e ${replicas[2]}.`
+          : `Réplica: ${replicas[1]}. Com dois servidores, não há onde guardar a terceira cópia.`}
       </Note>
       <Note>
         Adicione um servidor e compare os dois contadores. Depois mude para 64

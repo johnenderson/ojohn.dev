@@ -25,7 +25,9 @@ export const WindowSim = () => {
 
   let note =
     'Todo clique chega no horário, então o stream e o job batch concordam. O stream tem cada resposta logo depois da janela; o batch não tem nada até o minuto acabar.';
-  if (late && total < 120) {
+  if (!late && lateness) {
+    note = `Todo clique chega no horário, então o stream e o job batch concordam. Com ${lateness} s de atraso permitido, cada contagem final do stream sai ${lateness} s depois do fim da janela, sem mudar nenhum número.`;
+  } else if (late && total < 120) {
     note =
       'O clique de 12,25 s chegou aos 27 s, depois de a janela fechar aos 20 s. O stream o descartou e soma 119; o batch conta todo clique guardado e chega a 120. Permita 10 s de atraso para mantê-lo, ao preço de esperar mais por cada contagem final.';
   } else if (late) {
