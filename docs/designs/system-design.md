@@ -54,8 +54,8 @@ pelo Claude e entra no site antes da leitura humana.
   é adaptado, e a página avisa que houve mudanças.
 - Navegação lateral com as 16 fichas e um TOC com as seções da ficha aberta.
 - Identidade visual e código próprios.
-- Crédito e licença coerentes nas fichas, no índice, no colofão e nos arquivos
-  de licença do repositório.
+- Crédito e licença coerentes no colofão e nos arquivos de licença do
+  repositório.
 
 ## Não-objetivos
 
@@ -180,12 +180,9 @@ src/features/system-design/
   lado, e mostra o TOC ao lado. Abaixo disso, o TOC é um bloco recolhível. A
   regra usa a classe própria `.sd-shell` em `styles/globals.css`, porque `.content` vence
   as classes de largura do Tailwind.
-- O rodapé de cada ficha traz o crédito, o link para a âncora da fonte, a
-  licença, a data da versão traduzida (1º de janeiro de 2027) e as mudanças:
-  tradução; simulações e animações reescritas; links; cores dos desenhos, com o
-  que cada uma indica. Na ficha de cache, diz também qual trecho é próprio.
-- O crédito tem a forma: "Baseado no System Design Casebook, de Arman Ajabkhani
-  (armantik.com), sob CC BY 4.0, com mudanças."
+- As fichas e o índice não têm rodapé de crédito próprio: o crédito, o link
+  para a fonte, a licença e o aviso de adaptação ficam no `/colophon` (linkado
+  no rodapé do site) e no `NOTICE.md`, que lista as mudanças.
 - O campo `status` e o texto "com foco em Java" saem.
 
 ### Simuladores e animações

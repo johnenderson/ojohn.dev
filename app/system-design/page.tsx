@@ -81,25 +81,6 @@ export default function Page() {
         para raciocinar em voz alta. Produtos são citados como exemplos de uma
         técnica.
       </p>
-      <p className="text-sm text-site-body-muted">
-        Baseado no{' '}
-        <a
-          href="https://armantik.com/lab/system-design-casebook.html"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          System Design Casebook
-        </a>
-        , de Arman Ajabkhani (armantik.com), sob{' '}
-        <a
-          href="https://creativecommons.org/licenses/by/4.0/deed.pt-br"
-          target="_blank"
-          rel="license noopener noreferrer"
-        >
-          CC BY 4.0
-        </a>
-        , com mudanças: tradução, com simulações e animações reescritas.
-      </p>
     </>
   );
 }

@@ -166,27 +166,6 @@ export default async function Page({ params }: Readonly<Props>) {
             extraComponents={FICHA_COMPONENTS}
           />
         </div>
-        <footer className="mt-12 border-t border-site-border-subtle pt-4 text-sm text-site-body-muted">
-          Baseado no{' '}
-          <a
-            href={`https://armantik.com/lab/system-design-casebook.html#${topic.source}`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            System Design Casebook
-          </a>
-          , de Arman Ajabkhani (armantik.com), sob{' '}
-          <a
-            href="https://creativecommons.org/licenses/by/4.0/deed.pt-br"
-            target="_blank"
-            rel="license noopener noreferrer"
-          >
-            CC BY 4.0
-          </a>
-          , com mudanças: tradução; simulações e animações reescritas; links; e
-          cores dos desenhos (verde: o que funciona; vermelho: falha; laranja:
-          atenção; azul: destaque). Versão traduzida em 1º de janeiro de 2027.
-        </footer>
         <CodeCopyButtons />
         <HeadingAnchors />
       </article>
