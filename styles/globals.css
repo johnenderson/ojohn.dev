@@ -2132,6 +2132,52 @@ article.post .article-body .sd-step blockquote p {
   margin: 0;
 }
 
+/* Números de consulta em quadros, separados por linhas finas. */
+article.post .article-body .sd-figures ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1px;
+  max-width: none;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--site-border-muted);
+  border-radius: 0.375rem;
+  background: var(--site-border-muted);
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  article.post .article-body .sd-figures ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+article.post .article-body .sd-figures li {
+  margin: 0;
+  background: var(--site-card);
+  padding: 0.75rem 1rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.5rem;
+  color: var(--site-foreground);
+}
+
+article.post .article-body .sd-figures li::before {
+  content: none;
+}
+
+article.post .article-body .sd-figures li > strong:first-child {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--site-body-muted);
+}
+
 /* Desenhos de /system-design: traço (s*), texto (t*) e ponto (d*) por cor.
    O sufixo l marca o traço claro. */
 .sd-drawing,

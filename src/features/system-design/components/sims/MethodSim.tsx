@@ -89,6 +89,11 @@ export const EstimatorSim = () => {
   const total = day * 365 * value('years') * copies;
   const out = reads * size;
 
+  // De onde sai cada resultado, para a conta poder ser dita em voz alta.
+  const plain = (key: Fields) => value(key).toLocaleString('pt-BR');
+  const perSecond = (key: Fields) =>
+    `${compact(users)} × ${plain(key)} ÷ 86.400`;
+
   const peakReads = reads * peak;
   const peakWrites = writes * peak;
   const rate = (n: number) => `${compact(n)}/s`;
@@ -181,68 +186,94 @@ export const EstimatorSim = () => {
           }}
         />
       </Row>
-      <div className="grid gap-2 text-sm sm:grid-cols-2">
-        {LABELS.map(([key, label]) => (
-          <label key={key} className="flex flex-col gap-1">
-            {label}
-            <input
-              type="number"
-              min="0"
-              step="any"
-              value={fields[key]}
-              onChange={(event) => {
-                setPreset('');
-                setFields({ ...fields, [key]: event.target.value });
-              }}
-              className="rounded border border-site-border-muted bg-site-card p-1 text-site-foreground"
+      <div className="grid gap-4 xl:grid-cols-2 xl:items-start">
+        <div className="flex flex-col gap-3">
+          <div className="grid gap-2 text-sm sm:grid-cols-2">
+            {LABELS.map(([key, label]) => (
+              <label key={key} className="flex flex-col justify-end gap-1">
+                {label}
+                <input
+                  type="number"
+                  min="0"
+                  step="any"
+                  value={fields[key]}
+                  onChange={(event) => {
+                    setPreset('');
+                    setFields({ ...fields, [key]: event.target.value });
+                  }}
+                  className="rounded border border-site-border-muted bg-site-card p-1 text-site-foreground"
+                />
+              </label>
+            ))}
+          </div>
+          <Row>
+            <span>Fator de pico</span>
+            <Segmented
+              label="Fator de pico"
+              value={peak}
+              options={[
+                [2, '2× a média'],
+                [3, '3×'],
+                [5, '5×'],
+                [10, '10× (promoção)'],
+              ]}
+              onChange={setPeak}
             />
-          </label>
-        ))}
+          </Row>
+          <Row>
+            <span>Cópias guardadas</span>
+            <Segmented
+              label="Cópias guardadas"
+              value={copies}
+              options={[
+                [1, '1 (sem réplica)'],
+                [3, '3 (o usual)'],
+              ]}
+              onChange={setCopies}
+            />
+          </Row>
+        </div>
+        <Readout
+          items={[
+            ['QPS de escrita', rate(writes), perSecond('writes')],
+            ['QPS de leitura', rate(reads), perSecond('reads')],
+            ['Pico de leitura', rate(peakReads), `${rate(reads)} × ${peak}`],
+            [
+              'Dados novos por dia',
+              bytes(day),
+              `${compact(users * value('writes'))} escritas × ${plain(
+                'size',
+              )} KB`,
+            ],
+            [
+              'Armazenamento total',
+              bytes(total),
+              `por dia × 365 × ${plain('years')} anos × ${copies}`,
+            ],
+            [
+              'Banda de escrita',
+              `${bytes(writes * size)}/s`,
+              `leitura sai a ${bytes(out)}/s`,
+            ],
+          ]}
+        />
       </div>
-      <Row>
-        <span>Fator de pico</span>
-        <Segmented
-          label="Fator de pico"
-          value={peak}
-          options={[
-            [2, '2× a média'],
-            [3, '3×'],
-            [5, '5×'],
-            [10, '10× (promoção)'],
-          ]}
-          onChange={setPeak}
-        />
-      </Row>
-      <Row>
-        <span>Cópias guardadas</span>
-        <Segmented
-          label="Cópias guardadas"
-          value={copies}
-          options={[
-            [1, '1 (sem réplica)'],
-            [3, '3 (o usual)'],
-          ]}
-          onChange={setCopies}
-        />
-      </Row>
-      <Readout
-        items={[
-          ['QPS de escrita', rate(writes)],
-          ['QPS de leitura', rate(reads)],
-          ['Pico de leitura', rate(peakReads)],
-          ['Dados novos por dia', bytes(day)],
-          ['Armazenamento total', bytes(total)],
-          ['Banda de escrita', `${bytes(writes * size)}/s`],
-        ]}
-      />
-      <p className="m-0 text-sm font-medium">O que esses números implicam</p>
+      <p className="m-0 font-mono text-xs tracking-wider text-site-body-muted uppercase">
+        O que esses números implicam
+      </p>
       <ul aria-live="polite" className="m-0 list-none p-0 text-sm">
         {verdicts.map(([level, text]) => (
-          <li key={text} className="m-0 py-1">
-            <strong style={{ color: `var(--sd-${level})` }}>
-              {VERDICT[level]}:
-            </strong>{' '}
-            {text}
+          <li key={text} className="m-0 flex items-start gap-3 py-1">
+            <strong
+              className="w-20 shrink-0 rounded-sm py-0.5 text-center font-mono text-[0.6875rem] tracking-wider uppercase"
+              style={{
+                color: `var(--sd-${level})`,
+                background: `color-mix(in srgb, var(--sd-${level}) 14%, transparent)`,
+              }}
+            >
+              {VERDICT[level]}
+            </strong>
+            <span>{text}</span>
           </li>
         ))}
       </ul>

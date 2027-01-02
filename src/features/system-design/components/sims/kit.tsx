@@ -183,9 +183,14 @@ export const Slider = ({
   </label>
 );
 
-export const Readout = ({ items }: { items: [string, ReactNode][] }) => (
+/** O terceiro item, opcional, mostra de onde vem o valor. */
+export const Readout = ({
+  items,
+}: {
+  items: [string, ReactNode, string?][];
+}) => (
   <dl className="m-0 flex flex-wrap gap-px overflow-hidden rounded-md border border-site-border-muted bg-site-border-muted">
-    {items.map(([term, value]) => (
+    {items.map(([term, value, hint]) => (
       <div
         key={term}
         className="flex flex-1 basis-36 flex-col gap-1 bg-site-background p-3"
@@ -196,6 +201,9 @@ export const Readout = ({ items }: { items: [string, ReactNode][] }) => (
         <dd className="m-0 text-base font-bold text-site-foreground">
           {value}
         </dd>
+        {hint ? (
+          <dd className="m-0 font-mono text-xs text-site-body-muted">{hint}</dd>
+        ) : null}
       </div>
     ))}
   </dl>
