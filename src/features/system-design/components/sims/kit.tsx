@@ -82,33 +82,46 @@ export const Button = ({
   </button>
 );
 
-/* Escolha é um grupo só, com a opção ativa preenchida. */
+/*
+ * Escolha é um grupo só, com a opção ativa preenchida. Com muitas opções o
+ * grupo quebra em linhas e a moldura sobra: em `chips` cada uma tem a sua.
+ */
 export function Segmented<T extends string | number>({
   label,
   value,
   options,
   onChange,
+  chips,
 }: {
   label: string;
   value: T;
   options: [T, string][];
   onChange: (value: T) => void;
+  chips?: boolean;
 }) {
   return (
     <div
       role="group"
       aria-label={label}
-      className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-site-border-muted bg-site-background p-1"
+      className={
+        chips
+          ? 'flex flex-wrap gap-2'
+          : 'inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-site-border-muted bg-site-background p-1'
+      }
     >
       {options.map(([option, text]) => (
         <button
           key={option}
           type="button"
           aria-pressed={option === value}
-          className={`${BUTTON} border-transparent ${
+          className={`${BUTTON} ${
             option === value
-              ? 'bg-site-primary text-site-primary-foreground'
-              : 'bg-transparent text-site-body enabled:hover:text-site-primary-hover'
+              ? 'border-transparent bg-site-primary text-site-primary-foreground'
+              : `bg-transparent text-site-body enabled:hover:text-site-primary-hover ${
+                  chips
+                    ? 'border-site-border enabled:hover:border-site-primary'
+                    : 'border-transparent'
+                }`
           }`}
           onClick={() => onChange(option)}
         >

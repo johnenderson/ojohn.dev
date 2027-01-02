@@ -153,6 +153,7 @@ export const Faq = () => {
             value={category}
             options={CATEGORIES}
             onChange={setCategory}
+            chips
           />
           <Row>
             <Check checked={onlyMostAsked} onChange={setOnlyMostAsked}>

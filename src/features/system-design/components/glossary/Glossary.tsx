@@ -60,6 +60,7 @@ export const Glossary = ({ titles }: { titles?: Record<string, string> }) => {
         value={category}
         options={CATEGORIES}
         onChange={setCategory}
+        chips
       />
       <p aria-live="polite" className="m-0 text-sm text-site-body-muted">
         {visible.length} de {TERMS.length} termos
@@ -69,19 +70,19 @@ export const Glossary = ({ titles }: { titles?: Record<string, string> }) => {
           Nenhum termo encontrado. Limpe a busca ou escolha outra área.
         </p>
       ) : null}
-      <dl className="m-0 flex flex-col gap-2">
+      <dl className="m-0 grid gap-2 md:grid-cols-2">
         {visible.map(([c, term, definition, slug]) => (
           <div
             key={term}
             className="rounded-md border border-site-border-muted bg-site-card p-3"
           >
-            <dt className="flex flex-wrap items-center justify-between gap-2 font-bold text-site-foreground">
+            <dt className="flex flex-wrap items-center gap-2 font-bold text-site-foreground">
               <span>{term}</span>
-              <span className="font-mono text-xs font-normal tracking-wider text-site-body-muted uppercase">
+              <span className="rounded-sm bg-site-primary-soft px-1.5 py-0.5 font-mono text-[0.6875rem] font-medium tracking-wider text-site-primary uppercase">
                 {c}
               </span>
             </dt>
-            <dd className="m-0 mt-1 text-site-body">
+            <dd className="m-0 mt-1 text-sm leading-6 text-site-body">
               {definition}{' '}
               {slug ? (
                 <Link href={`/system-design/${slug}`} className="underline">
