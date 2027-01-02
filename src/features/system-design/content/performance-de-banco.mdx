@@ -2,11 +2,15 @@ Muitos sistemas lentos são algumas consultas lentas. Aprenda a ler o que o banc
 
 Antes de adicionar réplicas ou shards, olhe a consulta. O planner do banco decide como rodar cada uma, e um índice faltando pode transformar uma busca de 10 linhas numa varredura de um milhão. Outros dois culpados do dia a dia ficam fora da consulta: código que manda uma consulta por linha e conexões abertas do zero a cada requisição.
 
-- **Plano de execução:** os passos que o banco escolheu para rodar uma consulta: qual índice, qual ordem de join, quantas linhas ele espera. `EXPLAIN` mostra o plano; `EXPLAIN ANALYZE` roda a consulta e mostra os tempos reais.
-- **Otimização de consulta:** deixar uma consulta mais barata: um índice que combine com os filtros e a ordenação, selecionar só as colunas necessárias, sem funções envolvendo colunas indexadas, e olhar o plano de novo a cada mudança.
-- **Consultas N+1:** carregar uma lista com uma consulta e depois a linha relacionada de cada item com mais uma consulta cada: 51 idas e voltas para 50 pedidos. Um join ou uma única consulta com `IN` faz em uma ou duas.
-- **Connection pooling:** manter um conjunto de conexões de banco abertas e emprestar uma a cada requisição, em vez de pagar um novo handshake TCP e TLS, um login e um processo no servidor toda vez.
-- **Aquecimento de cache:** preencher um cache antes de ele receber tráfego, a partir de uma lista de chaves quentes ou repetindo leituras recentes, para que um restart ou um cluster novo não mande todas as leituras ao banco de uma vez.
+<Terms>
+
+- **Plano de execução** Os passos que o banco escolheu para rodar uma consulta: qual índice, qual ordem de join, quantas linhas ele espera. `EXPLAIN` mostra o plano; `EXPLAIN ANALYZE` roda a consulta e mostra os tempos reais.
+- **Otimização de consulta** Deixar uma consulta mais barata: um índice que combine com os filtros e a ordenação, selecionar só as colunas necessárias, sem funções envolvendo colunas indexadas, e olhar o plano de novo a cada mudança.
+- **Consultas N+1** Carregar uma lista com uma consulta e depois a linha relacionada de cada item com mais uma consulta cada: 51 idas e voltas para 50 pedidos. Um join ou uma única consulta com `IN` faz em uma ou duas.
+- **Connection pooling** Manter um conjunto de conexões de banco abertas e emprestar uma a cada requisição, em vez de pagar um novo handshake TCP e TLS, um login e um processo no servidor toda vez.
+- **Aquecimento de cache** Preencher um cache antes de ele receber tráfego, a partir de uma lista de chaves quentes ou repetindo leituras recentes, para que um restart ou um cluster novo não mande todas as leituras ao banco de uma vez.
+
+</Terms>
 
 ## No quadro
 

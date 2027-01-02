@@ -2,11 +2,15 @@ Toda requisição responde a três perguntas: quem é, o que pode fazer e como o
 
 A autenticação prova quem alguém é; a autorização decide o que essa pessoa pode fazer. Numa empresa com muitos apps, as pessoas entram uma vez num provedor de identidade, e todos os apps confiam no token que ele emite. Serviços também têm identidade: as senhas de banco e as API keys que eles usam são segredos, e precisam de uma casa mais segura que o código.
 
-- **Controle de acesso baseado em papéis (RBAC):** as permissões são dadas a papéis (viewer, editor, admin), e as pessoas recebem papéis, nunca permissões diretamente. Colocar alguém num time é uma mudança de papel, e uma auditoria pergunta “quem tem este papel?”.
-- **Menor privilégio:** dê a cada pessoa e serviço o menor conjunto de permissões que permite fazer o trabalho, por não mais tempo que o necessário. Uma chave vazada então causa pouco dano.
-- **Single sign on (SSO):** entrar uma vez num provedor de identidade central e ser aceito em todos os apps conectados sem digitar a senha de novo. Construído sobre SAML ou OpenID Connect.
-- **Provedor de identidade:** o serviço que conhece os usuários, verifica senhas e segundos fatores e emite tokens assinados em que os apps confiam. Okta, Entra ID e Google Workspace são exemplos.
-- **Gestão de segredos:** manter credenciais como API keys e senhas de banco fora do código, num cofre que as criptografa, controla quem lê cada uma, registra cada leitura e as rotaciona. HashiCorp Vault e AWS Secrets Manager são exemplos.
+<Terms>
+
+- **Controle de acesso baseado em papéis (RBAC)** As permissões são dadas a papéis (viewer, editor, admin), e as pessoas recebem papéis, nunca permissões diretamente. Colocar alguém num time é uma mudança de papel, e uma auditoria pergunta “quem tem este papel?”.
+- **Menor privilégio** Dê a cada pessoa e serviço o menor conjunto de permissões que permite fazer o trabalho, por não mais tempo que o necessário. Uma chave vazada então causa pouco dano.
+- **Single sign on (SSO)** Entrar uma vez num provedor de identidade central e ser aceito em todos os apps conectados sem digitar a senha de novo. Construído sobre SAML ou OpenID Connect.
+- **Provedor de identidade** O serviço que conhece os usuários, verifica senhas e segundos fatores e emite tokens assinados em que os apps confiam. Okta, Entra ID e Google Workspace são exemplos.
+- **Gestão de segredos** Manter credenciais como API keys e senhas de banco fora do código, num cofre que as criptografa, controla quem lê cada uma, registra cada leitura e as rotaciona. HashiCorp Vault e AWS Secrets Manager são exemplos.
+
+</Terms>
 
 ## No quadro
 

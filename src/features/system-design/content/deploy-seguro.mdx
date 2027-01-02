@@ -2,11 +2,15 @@ A maioria das quedas começa com uma mudança. Um deploy seguro assume que a ver
 
 O objetivo são passos pequenos, observáveis e reversíveis: mandar para pouco tráfego, comparar com a versão antiga nas métricas que importam, depois ampliar ou voltar automaticamente. As estratégias abaixo diferem em quanto tráfego vê o código novo de uma vez e em quão rápido dá para desfazer.
 
-- **Rolling deploy:** substituir as instâncias poucas por vez, cada uma passando no health check antes da próxima. Sem máquinas extras, mas versões antiga e nova atendem lado a lado por um tempo, e voltar significa rolar de novo.
-- **Deploy blue green:** dois ambientes completos: o blue atende os usuários enquanto o green recebe a versão nova e é testado. Então o load balancer troca todo o tráfego de uma vez, e trocar de volta é igualmente rápido.
-- **Canary release:** mandar uma parcela pequena do tráfego (1%, depois 5%, depois 25%) para a versão nova e comparar os erros e a latência dela com os da antiga antes de ir além.
-- **Feature flags:** chaves no código, lidas em tempo de execução, que ligam uma funcionalidade para alguns usuários ou para ninguém. O código pode ir para produção desligado e ser desativado em segundos, sem deploy.
-- **Rollback:** voltar para a última versão boa. Treine: um rollback que antes precisa desfazer uma migração de banco não é rápido.
+<Terms>
+
+- **Rolling deploy** Substituir as instâncias poucas por vez, cada uma passando no health check antes da próxima. Sem máquinas extras, mas versões antiga e nova atendem lado a lado por um tempo, e voltar significa rolar de novo.
+- **Deploy blue green** Dois ambientes completos: o blue atende os usuários enquanto o green recebe a versão nova e é testado. Então o load balancer troca todo o tráfego de uma vez, e trocar de volta é igualmente rápido.
+- **Canary release** Mandar uma parcela pequena do tráfego (1%, depois 5%, depois 25%) para a versão nova e comparar os erros e a latência dela com os da antiga antes de ir além.
+- **Feature flags** Chaves no código, lidas em tempo de execução, que ligam uma funcionalidade para alguns usuários ou para ninguém. O código pode ir para produção desligado e ser desativado em segundos, sem deploy.
+- **Rollback** Voltar para a última versão boa. Treine: um rollback que antes precisa desfazer uma migração de banco não é rápido.
+
+</Terms>
 
 ## No quadro
 

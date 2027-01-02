@@ -2,13 +2,17 @@ Dividir um sistema em serviços leva as partes difíceis para a rede entre eles.
 
 Um monólito chama uma função; um microsserviço faz uma chamada de rede que pode ser lenta, falhar ou chegar ao lugar errado. Por isso sistemas de microsserviços desenvolvem um kit padrão: algo moldado para cada cliente na frente, um gateway na borda, um registro que sabe onde tudo roda e um proxy ao lado de cada serviço que cuida de retries, criptografia e métricas. Os times adotam aos poucos, geralmente estrangulando um monólito existente, uma rota por vez.
 
-- **Monólito:** uma única unidade de deploy com a aplicação inteira. Simples de construir, testar e rodar; fica difícil quando muitos times precisam entregar partes dele no próprio ritmo.
-- **Microsserviços:** serviços pequenos, cada um dono de uma área do negócio e dos próprios dados, com deploy independente. Os times se movem sozinhos; o preço são chamadas de rede, dados distribuídos e mais coisas para operar.
-- **Backend for frontend (BFF):** um backend fino feito para um cliente, como o app móvel, que junta o que cada tela precisa em uma chamada e molda para aquela tela.
-- **Service discovery:** um registro de quais instâncias de cada serviço estão rodando e saudáveis. Quem chama consulta o registro, ou um load balancer que o lê, em vez de fixar endereços no código. Consul, etcd e o DNS do Kubernetes são exemplos.
-- **Sidecar:** um processo auxiliar implantado ao lado de cada instância de serviço, normalmente um proxy como o Envoy, que adiciona retries, timeouts, mutual TLS e métricas sem mudar o código do serviço.
-- **Service mesh:** todos os sidecars mais um plano de controle que os configura, para que as regras de roteamento, segurança e telemetria sejam definidas em um só lugar. Istio e Linkerd são exemplos.
-- **Padrão strangler:** substituir um monólito pedaço por pedaço: um roteador manda uma rota por vez para um serviço novo até o código antigo não servir nada e poder ser desligado.
+<Terms>
+
+- **Monólito** Uma única unidade de deploy com a aplicação inteira. Simples de construir, testar e rodar; fica difícil quando muitos times precisam entregar partes dele no próprio ritmo.
+- **Microsserviços** Serviços pequenos, cada um dono de uma área do negócio e dos próprios dados, com deploy independente. Os times se movem sozinhos; o preço são chamadas de rede, dados distribuídos e mais coisas para operar.
+- **Backend for frontend (BFF)** Um backend fino feito para um cliente, como o app móvel, que junta o que cada tela precisa em uma chamada e molda para aquela tela.
+- **Service discovery** Um registro de quais instâncias de cada serviço estão rodando e saudáveis. Quem chama consulta o registro, ou um load balancer que o lê, em vez de fixar endereços no código. Consul, etcd e o DNS do Kubernetes são exemplos.
+- **Sidecar** Um processo auxiliar implantado ao lado de cada instância de serviço, normalmente um proxy como o Envoy, que adiciona retries, timeouts, mutual TLS e métricas sem mudar o código do serviço.
+- **Service mesh** Todos os sidecars mais um plano de controle que os configura, para que as regras de roteamento, segurança e telemetria sejam definidas em um só lugar. Istio e Linkerd são exemplos.
+- **Padrão strangler** Substituir um monólito pedaço por pedaço: um roteador manda uma rota por vez para um serviço novo até o código antigo não servir nada e poder ser desligado.
+
+</Terms>
 
 ## No quadro
 

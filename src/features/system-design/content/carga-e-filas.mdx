@@ -1,11 +1,15 @@
 Um servidor a 50% de utilização parece rápido; a 95%, o mesmo servidor parece quebrado. A teoria de filas explica por quê, e a lei de Little transforma tráfego na quantidade de requisições em andamento.
 
-- **Taxa de chegada (λ):** quantas requisições chegam por segundo.
-- **Tempo de serviço (S):** quanto uma requisição leva quando não há ninguém esperando.
-- **Utilização (ρ):** a fração do tempo em que um recurso está ocupado: taxa de chegada × tempo de serviço, para um servidor.
-- **Lei de Little:** requisições no sistema = taxa de chegada × tempo que cada uma passa nele. L = λ × W, vale para qualquer sistema estável.
-- **Saturação:** o trabalho chega mais rápido do que pode ser atendido; filas e latência crescem sem limite.
-- **Folga (headroom):** capacidade ociosa guardada para picos e falhas, muitas vezes de 30 a 40% no pico.
+<Terms>
+
+- **Taxa de chegada (λ)** Quantas requisições chegam por segundo.
+- **Tempo de serviço (S)** Quanto uma requisição leva quando não há ninguém esperando.
+- **Utilização (ρ)** A fração do tempo em que um recurso está ocupado: taxa de chegada × tempo de serviço, para um servidor.
+- **Lei de Little** Requisições no sistema = taxa de chegada × tempo que cada uma passa nele. L = λ × W, vale para qualquer sistema estável.
+- **Saturação** O trabalho chega mais rápido do que pode ser atendido; filas e latência crescem sem limite.
+- **Folga (headroom)** Capacidade ociosa guardada para picos e falhas, muitas vezes de 30 a 40% no pico.
+
+</Terms>
 
 <UtilizationSim />
 

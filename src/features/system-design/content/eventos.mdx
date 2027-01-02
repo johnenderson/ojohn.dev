@@ -2,12 +2,16 @@ Em vez de se chamarem e esperarem, os serviços anunciam o que aconteceu e deixa
 
 Num sistema orientado a requisições, o serviço de pedidos chama a cobrança, depois o envio, depois o e-mail, e falha se qualquer um deles estiver fora. Num orientado a eventos, ele publica `OrderPlaced` e segue em frente, e cada consumidor reage no próprio tempo. Os serviços deixam de precisar saber uns dos outros, ao preço de consistência eventual e de fluxos mais difíceis de acompanhar.
 
-- **Evento:** um fato sobre algo que já aconteceu, nomeado no passado (`OrderPlaced`, `PaymentFailed`) e nunca alterado depois. Um comando pede algo; um evento relata.
-- **Arquitetura orientada a eventos:** serviços conversam publicando eventos em um log ou broker e reagindo aos eventos dos outros, em vez de se chamarem diretamente.
-- **Event sourcing:** guardar cada mudança como um evento em um log só de acréscimo e tratar esse log como a fonte da verdade. O estado atual é o que você obtém reprocessando os eventos.
-- **Snapshot:** o estado salvo depois de um certo evento, para que uma reconstrução reprocesse só os eventos posteriores em vez da história inteira.
-- **CQRS:** Command Query Responsibility Segregation: um modelo recebe as escritas (comandos) e verifica as regras; modelos de leitura separados respondem às consultas, cada um no formato da sua tela.
-- **Visão materializada:** um resultado pré-calculado mantido atualizado conforme os dados mudam, como o saldo por conta ou os pedidos por dia. No CQRS, os modelos de leitura são visões materializadas construídas a partir dos eventos.
+<Terms>
+
+- **Evento** Um fato sobre algo que já aconteceu, nomeado no passado (`OrderPlaced`, `PaymentFailed`) e nunca alterado depois. Um comando pede algo; um evento relata.
+- **Arquitetura orientada a eventos** Serviços conversam publicando eventos em um log ou broker e reagindo aos eventos dos outros, em vez de se chamarem diretamente.
+- **Event sourcing** Guardar cada mudança como um evento em um log só de acréscimo e tratar esse log como a fonte da verdade. O estado atual é o que você obtém reprocessando os eventos.
+- **Snapshot** O estado salvo depois de um certo evento, para que uma reconstrução reprocesse só os eventos posteriores em vez da história inteira.
+- **CQRS** Command Query Responsibility Segregation: um modelo recebe as escritas (comandos) e verifica as regras; modelos de leitura separados respondem às consultas, cada um no formato da sua tela.
+- **Visão materializada** Um resultado pré-calculado mantido atualizado conforme os dados mudam, como o saldo por conta ou os pedidos por dia. No CQRS, os modelos de leitura são visões materializadas construídas a partir dos eventos.
+
+</Terms>
 
 ## No quadro
 

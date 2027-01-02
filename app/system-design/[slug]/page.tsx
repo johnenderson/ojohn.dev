@@ -10,6 +10,7 @@ import { PageTitle } from '@/base/components/PageTitle';
 import { DiagramLegend } from '@/features/system-design/components/DiagramLegend';
 import { Drawing } from '@/features/system-design/components/Drawing';
 import { Table } from '@/features/system-design/components/Table';
+import { Terms } from '@/features/system-design/components/Terms';
 import { YouTubeEmbed } from '@/features/system-design/components/YouTubeEmbed';
 import { Faq } from '@/features/system-design/components/faq/Faq';
 import { Glossary } from '@/features/system-design/components/glossary/Glossary';
@@ -109,6 +110,7 @@ const FICHA_COMPONENTS = {
   TokenBucketSim,
   Drawing,
   table: Table,
+  Terms,
   VideoPlayer,
   YouTubeEmbed,
 };

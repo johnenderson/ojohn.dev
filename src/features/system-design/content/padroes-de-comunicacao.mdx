@@ -1,11 +1,15 @@
 O jeito como duas partes trocam mensagens decide a latência, a carga no servidor e o que acontece quando um lado está lento. Cinco padrões cobrem quase todo desenho.
 
-- **Síncrono:** quem chama espera a resposta. Simples, mas só é tão rápido e disponível quanto aquilo que chama.
-- **Assíncrono:** quem chama entrega o trabalho, muitas vezes por uma fila, e segue em frente. Desacopla os dois lados ao custo de um resultado que vem depois.
-- **Pull e push:** no pull, o cliente pede novidades. No push, o servidor envia quando acontece.
-- **Webhook:** um callback por HTTP: você dá uma URL a um serviço e ele chama você quando há um evento.
-- **RPC:** chamar uma função em outra máquina como se fosse local, como o gRPC faz com contratos tipados.
-- **Fan-out:** uma requisição ou evento que dispara muitas chamadas ou mensagens adiante.
+<Terms>
+
+- **Síncrono** Quem chama espera a resposta. Simples, mas só é tão rápido e disponível quanto aquilo que chama.
+- **Assíncrono** Quem chama entrega o trabalho, muitas vezes por uma fila, e segue em frente. Desacopla os dois lados ao custo de um resultado que vem depois.
+- **Pull e push** No pull, o cliente pede novidades. No push, o servidor envia quando acontece.
+- **Webhook** Um callback por HTTP: você dá uma URL a um serviço e ele chama você quando há um evento.
+- **RPC** Chamar uma função em outra máquina como se fosse local, como o gRPC faz com contratos tipados.
+- **Fan-out** Uma requisição ou evento que dispara muitas chamadas ou mensagens adiante.
+
+</Terms>
 
 <CommSim />
 

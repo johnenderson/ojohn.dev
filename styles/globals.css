@@ -1943,6 +1943,38 @@ html.light .article-hero::after {
   }
 }
 
+/* Termos de uma ficha em cartões: um por coluna no celular, até três. */
+article.post .article-body .sd-terms ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+  gap: 0.5rem;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+article.post .article-body .sd-terms li {
+  margin: 0;
+  border: 1px solid var(--site-border-muted);
+  border-radius: 0.375rem;
+  background: var(--site-card);
+  padding: 0.75rem;
+  font-size: 0.875rem;
+  line-height: 1.5rem;
+}
+
+article.post .article-body .sd-terms li::before {
+  content: none;
+}
+
+article.post .article-body .sd-terms li > strong:first-child {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 1rem;
+  color: var(--site-foreground);
+}
+
 /* Desenhos de /system-design: traço (s*), texto (t*) e ponto (d*) por cor.
    O sufixo l marca o traço claro. */
 .sd-drawing,

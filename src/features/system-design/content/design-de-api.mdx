@@ -2,14 +2,18 @@ Uma API é uma promessa a todos os clientes que você vai ter. As boas são um p
 
 A maioria das respostas de system design começa escrevendo a API, porque ela fixa o que o sistema precisa fazer. Acerte primeiro os substantivos (os recursos), depois os verbos, depois as bordas: erros, paginação, retries e versões. Mudar qualquer um deles depois quebra clientes que você não controla.
 
-- **Cliente-servidor:** clientes (apps, navegadores, outros serviços) enviam requisições; servidores são donos dos dados e respondem. O cliente sabe onde o servidor está; o servidor não precisa conhecer nenhum cliente de antemão.
-- **Design de API:** escolher os recursos, as operações, os campos e os erros que os clientes veem. É o contrato sobre o qual todos constroem, então é a decisão para acertar primeiro.
-- **REST:** recursos nomeados por URLs, como `/users/42/orders`, manipulados com métodos HTTP: GET lê, POST cria, PUT substitui, PATCH altera, DELETE remove. Simples, cacheável e entendido por qualquer ferramenta.
-- **GraphQL:** um único endpoint para onde o cliente envia uma consulta que nomeia exatamente os campos que quer, de vários recursos, em uma só ida e volta. Ótimo para telas variadas; mais difícil de cachear e de proteger contra consultas caras.
-- **gRPC:** chamadas de procedimento remoto sobre HTTP/2 com contratos escritos em Protobuf. Rápido, tipado e capaz de streaming, uma escolha comum entre serviços internos. Navegadores precisam de um proxy para usar.
-- **Serialização:** transformar um objeto em memória em bytes para enviar ou guardar, como JSON, Protobuf ou Avro.
-- **Desserialização:** ler esses bytes de volta para um objeto. Deve pular campos que não conhece, para que um leitor antigo e um escritor novo continuem se entendendo.
-- **Chave de idempotência:** um ID único que o cliente envia junto de uma requisição que muda algo. O servidor guarda o resultado sob essa chave, então uma requisição repetida recebe o primeiro resultado em vez de agir duas vezes.
+<Terms>
+
+- **Cliente-servidor** Clientes (apps, navegadores, outros serviços) enviam requisições; servidores são donos dos dados e respondem. O cliente sabe onde o servidor está; o servidor não precisa conhecer nenhum cliente de antemão.
+- **Design de API** Escolher os recursos, as operações, os campos e os erros que os clientes veem. É o contrato sobre o qual todos constroem, então é a decisão para acertar primeiro.
+- **REST** Recursos nomeados por URLs, como `/users/42/orders`, manipulados com métodos HTTP: GET lê, POST cria, PUT substitui, PATCH altera, DELETE remove. Simples, cacheável e entendido por qualquer ferramenta.
+- **GraphQL** Um único endpoint para onde o cliente envia uma consulta que nomeia exatamente os campos que quer, de vários recursos, em uma só ida e volta. Ótimo para telas variadas; mais difícil de cachear e de proteger contra consultas caras.
+- **gRPC** Chamadas de procedimento remoto sobre HTTP/2 com contratos escritos em Protobuf. Rápido, tipado e capaz de streaming, uma escolha comum entre serviços internos. Navegadores precisam de um proxy para usar.
+- **Serialização** Transformar um objeto em memória em bytes para enviar ou guardar, como JSON, Protobuf ou Avro.
+- **Desserialização** Ler esses bytes de volta para um objeto. Deve pular campos que não conhece, para que um leitor antigo e um escritor novo continuem se entendendo.
+- **Chave de idempotência** Um ID único que o cliente envia junto de uma requisição que muda algo. O servidor guarda o resultado sob essa chave, então uma requisição repetida recebe o primeiro resultado em vez de agir duas vezes.
+
+</Terms>
 
 ## No quadro
 

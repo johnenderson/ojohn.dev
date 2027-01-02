@@ -2,12 +2,16 @@ Toda dependência vai ficar lenta ou cair em algum momento. Um serviço tolerant
 
 A falha perigosa raramente é uma dependência fora do ar: essa responde com um erro em um milissegundo. É a dependência lenta. Cada requisição que espera por ela segura uma thread, as threads acabam, e requisições que nunca tocam na dependência lenta começam a fazer fila atrás delas. Muitas quedas que se espalham de um serviço para o outro começam exatamente assim.
 
-- **Tolerância a falhas:** manter um serviço útil enquanto uma das suas partes falhou. Vem da redundância somada aos padrões abaixo.
-- **Timeout:** o máximo que quem chama espera por uma resposta antes de desistir. Toda chamada de rede precisa de um, definido um pouco acima do p99 da dependência. Muitas bibliotecas cliente esperam para sempre por padrão.
-- **Orçamento de retry:** um teto para as repetições, como no máximo 10% de tráfego extra. Sem ele, uma dependência em dificuldade é soterrada por retries justamente quando precisa de menos carga.
-- **Bulkhead:** um conjunto separado e limitado de threads ou conexões para cada dependência, com o nome das paredes que impedem um compartimento alagado de afundar o navio. Uma dependência lenta pode encher o próprio conjunto, mas o de mais ninguém.
-- **Load shedding:** recusar trabalho novo de propósito, com um 503 rápido, quando o serviço já tem mais do que consegue terminar a tempo. Uma resposta que o cliente já desistiu de esperar é trabalho desperdiçado.
-- **Degradação graciosa:** servir uma versão menor da página quando uma parte falha: preços em cache, sem recomendações, “enviaremos seu recibo por e-mail”. A pessoa recebe algo útil em vez de uma página de erro.
+<Terms>
+
+- **Tolerância a falhas** Manter um serviço útil enquanto uma das suas partes falhou. Vem da redundância somada aos padrões abaixo.
+- **Timeout** O máximo que quem chama espera por uma resposta antes de desistir. Toda chamada de rede precisa de um, definido um pouco acima do p99 da dependência. Muitas bibliotecas cliente esperam para sempre por padrão.
+- **Orçamento de retry** Um teto para as repetições, como no máximo 10% de tráfego extra. Sem ele, uma dependência em dificuldade é soterrada por retries justamente quando precisa de menos carga.
+- **Bulkhead** Um conjunto separado e limitado de threads ou conexões para cada dependência, com o nome das paredes que impedem um compartimento alagado de afundar o navio. Uma dependência lenta pode encher o próprio conjunto, mas o de mais ninguém.
+- **Load shedding** Recusar trabalho novo de propósito, com um 503 rápido, quando o serviço já tem mais do que consegue terminar a tempo. Uma resposta que o cliente já desistiu de esperar é trabalho desperdiçado.
+- **Degradação graciosa** Servir uma versão menor da página quando uma parte falha: preços em cache, sem recomendações, “enviaremos seu recibo por e-mail”. A pessoa recebe algo útil em vez de uma página de erro.
+
+</Terms>
 
 ## No quadro
 

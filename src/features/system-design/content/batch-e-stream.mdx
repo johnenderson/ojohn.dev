@@ -2,15 +2,19 @@ Dados que chegam o dia inteiro podem ser processados de duas maneiras: juntar tu
 
 Um job batch lê um conjunto de dados grande e encerrado, como os cliques de ontem, e produz resultados exatos horas depois. Um processador de stream lê eventos continuamente de um log como o Kafka e mantém os resultados atualizados em segundos, mas precisa decidir quando uma fatia de tempo está completa, e eventos atrasados tornam isso difícil.
 
-- **Processamento batch:** rodar um job sobre um conjunto grande e delimitado de dados de uma vez, como todos os pedidos de ontem. Simples de raciocinar e fácil de rodar de novo; os resultados chegam tarde.
-- **Processamento de stream:** tratar eventos continuamente, conforme chegam, e manter contagens e agregados atualizados em segundos. Flink, Kafka Streams e Spark Structured Streaming são exemplos.
-- **Janela:** uma fatia de tempo em que um stream agrupa eventos, como a cada 10 segundos (tumbling) ou os últimos 5 minutos, andando a cada segundo (sliding).
-- **Watermark:** a estimativa do stream de que não chegarão mais eventos anteriores a um dado horário, o que permite fechar uma janela. Eventos que chegam atrás do watermark estão atrasados.
-- **MapReduce:** um modelo batch em dois passos: o map transforma cada registro de entrada em pares chave-valor, o reduce combina todos os valores de uma chave. O framework espalha os dois passos por muitas máquinas; contar palavras é o exemplo clássico.
-- **ETL:** extrair, transformar, carregar: copiar dados dos sistemas de origem, limpar e remodelar, depois carregar num warehouse. No ELT, o dado bruto é carregado primeiro e transformado dentro do warehouse.
-- **Data pipeline:** a cadeia de passos que leva o dado de onde é produzido para onde é usado, com agendamento, retries e uma verificação em cada passo.
-- **Data lake:** armazenamento de objetos barato que guarda dados brutos de todo tipo (eventos, logs, arquivos) em formatos abertos como Parquet, ganhando estrutura só na leitura.
-- **Data warehouse:** um banco para análise que guarda tabelas limpas e estruturadas por coluna, feito para varrer e somar bilhões de linhas. BigQuery, Snowflake e Redshift são exemplos.
+<Terms>
+
+- **Processamento batch** Rodar um job sobre um conjunto grande e delimitado de dados de uma vez, como todos os pedidos de ontem. Simples de raciocinar e fácil de rodar de novo; os resultados chegam tarde.
+- **Processamento de stream** Tratar eventos continuamente, conforme chegam, e manter contagens e agregados atualizados em segundos. Flink, Kafka Streams e Spark Structured Streaming são exemplos.
+- **Janela** Uma fatia de tempo em que um stream agrupa eventos, como a cada 10 segundos (tumbling) ou os últimos 5 minutos, andando a cada segundo (sliding).
+- **Watermark** A estimativa do stream de que não chegarão mais eventos anteriores a um dado horário, o que permite fechar uma janela. Eventos que chegam atrás do watermark estão atrasados.
+- **MapReduce** Um modelo batch em dois passos: o map transforma cada registro de entrada em pares chave-valor, o reduce combina todos os valores de uma chave. O framework espalha os dois passos por muitas máquinas; contar palavras é o exemplo clássico.
+- **ETL** Extrair, transformar, carregar: copiar dados dos sistemas de origem, limpar e remodelar, depois carregar num warehouse. No ELT, o dado bruto é carregado primeiro e transformado dentro do warehouse.
+- **Data pipeline** A cadeia de passos que leva o dado de onde é produzido para onde é usado, com agendamento, retries e uma verificação em cada passo.
+- **Data lake** Armazenamento de objetos barato que guarda dados brutos de todo tipo (eventos, logs, arquivos) em formatos abertos como Parquet, ganhando estrutura só na leitura.
+- **Data warehouse** Um banco para análise que guarda tabelas limpas e estruturadas por coluna, feito para varrer e somar bilhões de linhas. BigQuery, Snowflake e Redshift são exemplos.
+
+</Terms>
 
 ## No quadro
 

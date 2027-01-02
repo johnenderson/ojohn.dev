@@ -2,10 +2,14 @@ Algumas perguntas não precisam de resposta exata: já vi esta URL antes, quanta
 
 Lembrar um bilhão de URLs para saber quais você já rastreou leva uns 100 GB. Um Bloom filter responde à mesma pergunta com cerca de 1,2 GB, errado 1% das vezes e só em uma direção. Contar um bilhão de visitantes distintos com exatidão exige memória para cada ID; um HyperLogLog faz isso com cerca de 1% de erro em 12 KB.
 
-- **Estrutura de dados probabilística:** uma estrutura compacta que responde a uma pergunta de forma aproximada, com um erro conhecido que você pode ajustar, em troca de muito menos memória do que a resposta exata exige.
-- **Bloom filter:** um array de bits mais algumas funções de hash. Adicionar um item liga os bits dele; consultar um item olha os mesmos bits. Se algum for 0, o item nunca foi adicionado; se todos forem 1, provavelmente foi.
-- **Falso positivo:** um “sim” errado: o filtro diz talvez para um item que nunca foi adicionado, porque outros itens acabaram ligando todos os bits dele. Um Bloom filter nunca dá um “não” falso.
-- **HyperLogLog:** um contador de itens distintos. Ele faz o hash de cada item, guarda por registrador a maior sequência de zeros iniciais que já viu e estima a contagem a partir desses máximos. Adicionar um item já visto não muda nada.
+<Terms>
+
+- **Estrutura de dados probabilística** Uma estrutura compacta que responde a uma pergunta de forma aproximada, com um erro conhecido que você pode ajustar, em troca de muito menos memória do que a resposta exata exige.
+- **Bloom filter** Um array de bits mais algumas funções de hash. Adicionar um item liga os bits dele; consultar um item olha os mesmos bits. Se algum for 0, o item nunca foi adicionado; se todos forem 1, provavelmente foi.
+- **Falso positivo** Um “sim” errado: o filtro diz talvez para um item que nunca foi adicionado, porque outros itens acabaram ligando todos os bits dele. Um Bloom filter nunca dá um “não” falso.
+- **HyperLogLog** Um contador de itens distintos. Ele faz o hash de cada item, guarda por registrador a maior sequência de zeros iniciais que já viu e estima a contagem a partir desses máximos. Adicionar um item já visto não muda nada.
+
+</Terms>
 
 ## No quadro
 
