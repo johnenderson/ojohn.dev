@@ -141,11 +141,18 @@ export default async function Page({ params }: Readonly<Props>) {
   if (!topic) notFound();
 
   const toc = { label: 'Nesta ficha', breakpoint: 'xl' } as const;
+  // O TableOfContents só aparece com dois subtítulos ou mais. Sem ele, os
+  // blocos da ficha usam o espaço que sobra (estilos em globals.css).
+  const hasToc = (topic.content.match(/^#{2,3} /gm)?.length ?? 0) >= 2;
 
   return (
     // key: o TOC só lê os títulos ao montar
     <div key={topic.slug} className="xl:flex xl:items-start xl:gap-10">
-      <article className="post min-w-0 max-w-[44rem] flex-1">
+      <article
+        className={`post min-w-0 max-w-[44rem] flex-1 ${
+          hasToc ? '' : 'sd-wide xl:max-w-none'
+        }`}
+      >
         <PageTitle
           title={topic.title}
           subtitle={topic.summary}

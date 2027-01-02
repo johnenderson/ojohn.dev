@@ -1943,6 +1943,14 @@ html.light .article-hero::after {
   }
 }
 
+/* Ficha sem TOC: os blocos ocupam a largura livre, o texto continua curto. */
+@media (min-width: 1280px) {
+  .sd-wide .article-body :is(p, ul, ol, h2, h3, blockquote):not(.sd-sim *),
+  .sd-wide .sd-sim :is(p, dd) {
+    max-width: 44rem;
+  }
+}
+
 /* Termos de uma ficha em cartões: um por coluna no celular, até três. */
 article.post .article-body .sd-terms ul {
   display: grid;
