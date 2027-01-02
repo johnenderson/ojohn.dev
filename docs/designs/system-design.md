@@ -52,7 +52,8 @@ pelo Claude e entra no site antes da leitura humana.
   fonte é gerado por script.
 - O que depende de algo que não existe aqui (links para outros guias da fonte)
   é adaptado, e a página avisa que houve mudanças.
-- Navegação lateral com as 16 fichas e um TOC com as seções da ficha aberta.
+- Navegação lateral com as 16 fichas e, em telas menores, um TOC recolhível com
+  as seções da ficha aberta.
 - Identidade visual e código próprios.
 - Crédito e licença coerentes no colofão e nos arquivos de licença do
   repositório.
@@ -113,7 +114,7 @@ src/features/system-design/
         | next build (todas as páginas geradas no build)
         v
 /system-design            índice
-/system-design/<slug>     lateral | ficha | TOC
+/system-design/<slug>     lateral | ficha
 ```
 
 ### Conteúdo
@@ -178,7 +179,8 @@ src/features/system-design/
   recebe `key` com o slug, porque só lê os títulos ao montar.
 - A seção usa a largura do site (`--site-width`, 80rem, em
   `styles/globals.css`), a mesma da navbar, do rodapé e das outras páginas. A
-  partir de 1280px o TOC fica ao lado; abaixo disso, é um bloco recolhível. O
+  partir de 1280px não há TOC (decisão do autor: a coluna estreitava as fichas);
+  abaixo disso, ele é um bloco recolhível. O
   texto corrido é limitado à parte.
 - As fichas e o índice não têm rodapé de crédito próprio: o crédito, o link
   para a fonte, a licença e o aviso de adaptação ficam no `/colophon` (linkado
@@ -380,7 +382,7 @@ Não mudam: `MDXServer.tsx` além do que o protótipo já fez, `Navbar.tsx`,
   - o índice e as 16 fichas abrem com status 200, e um slug inexistente dá 404;
   - as páginas têm `noindex` e não aparecem no sitemap nem na navbar;
   - ao trocar de ficha pela lateral, o TOC mostra os títulos da ficha nova;
-  - com `cy.viewport` em 1280px o TOC fica ao lado; em 1024px, é o bloco
+  - com `cy.viewport` em 1280px não há TOC; em 1024px, é o bloco
     recolhível;
   - cada ficha mostra a quantidade de desenhos da tabela acima;
   - o servidor com provedor lento e o Bloom filter mostram os números dos

@@ -66,17 +66,15 @@ describe('/system-design', () => {
     cy.get('a[href="/system-design"]').should('not.exist');
   });
 
-  it('troca o TOC ao trocar de ficha, e recolhe abaixo de 1280px', () => {
+  it('mostra o TOC só abaixo de 1280px, com os títulos da ficha', () => {
     cy.viewport(1280, 900);
     cy.visit('/system-design/cache');
-    cy.contains('aside', 'Nesta ficha')
-      .should('be.visible')
-      .and('contain', 'Estratégias');
-    cy.contains('aside a', 'Rate limiting').click();
-    cy.contains('aside', 'Nesta ficha').should('contain', 'Onde ele roda');
+    cy.contains('summary', 'Nesta ficha').should('not.be.visible');
     cy.viewport(1024, 800);
-    cy.contains('aside', 'Nesta ficha').should('not.be.visible');
-    cy.contains('summary', 'Nesta ficha').should('be.visible');
+    cy.contains('summary', 'Nesta ficha').click();
+    cy.contains('details', 'Nesta ficha').should('contain', 'Estratégias');
+    cy.contains('aside a', 'Rate limiting').click();
+    cy.contains('details', 'Nesta ficha').should('contain', 'Onde ele roda');
   });
 
   it('simula o provedor lento e a contenção', () => {
