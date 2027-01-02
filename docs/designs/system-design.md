@@ -127,8 +127,8 @@ src/features/system-design/
   cartões com título, "Diga" (_Say_), desenho, passos numerados e "A pegadinha"
   (_The catch_).
 - O parágrafo de abertura (`p.sub`) abre a ficha. O nível (_Basic_,
-  _Intermediate_ etc.) é traduzido e aparece no cabeçalho. O botão "Mark done"
-  não entra.
+  _Intermediate_ etc.) é traduzido e aparece no cabeçalho. O botão de marcar como
+  concluída fica no fim da ficha (ver a quinta mudança).
 - As três estratégias de cache ganham texto próprio. O script da fonte é lido
   para saber o que ele explica, mas as frases são escritas do zero, sem traduzir
   nem parafrasear de perto as dele. Os três itens do protótipo não são

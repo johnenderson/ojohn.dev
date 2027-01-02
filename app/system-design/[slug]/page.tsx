@@ -157,7 +157,6 @@ export default async function Page({ params }: Readonly<Props>) {
           title={topic.title}
           subtitle={topic.summary}
           meta={`${topic.origin} · ${topic.level}`}
-          action={<DoneButton slug={topic.slug} />}
         />
         <TableOfContents variant="mobile" {...toc} />
         <div className="article-body">
@@ -165,6 +164,11 @@ export default async function Page({ params }: Readonly<Props>) {
             source={topic.content}
             extraComponents={FICHA_COMPONENTS}
           />
+        </div>
+        {/* No fim: marcar é o passo de quem terminou de ler. */}
+        <div className="mt-12 flex flex-wrap items-center justify-between gap-3 rounded-md border border-site-border-muted bg-site-card p-4">
+          <span className="text-sm text-site-body">Terminou esta ficha?</span>
+          <DoneButton slug={topic.slug} />
         </div>
         <CodeCopyButtons />
         <HeadingAnchors />
