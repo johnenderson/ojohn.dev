@@ -40,7 +40,7 @@ export const TraceSim = () => {
 
   return (
     <Sim
-      title="Simulador: um checkout, rastreado"
+      title="Um checkout, rastreado"
       intro="Um checkout passa por cinco serviços. Cada barra é um span: quando começou e quanto levou. Clique numa barra, ou coloque o foco nela e pressione Enter, para ver as linhas de log que ela escreveu."
     >
       <Check checked={slow} onChange={setSlow}>

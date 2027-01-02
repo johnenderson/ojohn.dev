@@ -50,10 +50,14 @@ export const Row = ({ children }: { children: ReactNode }) => (
   <div className="flex flex-wrap items-center gap-2 text-sm">{children}</div>
 );
 
-export const buttonClass = (pressed?: boolean) =>
-  `inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors disabled:cursor-default disabled:opacity-40 ${
-    pressed
-      ? 'border-site-primary bg-site-primary text-site-primary-foreground'
+const BUTTON =
+  'inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-md border px-3 text-sm font-medium transition-colors disabled:cursor-default disabled:opacity-40';
+
+/* Ação tem borda; a principal do painel ganha o destaque. */
+export const buttonClass = (primary?: boolean) =>
+  `${BUTTON} ${
+    primary
+      ? 'border-site-primary bg-site-primary-soft text-site-foreground enabled:hover:text-site-primary-hover'
       : 'border-site-border text-site-foreground enabled:hover:border-site-primary enabled:hover:text-site-primary-hover'
   }`;
 
@@ -61,14 +65,16 @@ export const Button = ({
   children,
   onClick,
   disabled,
+  primary,
 }: {
   children: ReactNode;
   onClick: () => void;
   disabled?: boolean;
+  primary?: boolean;
 }) => (
   <button
     type="button"
-    className={buttonClass()}
+    className={buttonClass(primary)}
     onClick={onClick}
     disabled={disabled}
   >
@@ -76,6 +82,7 @@ export const Button = ({
   </button>
 );
 
+/* Escolha é um grupo só, com a opção ativa preenchida. */
 export function Segmented<T extends string | number>({
   label,
   value,
@@ -88,13 +95,21 @@ export function Segmented<T extends string | number>({
   onChange: (value: T) => void;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex flex-wrap gap-1">
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex max-w-full flex-wrap gap-1 rounded-lg border border-site-border-muted bg-site-background p-1"
+    >
       {options.map(([option, text]) => (
         <button
           key={option}
           type="button"
           aria-pressed={option === value}
-          className={buttonClass(option === value)}
+          className={`${BUTTON} border-transparent ${
+            option === value
+              ? 'bg-site-primary text-site-primary-foreground'
+              : 'bg-transparent text-site-body enabled:hover:text-site-primary-hover'
+          }`}
           onClick={() => onChange(option)}
         >
           {text}
@@ -113,7 +128,7 @@ export const Check = ({
   onChange: (checked: boolean) => void;
   children: ReactNode;
 }) => (
-  <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm">
+  <label className="mr-4 flex min-h-11 cursor-pointer items-center gap-2 text-sm">
     <input
       type="checkbox"
       checked={checked}
@@ -173,8 +188,32 @@ export const Readout = ({ items }: { items: [string, ReactNode][] }) => (
   </dl>
 );
 
-export const Note = ({ children }: { children: ReactNode }) => (
-  <p aria-live="polite" className="m-0 text-sm text-site-body-muted">
+/** Pares de termo e texto corrido. */
+export const Facts = ({ items }: { items: [string, ReactNode][] }) => (
+  <dl className="m-0 flex flex-col gap-2 text-sm">
+    {items.map(([term, value]) => (
+      <div key={term} className="flex flex-col sm:flex-row sm:gap-3">
+        <dt className="font-mono text-xs tracking-wider text-site-body-muted uppercase sm:w-28 sm:shrink-0 sm:pt-0.5">
+          {term}
+        </dt>
+        <dd className="m-0 text-site-foreground">{value}</dd>
+      </div>
+    ))}
+  </dl>
+);
+
+/** `live={false}` enquanto a simulação roda: o leitor de tela não repete. */
+export const Note = ({
+  children,
+  live = true,
+}: {
+  children: ReactNode;
+  live?: boolean;
+}) => (
+  <p
+    aria-live={live ? 'polite' : 'off'}
+    className="m-0 text-sm text-site-body-muted"
+  >
     {children}
   </p>
 );

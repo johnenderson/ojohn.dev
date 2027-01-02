@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" role="img" aria-label="Resolução de DNS: o navegador pergunta ao resolvedor, que consulta o servidor raiz, o servidor .com e o servidor autoritativo, e devolve a resposta em cache.">
+<path class="sk" stroke-width="1.6" d="M85 10h150v52H85z M85 130h150v60H85z M130 222h180v48H130z M130 282h180v48H130z M130 342h180v48H130z" />
+<path class="sm" stroke-width="1.4" d="M135 62V130 M131 122l4 8l4-8 M105 190V366H130 M122 362l8 4l-8 4 M105 246H130 M122 242l8 4l-8 4 M105 306H130 M122 302l8 4l-8 4" />
+<path class="sb" stroke-width="1.8" d="M185 130V62 M181 70l4-8l4 8" />
+<text class="tk" font-size="14" text-anchor="middle" x="160" y="32">navegador</text>
+<text class="tm" font-size="12" text-anchor="middle" x="160" y="50">+ cache do SO</text>
+<text class="tk" font-size="14" text-anchor="middle" x="160" y="156">resolvedor</text>
+<text class="tm" font-size="12" text-anchor="middle" x="160" y="174">guarda tudo</text>
+<text class="tk" font-size="14" text-anchor="middle" x="220" y="244">raiz</text>
+<text class="tm" font-size="12" text-anchor="middle" x="220" y="261">indica o .com</text>
+<text class="tk" font-size="14" text-anchor="middle" x="220" y="304">servidor .com</text>
+<text class="tm" font-size="12" text-anchor="middle" x="220" y="321">indica example.com</text>
+<text class="tk" font-size="14" text-anchor="middle" x="220" y="364">autoritativo</text>
+<text class="tm" font-size="12" text-anchor="middle" x="220" y="381">responde o IP</text>
+<text class="tm" font-size="12" text-anchor="end" x="127" y="100">1: example.com?</text>
+<text class="tb" font-size="12" text-anchor="start" x="193" y="100">5: resposta</text>
+<text class="tm" font-size="13" text-anchor="middle" x="92" y="250">2</text>
+<text class="tm" font-size="13" text-anchor="middle" x="92" y="310">3</text>
+<text class="tm" font-size="13" text-anchor="middle" x="92" y="370">4</text>
+</svg>

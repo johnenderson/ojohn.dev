@@ -44,7 +44,10 @@ describe('/system-design', () => {
       cy.get('meta[name="robots"]')
         .should('have.attr', 'content')
         .and('include', 'noindex');
-      cy.get('.sd-drawing svg').should('have.length', drawings);
+      cy.get('.sd-drawing > div:not(.sd-narrow) > svg').should(
+        'have.length',
+        drawings,
+      );
     }
     cy.visit('/system-design');
     cy.get('main h3 a').should('have.length', 28);
@@ -112,7 +115,7 @@ describe('/system-design', () => {
 
   it('não aplica a tipografia de artigo nas simulações', () => {
     cy.visit('/system-design/consistencia-cap');
-    cy.contains('.sd-sim p', 'Simulador:')
+    cy.contains('.sd-sim p', 'Duas réplicas e um cabo')
       .should('have.css', 'font-weight', '700')
       .and('have.css', 'margin-bottom', '0px');
     cy.get('.sd-sim ul li')
@@ -152,9 +155,10 @@ describe('/system-design', () => {
     cy.get('button[aria-label="Parte 1"]')
       .invoke('outerHeight')
       .should('be.at.least', 24);
+    // Na tela estreita o diagrama se reorganiza e cabe inteiro.
     cy.get('svg[aria-label^="Diagrama animado"]')
-      .invoke('outerWidth')
-      .should('be.at.least', 500);
+      .should('have.attr', 'viewBox')
+      .and('match', / 340 /);
     cy.document().then(({ documentElement }) => {
       expect(documentElement.scrollWidth).to.eq(documentElement.clientWidth);
     });
@@ -175,20 +179,20 @@ describe('/system-design', () => {
 
   it('calcula os números dos fundamentos e do método', () => {
     cy.visit('/system-design/anatomia-de-uma-requisicao');
-    cy.contains('.sd-sim', 'para onde vai o tempo')
+    cy.contains('.sd-sim', 'Para onde vai o tempo')
       .should('contain', '100 ms (43% do total)')
       .and('contain', '232 ms');
     cy.visit('/system-design/disponibilidade');
-    cy.contains('.sd-sim', 'correntes e cópias').should('contain', '99,6%');
+    cy.contains('.sd-sim', 'Correntes e cópias').should('contain', '99,6%');
     cy.visit('/system-design/conta-de-padaria');
-    cy.contains('.sd-sim', 'Estimador')
+    cy.contains('.sd-sim', 'Estimativa de capacidade')
       .invoke('text')
       .should('match', /6,94\s+mil\/s/);
     cy.visit('/system-design/de-um-servidor-a-milhoes');
     // Espera a hidratação: antes dela o clique no botão não faz nada.
     // eslint-disable-next-line cypress/no-unnecessary-waiting
     cy.wait(1000);
-    cy.contains('.sd-sim', 'de um servidor a milhões').within(() => {
+    cy.contains('.sd-sim', 'De um servidor a milhões').within(() => {
       cy.contains('button', 'Próximo passo').should('not.be.disabled');
       cy.get('[role="group"] button').last().click();
       cy.contains('Passo 8 de 8');

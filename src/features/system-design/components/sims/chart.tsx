@@ -1,34 +1,146 @@
-import type { ReactNode } from 'react';
+'use client';
 
-/* Peças dos gráficos: área rolável no celular, formatos e escalas. */
+import { type ReactNode, useEffect, useRef, useState } from 'react';
 
+/* Peças dos gráficos: desenho na largura disponível, formatos e escalas. */
+
+// Largura do conteúdo de um painel no desktop, usada até a medição no navegador.
+const DESKTOP = 670;
+
+export const useWidth = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [width, setWidth] = useState(DESKTOP);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.width);
+      if (next) setWidth(next);
+    });
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, width] as const;
+};
+
+// Uma casa decimal: servidor e navegador divergem no fim dos números.
+export const px = (value: number) => Math.round(value * 10) / 10;
+
+/** SVG em escala 1:1: quem desenha recebe a largura e se ajusta a ela. */
 export const Chart = ({
   label,
-  width = 800,
   height,
   children,
 }: {
   label: string;
-  width?: number;
   height: number;
-  children: ReactNode;
-}) => (
-  <div
-    role="region"
-    aria-label={label}
-    tabIndex={0}
-    className="overflow-x-auto"
-  >
-    <svg
-      viewBox={`0 0 ${width} ${height}`}
-      role="img"
-      aria-label={label}
-      className="w-full min-w-[40rem] fill-site-body-muted text-[13px]"
-    >
-      {children}
-    </svg>
-  </div>
-);
+  children: (width: number) => ReactNode;
+}) => {
+  const [ref, width] = useWidth();
+  return (
+    <div ref={ref}>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        role="img"
+        aria-label={label}
+        className="block w-full fill-site-body-muted text-xs"
+      >
+        {children(width)}
+      </svg>
+    </div>
+  );
+};
+
+export type Bar = {
+  name: string;
+  from?: number; // 0 a 1 do eixo
+  to: number;
+  value: string;
+  color?: string;
+  title?: string;
+};
+
+/** Barras horizontais; em tela estreita, o nome vai acima da barra. */
+export const Bars = ({
+  label,
+  rows,
+  axis,
+}: {
+  label: string;
+  rows: Bar[];
+  axis: [number, string][];
+}) => {
+  const [ref, width] = useWidth();
+  const narrow = width < 520;
+  const left = narrow ? 1 : 190;
+  const right = 60;
+  const rowHeight = narrow ? 44 : 34;
+  const bottom = rows.length * rowHeight + 4;
+  const x = (share: number) => px(left + (width - left - right) * share);
+
+  // Marcas do eixo que ficariam coladas na anterior saem.
+  const marks = axis.reduce<[number, string][]>((kept, mark) => {
+    const previous = kept.at(-1);
+    if (!previous || x(mark[0]) - x(previous[0]) >= 56) kept.push(mark);
+    return kept;
+  }, []);
+
+  return (
+    <div ref={ref}>
+      <svg
+        viewBox={`0 0 ${width} ${bottom + 20}`}
+        role="img"
+        aria-label={label}
+        className="block w-full fill-site-body-muted text-xs"
+      >
+        {marks.map(([share, text]) => (
+          <g key={text}>
+            <path
+              d={`M${x(share)} 4V${bottom}`}
+              stroke="var(--site-border-muted)"
+            />
+            <text
+              x={x(share)}
+              y={bottom + 16}
+              textAnchor={x(share) < 24 ? 'start' : 'middle'}
+            >
+              {text}
+            </text>
+          </g>
+        ))}
+        {rows.map(({ name, from = 0, to, value, color, title }, i) => {
+          const y = i * rowHeight + (narrow ? 20 : 8);
+          return (
+            <g key={name}>
+              <text
+                x={narrow ? 0 : left - 10}
+                y={narrow ? y - 6 : y + 14}
+                textAnchor={narrow ? 'start' : 'end'}
+              >
+                {name}
+              </text>
+              {to > from ? (
+                <rect
+                  x={x(from)}
+                  y={y}
+                  width={Math.max(2, px(x(to) - x(from)))}
+                  height={18}
+                  rx={4}
+                  fill={color ?? 'var(--sd-b)'}
+                >
+                  {title ? <title>{title}</title> : null}
+                </rect>
+              ) : null}
+              <text x={x(to) + 6} y={y + 14}>
+                {value}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+};
 
 export const round = (value: number, digits = 1) =>
   value.toLocaleString('pt-BR', { maximumFractionDigits: digits });

@@ -23,9 +23,16 @@ export type Video = {
   nodes: Record<string, Node>;
   edges: Record<string, Edge>;
   scenes: Scene[];
+  // Tela estreita (340 de largura): outra posição e outra curva.
+  narrow: {
+    nodes: Record<string, [number, number]>;
+    bends?: Record<string, [number, number]>;
+    // Curvas que dividem o mesmo par de nós: rótulo em cima de cada linha.
+    centered?: string[];
+  };
 };
 
-// x e y são o centro do nó numa tela de 640 × 340.
+// x e y são o centro do nó numa tela de 640 de largura.
 const node = (x: number, y: number, label: string, detail?: string) => ({
   x,
   y,
@@ -58,6 +65,16 @@ export const VIDEOS: Record<VideoName, Video> = {
       toB: edge('lb', 'b'),
       toC: edge('lb', 'c'),
       heart: edge('lb', 'standby', 'heartbeat'),
+    },
+    narrow: {
+      nodes: {
+        users: [110, 30],
+        lb: [110, 140],
+        a: [55, 260],
+        b: [170, 260],
+        c: [285, 260],
+        standby: [283, 140],
+      },
     },
     scenes: [
       {
@@ -108,6 +125,11 @@ export const VIDEOS: Record<VideoName, Video> = {
       hit: edge('cache', 'app', 'hit, 0,3 ms', 50),
       read: edge('app', 'db', 'miss: consulta'),
       fill: edge('app', 'cache', 'SET com TTL', -110),
+    },
+    narrow: {
+      nodes: { app: [60, 250], cache: [170, 40], db: [280, 250] },
+      bends: { get: [-110, -58], hit: [0, 0], fill: [110, 58] },
+      centered: ['get', 'hit', 'fill'],
     },
     scenes: [
       {
@@ -164,6 +186,9 @@ export const VIDEOS: Record<VideoName, Video> = {
       w: edge('ca', 'n1'),
       rep: edge('n1', 'n2', 'replica'),
       r: edge('cb', 'n2'),
+    },
+    narrow: {
+      nodes: { ca: [170, 30], n1: [170, 120], n2: [170, 230], cb: [170, 320] },
     },
     scenes: [
       {
@@ -227,6 +252,16 @@ export const VIDEOS: Record<VideoName, Video> = {
       q3: edge('q', 'c3'),
       qd: edge('q', 'dlq', 'após 5 falhas'),
     },
+    narrow: {
+      nodes: {
+        prod: [100, 30],
+        q: [100, 140],
+        c1: [55, 260],
+        c2: [170, 260],
+        c3: [285, 260],
+        dlq: [283, 140],
+      },
+    },
     scenes: [
       {
         caption:
@@ -283,6 +318,15 @@ export const VIDEOS: Record<VideoName, Video> = {
       gr: edge('gw', 'redis', 'pega token'),
       ga: edge('gw', 'api', 'aceita'),
       rej: edge('gw', 'client', '429 Too Many Requests', -110),
+    },
+    narrow: {
+      nodes: {
+        client: [110, 30],
+        gw: [110, 150],
+        api: [110, 260],
+        redis: [283, 150],
+      },
+      bends: { rej: [110, 0] },
     },
     scenes: [
       {

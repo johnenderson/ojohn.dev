@@ -4,27 +4,27 @@ import { useState } from 'react';
 
 import { Button, Note, Row, Sim } from './kit';
 
-// id, x, y, rótulo, detalhe
+// id, x, y, rótulo, detalhe. O caminho desce pela esquerda.
 const NODES = [
-  ['app', 10, 30, 'App no celular', ''],
-  ['bff', 165, 30, 'BFF mobile', 'uma chamada por tela'],
-  ['gw', 330, 30, 'API gateway', 'auth, limites'],
-  ['reg', 330, 150, 'Discovery', '2 de 3 saudáveis'],
-  ['sc1', 510, 30, 'Sidecar', 'do gateway'],
-  ['sc2', 730, 30, 'Sidecar', 'de pedidos'],
-  ['ord', 730, 150, 'Pedidos', '3 instâncias'],
-  ['cp', 510, 230, 'Plano de controle do mesh', 'rotas, retries, certificados'],
+  ['app', 1, 1, 'App no celular', ''],
+  ['bff', 1, 71, 'BFF mobile', 'uma chamada por tela'],
+  ['gw', 1, 141, 'API gateway', 'auth, limites'],
+  ['reg', 149, 141, 'Discovery', '2 de 3 saudáveis'],
+  ['sc1', 1, 211, 'Sidecar', 'do gateway'],
+  ['sc2', 1, 281, 'Sidecar', 'de pedidos'],
+  ['ord', 1, 351, 'Pedidos', '3 instâncias'],
+  ['cp', 149, 211, 'Plano de controle do mesh', 'rotas, retries, certificados'],
 ] as const;
 
 const EDGES = {
-  e1: 'M140 54 H165',
-  e2: 'M295 54 H330',
-  e3: 'M395 78 V150',
-  e4: 'M460 54 H510',
-  e5: 'M640 54 H730',
-  e6: 'M795 78 V150',
-  e7: 'M575 230 V78',
-  e8: 'M860 254 H885 V54 H860',
+  e1: 'M65 49 V71',
+  e2: 'M65 119 V141',
+  e3: 'M129 165 H149',
+  e4: 'M65 189 V211',
+  e5: 'M65 259 V281',
+  e6: 'M65 329 V351',
+  e7: 'M149 235 H129',
+  e8: 'M149 305 H129',
 };
 
 const STEPS = [
@@ -66,76 +66,72 @@ export const PlumbingSim = () => {
 
   return (
     <Sim
-      title="Simulador: uma requisição pelo encanamento"
+      title="Uma requisição pelo encanamento"
       intro="Acompanhe um app de celular carregando um pedido. Cada passo acende a parte do caminho que descreve."
     >
-      <div
-        role="region"
-        aria-label="Diagrama do caminho"
-        tabIndex={0}
-        className="overflow-x-auto"
+      <svg
+        viewBox="0 0 322 401"
+        role="img"
+        aria-label={caption}
+        className="mx-auto block w-full max-w-[24rem]"
+        fill="none"
       >
-        <svg
-          viewBox="0 0 900 290"
-          role="img"
-          aria-label={caption}
-          className="w-full min-w-[48rem]"
-          fill="none"
-        >
-          {Object.entries(EDGES).map(([id, d]) => {
-            const on = (edges as readonly string[]).includes(id);
-            return (
-              <path
-                key={id}
-                d={d}
+        {Object.entries(EDGES).map(([id, d]) => {
+          const on = (edges as readonly string[]).includes(id);
+          return (
+            <path
+              key={id}
+              d={d}
+              stroke={on ? 'var(--sd-o)' : 'var(--site-body-muted)'}
+              strokeWidth={on ? 3 : 1}
+            />
+          );
+        })}
+        {NODES.map(([id, x, y, label, detail]) => {
+          const on = (nodes as readonly string[]).includes(id);
+          const width = x === 1 ? 128 : 172;
+          const height = id === 'cp' ? 118 : 48;
+          const middle = y + height / 2;
+          return (
+            <g key={id}>
+              <rect
+                x={x}
+                y={y}
+                width={width}
+                height={height}
+                rx={6}
                 stroke={on ? 'var(--sd-o)' : 'var(--site-body-muted)'}
-                strokeWidth={on ? 3 : 1}
+                strokeWidth={on ? 2.5 : 1}
               />
-            );
-          })}
-          {NODES.map(([id, x, y, label, detail]) => {
-            const on = (nodes as readonly string[]).includes(id);
-            const width = id === 'cp' ? 350 : 130;
-            return (
-              <g key={id}>
-                <rect
-                  x={x}
-                  y={y}
-                  width={width}
-                  height={48}
-                  rx={6}
-                  stroke={on ? 'var(--sd-o)' : 'var(--site-body-muted)'}
-                  strokeWidth={on ? 2.5 : 1}
-                />
-                <text
-                  x={x + width / 2}
-                  y={y + (detail ? 20 : 29)}
-                  textAnchor="middle"
-                  fontSize={13}
-                  fontWeight={700}
-                  fill="var(--site-foreground)"
-                >
-                  {label}
-                </text>
-                <text
-                  x={x + width / 2}
-                  y={y + 37}
-                  textAnchor="middle"
-                  fontSize={11}
-                  fill="var(--site-body-muted)"
-                >
-                  {detail}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+              <text
+                x={x + width / 2}
+                y={middle + (detail ? -4 : 5)}
+                textAnchor="middle"
+                fontSize={12.5}
+                fontWeight={700}
+                fill="var(--site-foreground)"
+              >
+                {label}
+              </text>
+              <text
+                x={x + width / 2}
+                y={middle + 13}
+                textAnchor="middle"
+                fontSize={11}
+                fill="var(--site-body-muted)"
+              >
+                {detail}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
       <Row>
         <Button disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
           Voltar
         </Button>
         <Button
+          primary
           disabled={step === STEPS.length - 1}
           onClick={() => setStep((s) => s + 1)}
         >

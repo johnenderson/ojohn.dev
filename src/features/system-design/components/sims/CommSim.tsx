@@ -82,7 +82,10 @@ export const CommSim = () => {
   const hook = pattern === 'hook';
 
   return (
-    <Sim title="Cinco formas de receber novidades de um servidor">
+    <Sim
+      title="Cinco formas de receber novidades de um servidor"
+      intro="Escolha um padrão e compare as mensagens trocadas."
+    >
       <Segmented
         label="Padrão"
         value={pattern}
@@ -96,40 +99,52 @@ export const CommSim = () => {
         onChange={setPattern}
       />
       <Chart label="Mensagens trocadas entre os dois lados" height={330}>
-        {[
-          [200, hook ? 'Seu servidor' : 'Cliente'],
-          [600, hook ? 'Provedor' : 'Servidor'],
-        ].map(([x, name]) => (
-          <g key={name}>
-            <text
-              x={x}
-              y={20}
-              textAnchor="middle"
-              fontWeight={700}
-              fill="var(--site-foreground)"
-            >
-              {name}
-            </text>
-            <path d={`M${x} 32V320`} stroke="var(--site-border-muted)" />
-          </g>
-        ))}
-        {messages.map(([text, toRight, news], i) => {
-          const y = 66 + i * 46;
-          const color = news ? 'var(--sd-b)' : 'var(--site-body-muted)';
-          const [from, to] = toRight ? [200, 600] : [600, 200];
+        {(width) => {
+          const left = Math.max(52, Math.round(width * 0.16));
+          const right = width - left;
           return (
-            <g key={i}>
-              <path d={`M${from} ${y}H${to}`} stroke={color} strokeWidth={2} />
-              <path
-                d={`M${to} ${y}l${toRight ? -10 : 10} -5v10z`}
-                fill={color}
-              />
-              <text x={400} y={y - 8} textAnchor="middle">
-                {text}
-              </text>
-            </g>
+            <>
+              {[
+                [left, hook ? 'Seu servidor' : 'Cliente'],
+                [right, hook ? 'Provedor' : 'Servidor'],
+              ].map(([x, name]) => (
+                <g key={name}>
+                  <text
+                    x={x}
+                    y={20}
+                    textAnchor="middle"
+                    fontWeight={700}
+                    fill="var(--site-foreground)"
+                  >
+                    {name}
+                  </text>
+                  <path d={`M${x} 32V320`} stroke="var(--site-border-muted)" />
+                </g>
+              ))}
+              {messages.map(([text, toRight, news], i) => {
+                const y = 66 + i * 46;
+                const color = news ? 'var(--sd-b)' : 'var(--site-body-muted)';
+                const [from, to] = toRight ? [left, right] : [right, left];
+                return (
+                  <g key={i}>
+                    <path
+                      d={`M${from} ${y}H${to}`}
+                      stroke={color}
+                      strokeWidth={2}
+                    />
+                    <path
+                      d={`M${to} ${y}l${toRight ? -10 : 10} -5v10z`}
+                      fill={color}
+                    />
+                    <text x={width / 2} y={y - 8} textAnchor="middle">
+                      {text}
+                    </text>
+                  </g>
+                );
+              })}
+            </>
           );
-        })}
+        }}
       </Chart>
       <Note>
         <strong className="text-site-foreground">Como se comporta:</strong>{' '}

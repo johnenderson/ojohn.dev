@@ -93,11 +93,13 @@ export const ApiPagingSim = () => {
 
   return (
     <Sim
-      title="Simulador: duas formas de paginar um feed"
+      title="Duas formas de paginar um feed"
       intro="Um feed tem os posts 1 a 30, do mais novo para o mais antigo, cinco por página. As duas colunas já carregaram a página 1. Deixe posts novos chegarem entre as páginas e compare o que cada tipo de paginação mostra em seguida."
     >
       <Row>
-        <Button onClick={() => setFeed(load)}>Carregar próxima página</Button>
+        <Button primary onClick={() => setFeed(load)}>
+          Carregar próxima página
+        </Button>
         <Button
           onClick={() => setFeed((f) => ({ ...f, newest: f.newest + 2 }))}
         >

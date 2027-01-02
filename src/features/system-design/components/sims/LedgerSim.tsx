@@ -73,7 +73,7 @@ export const LedgerSim = () => {
 
   return (
     <Sim
-      title="Simulador: uma conta bancária como lista de eventos"
+      title="Uma conta bancária como lista de eventos"
       intro="O lado de escrita verifica cada comando e acrescenta um evento. Um projetor lê os eventos novos e atualiza o modelo de leitura que as telas consultam. Rode os dois separadamente e veja o modelo de leitura atrasar; depois reprocesse o log para reconstruir o saldo do zero."
     >
       <Row>

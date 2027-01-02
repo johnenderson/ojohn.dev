@@ -52,7 +52,7 @@ export const DeploySim = () => {
 
   return (
     <Sim
-      title="Simulador: entregando uma versão com bug"
+      title="Entregando uma versão com bug"
       intro="A versão 2 falha em uma parte das requisições que a versão 1 atende. Cada etapa serve 100.000 requisições; depois de cada uma, uma checagem automática faz rollback se a versão 2 falhar mais que 1,1% (os antigos 0,1% mais um ponto)."
     >
       <Row>

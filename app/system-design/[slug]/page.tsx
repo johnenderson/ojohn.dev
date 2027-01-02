@@ -8,6 +8,7 @@ import { TableOfContents } from '@/base/article/TableOfContents/TableOfContents'
 import { MDXServer } from '@/base/components/MDX/MDXServer';
 import { PageTitle } from '@/base/components/PageTitle';
 import { Drawing } from '@/features/system-design/components/Drawing';
+import { Table } from '@/features/system-design/components/Table';
 import { YouTubeEmbed } from '@/features/system-design/components/YouTubeEmbed';
 import { ApiPagingSim } from '@/features/system-design/components/sims/ApiPagingSim';
 import {
@@ -96,6 +97,7 @@ const FICHA_COMPONENTS = {
   ThreadPoolSim,
   TokenBucketSim,
   Drawing,
+  table: Table,
   VideoPlayer,
   YouTubeEmbed,
 };

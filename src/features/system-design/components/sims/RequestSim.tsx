@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { Chart, round, ticks } from './chart';
+import { Bars, round, ticks } from './chart';
 import { Check, Note, Readout, Row, Segmented, Sim } from './kit';
 
 type Protocol = 'h1' | 'h2' | 'h3';
@@ -46,9 +46,9 @@ export const RequestSim = () => {
   const firstByte = setup + phases[3].ms;
   const total = firstByte + DOWNLOAD;
   const scale = ticks(Math.max(100, total * 1.08), 6);
-  const x = (ms: number) => 210 + (520 * ms) / scale.at(-1)!;
+  const share = (ms: number) => ms / scale.at(-1)!;
 
-  let note = `A conexão custa ${setup} ms antes de o seu código ver a requisição. Experimente outras distâncias e protocolos, ou repita a requisição.`;
+  let note = `A conexão custa ${setup} ms antes de o seu código ver a requisição.`;
   if (reuse) {
     note =
       'Reaproveitar a conexão pula o DNS e os dois handshakes. É por isso que clientes HTTP mantêm pools de conexões.';
@@ -62,7 +62,10 @@ export const RequestSim = () => {
   }
 
   return (
-    <Sim title="Simulador: para onde vai o tempo">
+    <Sim
+      title="Para onde vai o tempo"
+      intro="Mude a distância e o protocolo, ou repita a requisição."
+    >
       <Row>
         <span>Distância do servidor</span>
         <Segmented
@@ -92,36 +95,17 @@ export const RequestSim = () => {
           Repetir a requisição numa conexão aberta
         </Check>
       </Row>
-      <Chart label="Cascata das fases da requisição" height={230}>
-        {scale.map((ms) => (
-          <g key={ms}>
-            <path d={`M${x(ms)} 10V200`} stroke="var(--site-border-muted)" />
-            <text x={x(ms)} y={218} textAnchor="middle">
-              {ms} ms
-            </text>
-          </g>
-        ))}
-        {phases.map((phase, i) => (
-          <g key={phase.name}>
-            <text x={198} y={i * 38 + 32} textAnchor="end">
-              {phase.name}
-            </text>
-            {phase.ms ? (
-              <rect
-                x={x(phase.start)}
-                y={i * 38 + 18}
-                width={Math.max(2, x(phase.ms) - x(0))}
-                height={20}
-                rx={4}
-                fill={phase.setup ? 'var(--sd-o)' : 'var(--sd-b)'}
-              />
-            ) : null}
-            <text x={x(phase.start + phase.ms) + 6} y={i * 38 + 32}>
-              {phase.ms} ms
-            </text>
-          </g>
-        ))}
-      </Chart>
+      <Bars
+        label="Cascata das fases da requisição"
+        axis={scale.map((ms) => [share(ms), `${ms} ms`])}
+        rows={phases.map((phase) => ({
+          name: phase.name,
+          from: share(phase.start),
+          to: share(phase.start + phase.ms),
+          value: `${phase.ms} ms`,
+          color: phase.setup ? 'var(--sd-o)' : 'var(--sd-b)',
+        }))}
+      />
       <Row>
         <span style={{ color: 'var(--sd-o)' }}>■ Abertura da conexão</span>
         <span style={{ color: 'var(--sd-b)' }}>■ Requisição e resposta</span>

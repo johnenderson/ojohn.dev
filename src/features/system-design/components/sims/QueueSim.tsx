@@ -2,11 +2,10 @@
 
 import { useState } from 'react';
 
+import { Chart, px } from './chart';
 import { Check, Note, Readout, Row, Sim, Slider, fmt } from './kit';
 
 const SECONDS = 90;
-
-const x = (t: number) => 70 + (710 * t) / SECONDS;
 
 const ceiling = (value: number) => {
   const power = 10 ** Math.floor(Math.log10(value));
@@ -37,11 +36,6 @@ export const QueueSim = () => {
   const backlogTop = ceiling(Math.max(1000, peak) * 1.05);
   const yRate = (value: number) => 128 - (100 * value) / rateTop;
   const yBacklog = (value: number) => 292 - (110 * value) / backlogTop;
-  const line = (values: number[], y: (value: number) => number) =>
-    values
-      .map((value, t) => `${t ? 'L' : 'M'}${x(t)} ${y(value).toFixed(1)}`)
-      .join(' ');
-
   let cleared = 'sem fila';
   let note =
     'A capacidade cobre até o pico, então nada espera. Você também paga consumidores ociosos na maior parte do tempo; o meio-termo usual é escalar pela profundidade da fila.';
@@ -68,7 +62,10 @@ export const QueueSim = () => {
   }
 
   return (
-    <Sim title="Simulador: um pico de tráfego atinge a fila">
+    <Sim
+      title="Um pico de tráfego atinge a fila"
+      intro="Mude a chegada, os consumidores e o pico, e veja quanto a fila leva para escoar."
+    >
       <Row>
         <Slider
           label="Chegada normal"
@@ -92,63 +89,77 @@ export const QueueSim = () => {
           Pico de 3× dos 20 s aos 35 s
         </Check>
       </Row>
-      <div
-        role="region"
-        aria-label="Gráficos da fila"
-        tabIndex={0}
-        className="overflow-x-auto"
+      <p className="m-0 text-xs text-site-body-muted">
+        Azul: chegadas. Verde tracejado: capacidade. Vermelho: fila.
+      </p>
+      <Chart
+        label="Chegadas, capacidade e fila ao longo de 90 segundos"
+        height={320}
       >
-        <svg
-          viewBox="0 0 800 320"
-          role="img"
-          aria-label="Chegadas, capacidade e fila ao longo de 90 segundos"
-          className="w-full min-w-[44rem] fill-site-body-muted text-xs"
-        >
-          <text x={70} y={16}>
-            Mensagens por segundo (azul: chegadas; tracejado: capacidade)
-          </text>
-          <text x={70} y={170}>
-            Fila, mensagens esperando
-          </text>
-          {[0, 0.5, 1].map((f) => (
-            <g key={f}>
-              <text x={62} y={yRate(rateTop * f) + 4} textAnchor="end">
-                {fmt(rateTop * f)}
+        {(width) => {
+          const end = width - 16;
+          const x = (t: number) => px(52 + ((end - 52) * t) / SECONDS);
+          const line = (values: number[], y: (value: number) => number) =>
+            values
+              .map((value, t) => `${t ? 'L' : 'M'}${x(t)} ${px(y(value))}`)
+              .join(' ');
+          const step = width < 520 ? 30 : 15;
+          return (
+            <>
+              <text x={52} y={16}>
+                Mensagens por segundo
               </text>
-              <text x={62} y={yBacklog(backlogTop * f) + 4} textAnchor="end">
-                {fmt(backlogTop * f)}
+              <text x={52} y={170}>
+                Mensagens esperando
               </text>
-            </g>
-          ))}
-          <path
-            d={line(arrivals, yRate)}
-            fill="none"
-            stroke="var(--sd-b)"
-            strokeWidth={2}
-          />
-          <line
-            x1={70}
-            x2={780}
-            y1={yRate(capacity)}
-            y2={yRate(capacity)}
-            stroke="var(--sd-g)"
-            strokeWidth={2}
-            strokeDasharray="6 4"
-          />
-          <path
-            d={`${line(backlog, yBacklog)} L${x(SECONDS)} 292 L70 292 Z`}
-            fill="var(--sd-r)"
-            fillOpacity={0.2}
-            stroke="var(--sd-r)"
-            strokeWidth={2}
-          />
-          {[0, 15, 30, 45, 60, 75, 90].map((t) => (
-            <text key={t} x={x(t)} y={312} textAnchor="middle">
-              {t} s
-            </text>
-          ))}
-        </svg>
-      </div>
+              {[0, 0.5, 1].map((f) => (
+                <g key={f}>
+                  <text x={46} y={yRate(rateTop * f) + 4} textAnchor="end">
+                    {fmt(rateTop * f)}
+                  </text>
+                  <text
+                    x={46}
+                    y={yBacklog(backlogTop * f) + 4}
+                    textAnchor="end"
+                  >
+                    {fmt(backlogTop * f)}
+                  </text>
+                </g>
+              ))}
+              <path
+                d={line(arrivals, yRate)}
+                fill="none"
+                stroke="var(--sd-b)"
+                strokeWidth={2}
+              />
+              <line
+                x1={52}
+                x2={end}
+                y1={yRate(capacity)}
+                y2={yRate(capacity)}
+                stroke="var(--sd-g)"
+                strokeWidth={2}
+                strokeDasharray="6 4"
+              />
+              <path
+                d={`${line(backlog, yBacklog)} L${end} 292 L52 292 Z`}
+                fill="var(--sd-r)"
+                fillOpacity={0.2}
+                stroke="var(--sd-r)"
+                strokeWidth={2}
+              />
+              {Array.from(
+                { length: SECONDS / step + 1 },
+                (_, i) => i * step,
+              ).map((t) => (
+                <text key={t} x={x(t)} y={312} textAnchor="middle">
+                  {t} s
+                </text>
+              ))}
+            </>
+          );
+        }}
+      </Chart>
       <Readout
         items={[
           ['Maior fila', fmt(peak)],

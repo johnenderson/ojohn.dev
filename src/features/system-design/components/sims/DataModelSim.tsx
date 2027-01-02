@@ -2,8 +2,7 @@
 
 import { useState } from 'react';
 
-import { Chart } from './chart';
-import { Note, Readout, Segmented, Sim } from './kit';
+import { Facts, Note, Segmented, Sim } from './kit';
 
 type Model = 'rel' | 'kv' | 'doc' | 'wide' | 'graph' | 'search';
 
@@ -63,7 +62,10 @@ export const DataModelSim = () => {
   const { code, shape, good, weak, tools } = MODELS[model];
 
   return (
-    <Sim title="O mesmo cliente e seus pedidos, de seis formas">
+    <Sim
+      title="O mesmo cliente e seus pedidos, de seis formas"
+      intro="Escolha um modelo e compare como os dados são guardados e consultados."
+    >
       <Segmented
         label="Modelo de dados"
         value={model}
@@ -80,7 +82,7 @@ export const DataModelSim = () => {
       <pre className="m-0 overflow-x-auto rounded-md border border-site-border-muted bg-site-background p-3 text-xs">
         <code>{code}</code>
       </pre>
-      <Readout
+      <Facts
         items={[
           ['Formato', shape],
           ['Bom em', good],
@@ -99,33 +101,27 @@ const ROWS = [
 ];
 
 export const RowColumnFigure = () => {
-  const strip = (y: number, title: string, cells: [string, boolean][]) => (
-    <g>
-      <text x={20} y={y - 10}>
-        {title}
-      </text>
-      {cells.map(([value, total], i) => (
-        <g key={i}>
-          <rect
-            x={20 + i * 84}
-            y={y}
-            width={80}
-            height={32}
-            rx={4}
-            fill={total ? 'var(--sd-b)' : 'none'}
-            stroke={total ? 'var(--sd-b)' : 'var(--site-border-muted)'}
-          />
-          <text
-            x={60 + i * 84}
-            y={y + 21}
-            textAnchor="middle"
-            fill={total ? 'var(--site-background)' : 'var(--site-foreground)'}
+  const strip = (title: string, cells: [string, boolean][]) => (
+    <div className="flex flex-col gap-1">
+      <span className="text-xs text-site-body-muted">{title}</span>
+      <div className="grid grid-cols-9 gap-0.5 font-mono text-xs">
+        {cells.map(([value, total], i) => (
+          <span
+            key={i}
+            className="rounded border py-2 text-center"
+            style={{
+              borderColor: total ? 'var(--sd-b)' : 'var(--site-border-muted)',
+              background: total ? 'var(--sd-b)' : undefined,
+              color: total
+                ? 'var(--site-background)'
+                : 'var(--site-foreground)',
+            }}
           >
             {value}
-          </text>
-        </g>
-      ))}
-    </g>
+          </span>
+        ))}
+      </div>
+    </div>
   );
   const byRow = ROWS.flatMap((row) =>
     row.map((value, j): [string, boolean] => [value, j === 2]),
@@ -135,18 +131,15 @@ export const RowColumnFigure = () => {
   );
 
   return (
-    <Sim title="Linhas ou colunas no disco">
-      <Chart
-        label="Ordem das células em disco, por linha e por coluna"
-        height={170}
-      >
-        {strip(36, 'Por linha: id, cliente, total, id, cliente, total…', byRow)}
-        {strip(
-          118,
-          'Por coluna: todos os ids, depois clientes, depois totais',
-          byColumn,
-        )}
-      </Chart>
+    <Sim
+      title="Linhas ou colunas no disco"
+      intro="Compare onde ficam, no disco, as células da coluna em azul."
+    >
+      {strip('Por linha: id, cliente, total, id, cliente, total…', byRow)}
+      {strip(
+        'Por coluna: todos os ids, depois clientes, depois totais',
+        byColumn,
+      )}
       <Note>
         Para somar uma coluna (em azul), o armazenamento por linha lê todas as
         linhas; o colunar lê um trecho contínuo. Por isso warehouses como

@@ -8,7 +8,10 @@ export const NPlusOneSim = () => {
   const [lazy, setLazy] = useState(false);
 
   return (
-    <Sim title="Simulador: cinquenta pedidos e seus clientes">
+    <Sim
+      title="Cinquenta pedidos e seus clientes"
+      intro="Marque a caixa e compare a quantidade de consultas."
+    >
       <Check checked={lazy} onChange={setLazy}>
         Carregar o cliente de cada pedido, um a um
       </Check>

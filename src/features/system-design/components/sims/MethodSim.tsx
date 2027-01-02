@@ -14,20 +14,23 @@ const PHASES = [
 ] as const;
 
 export const Timeline = () => (
-  <Sim title="O orçamento de tempo, em escala">
-    <ol className="m-0 flex list-none flex-col gap-1 p-0 text-sm sm:flex-row">
+  <Sim
+    title="O orçamento de tempo, em escala"
+    intro="A largura de cada etapa é proporcional aos minutos dela."
+  >
+    <ol className="m-0 flex h-[23rem] list-none flex-col gap-1 p-0 text-sm sm:h-auto sm:flex-row">
       {PHASES.map(([name, minutes]) => (
         <li
           key={name}
-          className={`m-0 rounded-md border p-2 text-center ${
+          className={`m-0 flex items-center justify-between gap-2 rounded-md border px-3 sm:block sm:p-2 sm:text-center ${
             name === 'Aprofundar'
               ? 'border-site-primary'
               : 'border-site-border-muted'
           }`}
           style={{ flex: `${minutes} 1 0` }}
         >
-          <strong className="block text-site-foreground">{name}</strong>
-          {minutes} min
+          <strong className="text-site-foreground sm:block">{name}</strong>
+          <span>{minutes} min</span>
         </li>
       ))}
     </ol>
@@ -140,7 +143,10 @@ export const EstimatorSim = () => {
   }
 
   return (
-    <Sim title="Estimador">
+    <Sim
+      title="Estimativa de capacidade"
+      intro="Escolha um exemplo ou mude os números."
+    >
       <Row>
         <span>Exemplo</span>
         <Segmented<Preset | ''>
@@ -272,7 +278,10 @@ export const LatencySim = () => {
   const [scaled, setScaled] = useState(false);
 
   return (
-    <Sim title="Quanto demora cada operação">
+    <Sim
+      title="Quanto demora cada operação"
+      intro="Troque a unidade para sentir a diferença entre as operações."
+    >
       <Segmented
         label="Unidades"
         value={scaled ? 1 : 0}

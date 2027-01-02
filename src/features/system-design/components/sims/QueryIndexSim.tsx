@@ -31,7 +31,7 @@ export const QueryIndexSim = () => {
 
   return (
     <Sim
-      title="Simulador: uma consulta lenta"
+      title="Uma consulta lenta"
       intro="A tabela de pedidos tem 1.000.000 de linhas: 100 por cliente, 10 delas dos últimos 30 dias. Esta consulta roda toda vez que um cliente abre os pedidos recentes."
     >
       <code className="block text-xs" style={{ whiteSpace: 'pre-wrap' }}>

@@ -38,7 +38,7 @@ export const WindowSim = () => {
 
   return (
     <Sim
-      title="Simulador: contando cliques, agora ou depois"
+      title="Contando cliques, agora ou depois"
       intro="120 cliques chegam ao longo de um minuto, dois por segundo. O stream conta em seis janelas de 10 s conforme chegam; o job batch conta tudo depois do minuto. Faça um clique chegar atrasado e veja quem ainda o conta."
     >
       <Row>

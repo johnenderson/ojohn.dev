@@ -46,7 +46,10 @@ export const TokenBucketSim = () => {
     bucket.tokens >= 1 ? '0 s' : `${fmt((1 - bucket.tokens) / rate)} s`;
 
   return (
-    <Sim title="Simulador: token bucket">
+    <Sim
+      title="Token bucket"
+      intro="Envie requisições e veja quando o balde esvazia."
+    >
       <Row>
         <Slider
           label="Capacidade do balde (rajada)"
@@ -91,7 +94,7 @@ export const TokenBucketSim = () => {
         ))}
       </div>
       <Row>
-        <Button onClick={() => setBucket((b) => send(b, 1))}>
+        <Button primary onClick={() => setBucket((b) => send(b, 1))}>
           Enviar 1 requisição
         </Button>
         <Button onClick={() => setBucket((b) => send(b, 10))}>

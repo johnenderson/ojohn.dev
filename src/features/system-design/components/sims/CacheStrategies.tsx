@@ -37,7 +37,10 @@ export const CacheStrategies = () => {
   const [strategy, setStrategy] = useState<Strategy>('aside');
 
   return (
-    <Sim title="O caminho da requisição em cada estratégia">
+    <Sim
+      title="O caminho da requisição em cada estratégia"
+      intro="Escolha uma estratégia e siga a ordem das chamadas."
+    >
       <Segmented
         label="Estratégia de cache"
         value={strategy}

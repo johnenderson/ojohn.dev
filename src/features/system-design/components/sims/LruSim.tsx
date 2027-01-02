@@ -85,7 +85,10 @@ export const LruSim = () => {
   }
 
   return (
-    <Sim title="Simulador: um cache LRU">
+    <Sim
+      title="Um cache LRU"
+      intro="Peça chaves e veja qual sai quando o cache enche."
+    >
       <Row>
         <label className="flex items-center gap-2">
           Capacidade

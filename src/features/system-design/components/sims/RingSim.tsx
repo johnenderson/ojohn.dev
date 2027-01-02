@@ -108,9 +108,13 @@ export const RingSim = () => {
         )}%)`;
 
   return (
-    <Sim title="Simulador: o anel">
+    <Sim
+      title="O anel"
+      intro="Adicione um servidor e compare os dois contadores. Depois use 64 posições virtuais e veja as barras se igualarem. Também dá para clicar em uma chave no anel."
+    >
       <Row>
         <Button
+          primary
           disabled={servers.length >= ALL.length}
           onClick={() => {
             const added = ALL.find((server) => !servers.includes(server))!;
@@ -262,11 +266,6 @@ export const RingSim = () => {
         {replicas.length > 2
           ? `Réplicas, os próximos servidores distintos no sentido horário: ${replicas[1]} e ${replicas[2]}.`
           : `Réplica: ${replicas[1]}. Com dois servidores, não há onde guardar a terceira cópia.`}
-      </Note>
-      <Note>
-        Adicione um servidor e compare os dois contadores. Depois mude para 64
-        posições virtuais por servidor e veja as barras se igualarem. Também dá
-        para clicar em qualquer chave no anel.
       </Note>
     </Sim>
   );

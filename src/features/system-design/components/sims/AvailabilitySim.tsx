@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { Chart, seconds } from './chart';
+import { Bars, seconds } from './chart';
 import { Note, Readout, Row, Segmented, Sim, Slider } from './kit';
 
 const YEAR = 365 * 86400;
@@ -26,13 +26,17 @@ const NINES = [
 
 export const NinesChart = () => {
   // Escala logarítmica de 1 minuto a 1 semana.
-  const x = (s: number) =>
-    200 + (500 * Math.log10(Math.max(1, s / 60))) / Math.log10(10080);
+  const share = (s: number) =>
+    Math.log10(Math.max(1, s / 60)) / Math.log10(10080);
 
   return (
-    <Sim title="Tempo fora do ar permitido por ano">
-      <Chart label="Tempo fora do ar por ano em cada nível" height={240}>
-        {(
+    <Sim
+      title="Tempo fora do ar permitido por ano"
+      intro="Compare quanto cada nível de disponibilidade deixa o serviço ficar fora do ar."
+    >
+      <Bars
+        label="Tempo fora do ar por ano em cada nível"
+        axis={(
           [
             [60, '1 min'],
             [600, '10 min'],
@@ -40,38 +44,17 @@ export const NinesChart = () => {
             [86400, '1 dia'],
             [604800, '1 semana'],
           ] as const
-        ).map(([s, text]) => (
-          <g key={text}>
-            <path d={`M${x(s)} 8V205`} stroke="var(--site-border-muted)" />
-            <text x={x(s)} y={225} textAnchor="middle">
-              {text}
-            </text>
-          </g>
-        ))}
-        {NINES.map(([level, name, share], i) => {
-          const down = (1 - share) * YEAR;
-          return (
-            <g key={level}>
-              <text x={188} y={i * 40 + 30} textAnchor="end">
-                {level} {name ? `(${name})` : ''}
-              </text>
-              <rect
-                x={200}
-                y={i * 40 + 16}
-                width={x(down) - 200}
-                height={20}
-                rx={4}
-                fill="var(--sd-b)"
-              >
-                <title>{`${seconds(down / 12)} por mês`}</title>
-              </rect>
-              <text x={x(down) + 6} y={i * 40 + 30}>
-                {seconds(down)}
-              </text>
-            </g>
-          );
+        ).map(([s, text]) => [share(s), text])}
+        rows={NINES.map(([level, name, nines]) => {
+          const down = (1 - nines) * YEAR;
+          return {
+            name: name ? `${level} (${name})` : level,
+            to: share(down),
+            value: seconds(down),
+            title: `${seconds(down / 12)} por mês`,
+          };
         })}
-      </Chart>
+      />
       <Note>
         Escala logarítmica: cada nove é dez vezes menos tempo fora do ar. Cinco
         noves deixam cerca de cinco minutos por ano, menos que um deploy lento.
@@ -100,7 +83,10 @@ export const ChainSim = () => {
   const down = seconds((1 - system) * YEAR);
 
   return (
-    <Sim title="Simulador: correntes e cópias">
+    <Sim
+      title="Correntes e cópias"
+      intro="Mude a disponibilidade, a quantidade de componentes e as cópias, e veja o sistema inteiro."
+    >
       <Row>
         <span>Disponibilidade de cada componente</span>
         <Segmented

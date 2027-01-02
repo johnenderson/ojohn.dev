@@ -69,7 +69,7 @@ export const BloomSim = () => {
 
   return (
     <Sim
-      title="Simulador: um Bloom filter de 32 bits"
+      title="Um Bloom filter de 32 bits"
       intro="Cada palavra liga 3 dos 32 bits, escolhidos pelo hash dela. Adicione algumas palavras e depois consulte algumas que você adicionou e outras que não. Experimente adicionar apple e pear e então consultar cherry."
     >
       <form
@@ -90,7 +90,9 @@ export const BloomSim = () => {
               className="w-32 rounded border border-site-border-muted bg-site-card p-1 text-site-foreground"
             />
           </label>
-          <Button onClick={() => run(add)}>Adicionar</Button>
+          <Button primary onClick={() => run(add)}>
+            Adicionar
+          </Button>
           <Button onClick={() => run(check)}>Consultar</Button>
           <Button
             onClick={() => {

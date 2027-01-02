@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
-import { Chart, round, ticks } from './chart';
+import { Chart, px, round, ticks } from './chart';
 import { Note, Readout, Row, Sim, Slider, fmt } from './kit';
 
 const MEDIAN = 80;
@@ -40,10 +40,12 @@ export const PercentileSim = () => {
     else counts[bin] += 1;
   }
   const highest = Math.max(...counts);
-  const x = (ms: number) => 20 + (760 * ms) / top;
 
   return (
-    <Sim title="Simulador: 10.000 tempos de resposta">
+    <Sim
+      title="10.000 tempos de resposta"
+      intro="Alongue a cauda lenta e compare a média com os percentis."
+    >
       <Row>
         <Slider
           label="Comprimento da cauda lenta"
@@ -56,40 +58,62 @@ export const PercentileSim = () => {
         />
       </Row>
       <Chart label="Histograma dos tempos de resposta" height={260}>
-        {counts.map((count, i) => (
-          <rect
-            key={i}
-            x={20 + i * (760 / BINS) + 1}
-            y={230 - (170 * count) / highest}
-            width={760 / BINS - 2}
-            height={(170 * count) / highest}
-            fill="var(--sd-b)"
-          >
-            <title>{`${fmt(count)} requisições`}</title>
-          </rect>
-        ))}
-        {[
-          ['p50', p50],
-          ['média', mean],
-          ['p95', at(0.95)],
-          ['p99', p99],
-        ].map(([name, ms], i) => (
-          <g key={name}>
-            <path
-              d={`M${x(Number(ms)).toFixed(1)} ${14 + i * 15}V230`}
-              stroke="var(--sd-o)"
-              strokeDasharray="4 3"
-            />
-            <text x={x(Number(ms)) + 4} y={20 + i * 15}>
-              {name} {round(Number(ms), 0)} ms
-            </text>
-          </g>
-        ))}
-        {axis.map((ms) => (
-          <text key={ms} x={x(ms)} y={250} textAnchor="middle">
-            {ms} ms
-          </text>
-        ))}
+        {(width) => {
+          const span = width - 48;
+          const x = (ms: number) => px(20 + (span * ms) / top);
+          const step = width < 520 ? 2 : 1;
+          return (
+            <>
+              {counts.map((count, i) => {
+                const height = px((170 * count) / highest);
+                return (
+                  <rect
+                    key={i}
+                    x={px(20 + (i * span) / BINS + 1)}
+                    y={px(230 - height)}
+                    width={px(span / BINS - 2)}
+                    height={height}
+                    fill="var(--sd-b)"
+                  >
+                    <title>{`${fmt(count)} requisições`}</title>
+                  </rect>
+                );
+              })}
+              {[
+                ['p50', p50],
+                ['média', mean],
+                ['p95', at(0.95)],
+                ['p99', p99],
+              ].map(([name, ms], i) => {
+                const at = x(Number(ms));
+                const flip = at > width - 90;
+                return (
+                  <g key={name}>
+                    <path
+                      d={`M${at} ${14 + i * 15}V230`}
+                      stroke="var(--sd-o)"
+                      strokeDasharray="4 3"
+                    />
+                    <text
+                      x={px(at + (flip ? -4 : 4))}
+                      y={20 + i * 15}
+                      textAnchor={flip ? 'end' : 'start'}
+                    >
+                      {name} {round(Number(ms), 0)} ms
+                    </text>
+                  </g>
+                );
+              })}
+              {axis
+                .filter((_, i) => i % step === 0)
+                .map((ms) => (
+                  <text key={ms} x={x(ms)} y={250} textAnchor="middle">
+                    {ms} ms
+                  </text>
+                ))}
+            </>
+          );
+        }}
       </Chart>
       <Readout
         items={[
@@ -113,16 +137,13 @@ export const PercentileSim = () => {
 export const TailSim = () => {
   const [calls, setCalls] = useState(50);
   const slow = (n: number) => 1 - 0.99 ** n;
-  const x = (n: number) => 60 + (720 * (n - 1)) / 199;
-  const y = (p: number) => 220 - 190 * p;
-  const path = Array.from(
-    { length: 200 },
-    (_, i) =>
-      `${i ? 'L' : 'M'}${x(i + 1).toFixed(1)} ${y(slow(i + 1)).toFixed(1)}`,
-  ).join('');
+  const y = (p: number) => px(220 - 190 * p);
 
   return (
-    <Sim title="Por que a cauda pesa mais do que parece">
+    <Sim
+      title="Por que a cauda pesa mais do que parece"
+      intro="Aumente as chamadas por página e veja a chance de alguma ser lenta."
+    >
       <Row>
         <Slider
           label="Chamadas de backend por página"
@@ -138,24 +159,44 @@ export const TailSim = () => {
         label="Chance de uma página esperar uma chamada lenta"
         height={260}
       >
-        {[0, 0.25, 0.5, 0.75, 1].map((p) => (
-          <g key={p}>
-            <path d={`M60 ${y(p)}H780`} stroke="var(--site-border-muted)" />
-            <text x={52} y={y(p) + 4} textAnchor="end">
-              {p * 100}%
-            </text>
-          </g>
-        ))}
-        {[1, 50, 100, 150, 200].map((n) => (
-          <text key={n} x={x(n)} y={240} textAnchor="middle">
-            {n}
-          </text>
-        ))}
-        <text x={780} y={256} textAnchor="end">
-          chamadas por página
-        </text>
-        <path d={path} fill="none" stroke="var(--sd-b)" strokeWidth={2} />
-        <circle cx={x(calls)} cy={y(slow(calls))} r={6} fill="var(--sd-o)" />
+        {(width) => {
+          const end = width - 20;
+          const x = (n: number) => px(44 + ((end - 44) * (n - 1)) / 199);
+          const path = Array.from(
+            { length: 200 },
+            (_, i) => `${i ? 'L' : 'M'}${x(i + 1)} ${y(slow(i + 1))}`,
+          ).join('');
+          return (
+            <>
+              {[0, 0.25, 0.5, 0.75, 1].map((p) => (
+                <g key={p}>
+                  <path
+                    d={`M44 ${y(p)}H${end}`}
+                    stroke="var(--site-border-muted)"
+                  />
+                  <text x={38} y={y(p) + 4} textAnchor="end">
+                    {p * 100}%
+                  </text>
+                </g>
+              ))}
+              {[1, 50, 100, 150, 200].map((n) => (
+                <text key={n} x={x(n)} y={240} textAnchor="middle">
+                  {n}
+                </text>
+              ))}
+              <text x={end} y={256} textAnchor="end">
+                chamadas por página
+              </text>
+              <path d={path} fill="none" stroke="var(--sd-b)" strokeWidth={2} />
+              <circle
+                cx={x(calls)}
+                cy={y(slow(calls))}
+                r={6}
+                fill="var(--sd-o)"
+              />
+            </>
+          );
+        }}
       </Chart>
       <Note>
         Se cada chamada passa do próprio p99 uma vez em cem, uma página que

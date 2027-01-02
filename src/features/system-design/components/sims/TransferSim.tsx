@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { Chart, seconds } from './chart';
+import { Bars, seconds } from './chart';
 import { Note, Row, Segmented, Sim, fmt } from './kit';
 
 const LINKS = [
@@ -22,10 +22,13 @@ export const TransferSim = () => {
 
   const low = size ? Math.floor(Math.log10(times[4])) : 0;
   const high = size ? Math.max(low + 1, Math.ceil(Math.log10(times[0]))) : 1;
-  const x = (s: number) => 220 + (480 * (Math.log10(s) - low)) / (high - low);
+  const share = (s: number) => (Math.log10(s) - low) / (high - low);
 
   return (
-    <Sim title="Calculadora: quanto tempo leva para mover?">
+    <Sim
+      title="Quanto tempo leva para mover?"
+      intro="Informe a quantidade de dados e compare os links."
+    >
       <Row>
         <label className="flex items-center gap-2">
           Quantidade de dados
@@ -51,26 +54,15 @@ export const TransferSim = () => {
       </Row>
       {size ? (
         <>
-          <Chart label="Tempo de transferência em cada link" height={210}>
-            {LINKS.map(([rate, name], i) => (
-              <g key={rate}>
-                <text x={208} y={i * 40 + 30} textAnchor="end">
-                  {rate} ({name})
-                </text>
-                <rect
-                  x={220}
-                  y={i * 40 + 16}
-                  width={Math.max(2, x(times[i]) - 220)}
-                  height={20}
-                  rx={4}
-                  fill="var(--sd-b)"
-                />
-                <text x={Math.max(222, x(times[i])) + 6} y={i * 40 + 30}>
-                  {seconds(times[i])}
-                </text>
-              </g>
-            ))}
-          </Chart>
+          <Bars
+            label="Tempo de transferência em cada link"
+            axis={[]}
+            rows={LINKS.map(([rate, name], i) => ({
+              name: `${rate} (${name})`,
+              to: share(times[i]),
+              value: seconds(times[i]),
+            }))}
+          />
           <Note>
             Mover {fmt(size)} {unitName} leva {seconds(times[1])} em banda larga
             e {seconds(times[3])} num link de 10 Gbps, sem contar a sobrecarga.

@@ -14,11 +14,12 @@ export const HyperLogLogSim = () => {
 
   return (
     <Sim
-      title="Simulador: HyperLogLog com 64 registradores"
+      title="HyperLogLog com 64 registradores"
       intro="O ID de cada visitante passa por um hash. Os primeiros 6 bits escolhem um de 64 registradores, que guarda a maior sequência de zeros iniciais vista no resto. A estimativa sai desses 64 números pequenos."
     >
       <Row>
         <Button
+          primary
           onClick={() =>
             setState((s) => ({
               registers: addVisitors(s.registers, s.visitors),

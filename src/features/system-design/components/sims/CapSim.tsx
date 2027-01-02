@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-import { Button, Note, Row, Segmented, Sim } from './kit';
+import { Button, Row, Segmented, Sim } from './kit';
 
 type Mode = 'CP' | 'AP';
 type Tone = 'ok' | 'warn' | 'error';
@@ -130,7 +130,10 @@ export const CapSim = () => {
   const [cluster, setCluster] = useState(() => start('CP'));
 
   return (
-    <Sim title="Simulador: duas réplicas e um cabo de rede">
+    <Sim
+      title="Duas réplicas e um cabo de rede"
+      intro="Corte a rede, escreva e depois leia, nos dois modos. Então religue a rede e veja o que um sistema AP precisa conciliar."
+    >
       <Row>
         <Segmented
           label="Modo"
@@ -185,10 +188,6 @@ export const CapSim = () => {
           </li>
         ))}
       </ul>
-      <Note>
-        Experimente: corte a rede, escreva e depois leia, nos dois modos. Então
-        religue a rede e veja o que um sistema AP precisa conciliar.
-      </Note>
     </Sim>
   );
 };

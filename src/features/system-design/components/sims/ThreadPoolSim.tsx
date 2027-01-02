@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from 'react';
 
+import { Chart, px } from './chart';
 import { Check, Note, Readout, Row, Segmented, Sim, fmt } from './kit';
 import { simulatePool } from './threadPool';
 
@@ -23,17 +24,6 @@ export const ThreadPoolSim = () => {
     [latencyMs, timeout, shed],
   );
   const queueTop = Math.max(40, run.peakQueue);
-  const line = (values: number[], top: number) =>
-    values
-      .map(
-        (value, t) =>
-          `${t ? 'L' : 'M'}${56 + (724 * t) / 600} ${(
-            190 -
-            (166 * value) / top
-          ).toFixed(1)}`,
-      )
-      .join(' ');
-
   let note =
     'O checkout segura todas as threads enquanto espera, então a navegação fica na fila. Experimente um timeout ou um bulkhead. A navegação falha sem nunca chamar o provedor.';
   if (run.browseOk === 100 && run.checkoutOk === 100) {
@@ -66,7 +56,7 @@ export const ThreadPoolSim = () => {
 
   return (
     <Sim
-      title="Simulador: um servidor, um provedor de pagamento lento"
+      title="Um servidor, um provedor de pagamento lento"
       intro="Um servidor com 40 threads recebe 20 requisições de navegação e 20 de checkout por segundo, durante 30 segundos. Navegar ocupa uma thread por 100 ms. O checkout também espera o provedor de pagamento, sem soltar a thread."
     >
       <Row>
@@ -94,42 +84,64 @@ export const ThreadPoolSim = () => {
           Descartar carga com 20 requisições esperando
         </Check>
       </Row>
-      <div
-        role="region"
-        aria-label="Gráfico do servidor"
-        tabIndex={0}
-        className="overflow-x-auto"
+      <Chart
+        label="Threads ocupadas e requisições esperando ao longo de 60 segundos"
+        height={290}
       >
-        <svg
-          viewBox="0 0 800 230"
-          role="img"
-          aria-label="Threads ocupadas e requisições esperando ao longo de 60 segundos"
-          className="w-full min-w-[44rem] fill-site-body-muted text-xs"
-        >
-          <text x={56} y={14}>
-            {`Azul: threads ocupadas (de 40). Vermelho: fila (topo ${fmt(
+        {(width) => {
+          const end = width - 16;
+          const x = (t: number) => px(44 + ((end - 44) * t) / 600);
+          const panels = [
+            ['Threads ocupadas (de 40)', run.busy, 40, 'var(--sd-b)', 24],
+            [
+              'Requisições esperando',
+              run.waiting,
               queueTop,
-            )}).`}
-          </text>
-          <path
-            d={line(run.busy, 40)}
-            fill="none"
-            stroke="var(--sd-b)"
-            strokeWidth={2}
-          />
-          <path
-            d={line(run.waiting, queueTop)}
-            fill="none"
-            stroke="var(--sd-r)"
-            strokeWidth={2}
-          />
-          {[0, 15, 30, 45, 60].map((s) => (
-            <text key={s} x={56 + (724 * s) / 60} y={212} textAnchor="middle">
-              {s} s
-            </text>
-          ))}
-        </svg>
-      </div>
+              'var(--sd-r)',
+              164,
+            ],
+          ] as const;
+          return (
+            <>
+              {panels.map(([title, values, top, color, start]) => {
+                const y = (value: number) =>
+                  px(start + 90 - (90 * value) / top);
+                return (
+                  <g key={title}>
+                    <text x={44} y={start - 10}>
+                      {title}
+                    </text>
+                    {[0, 0.5, 1].map((f) => (
+                      <g key={f}>
+                        <path
+                          d={`M44 ${y(top * f)}H${end}`}
+                          stroke="var(--site-border-muted)"
+                        />
+                        <text x={38} y={y(top * f) + 4} textAnchor="end">
+                          {fmt(Math.round(top * f))}
+                        </text>
+                      </g>
+                    ))}
+                    <path
+                      d={values
+                        .map((v, t) => `${t ? 'L' : 'M'}${x(t)} ${y(v)}`)
+                        .join(' ')}
+                      fill="none"
+                      stroke={color}
+                      strokeWidth={2}
+                    />
+                  </g>
+                );
+              })}
+              {[0, 15, 30, 45, 60].map((s) => (
+                <text key={s} x={x(s * 10)} y={278} textAnchor="middle">
+                  {s} s
+                </text>
+              ))}
+            </>
+          );
+        }}
+      </Chart>
       <Readout
         items={[
           ['Navegação respondida em até 1 s', `${fmt(run.browseOk)}%`],

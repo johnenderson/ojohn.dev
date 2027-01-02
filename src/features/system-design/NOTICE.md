@@ -7,7 +7,8 @@ de Arman Ajabkhani (armantik.com), sob
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br). Seguem a
 mesma licença, e não a CC BY-NC-SA 4.0 do resto do site.
 
-Mudanças: tradução para o português; links ajustados; cores dos desenhos; e
+Mudanças: tradução para o português; links ajustados; cores dos desenhos;
+versão em pé dos desenhos (`*.narrow.svg`) para telas estreitas; e
 simulações e animações reescritas. São texto próprio: a seção sobre as estratégias de
 cache e o que os simuladores de modelos de dados, padrões de comunicação e
 escala exibem.

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 
 export type SidebarTopic = {
   slug: string;
@@ -19,6 +20,23 @@ const itemClass = (active: boolean) =>
 export const Sidebar = ({ topics }: { topics: SidebarTopic[] }) => {
   const pathname = usePathname();
   const parts = [...new Set(topics.map(({ part }) => part))];
+  const aside = useRef<HTMLElement>(null);
+
+  // Rola só o menu (não a página) quando a ficha atual está fora da vista.
+  useEffect(() => {
+    const menu = aside.current;
+    const active = menu?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!menu || !active) return;
+    const top = active.offsetTop;
+    const bottom = top + active.offsetHeight;
+    const fade = 48;
+    if (
+      top < menu.scrollTop ||
+      bottom > menu.scrollTop + menu.clientHeight - fade
+    ) {
+      menu.scrollTop = top - menu.clientHeight / 2;
+    }
+  }, [pathname]);
 
   const item = (href: string, title: string) => (
     <li key={href} className="m-0">
@@ -62,7 +80,11 @@ export const Sidebar = ({ topics }: { topics: SidebarTopic[] }) => {
         </summary>
         <div className="mt-3">{nav}</div>
       </details>
-      <aside className="sticky top-28 hidden max-h-[calc(100vh-8rem)] w-56 shrink-0 overflow-y-auto pb-8 lg:block">
+      {/* O esmaecimento no fim avisa que o menu continua. */}
+      <aside
+        ref={aside}
+        className="sticky top-28 hidden max-h-[calc(100vh-8rem)] w-56 shrink-0 overflow-y-auto pb-12 [mask-image:linear-gradient(to_bottom,black_calc(100%-3rem),transparent)] lg:block"
+      >
         {nav}
       </aside>
     </>

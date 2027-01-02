@@ -105,7 +105,10 @@ export const LoadBalancerSim = () => {
   const quietest = Math.min(...open);
 
   return (
-    <Sim title="Simulador: quatro servidores, duas requisições novas por tick">
+    <Sim
+      title="Quatro servidores, duas requisições novas por tick"
+      intro="Rode a simulação, troque o algoritmo e veja onde as requisições se acumulam."
+    >
       <Row>
         <Segmented
           label="Algoritmo"
@@ -122,7 +125,7 @@ export const LoadBalancerSim = () => {
         </Check>
       </Row>
       <Row>
-        <Button onClick={() => setRunning((r) => !r)}>
+        <Button primary onClick={() => setRunning((r) => !r)}>
           {running ? 'Pausar' : 'Rodar'}
         </Button>
         <Button
@@ -161,7 +164,7 @@ export const LoadBalancerSim = () => {
           abertas · concluídas
         </span>
       </div>
-      <Note>
+      <Note live={!running}>
         O mais ocupado tem {busiest} requisições abertas e o mais livre,{' '}
         {quietest}. {noteFor(algorithm, slow)}
       </Note>

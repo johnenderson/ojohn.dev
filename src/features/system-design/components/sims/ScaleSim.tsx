@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-import { Chart } from './chart';
+import { useWidth } from './chart';
 import { Button, Note, Row, Segmented, Sim } from './kit';
 
 // Títulos, explicações e diagrama próprios: na fonte, eles vêm do script.
@@ -99,14 +99,32 @@ const EDGES: [Id, Id, number, number][] = [
   ['web2', 's3', 8, 8],
 ];
 
-const center = (id: Id) => {
-  const [, x, y] = NODES.find(([node]) => node === id)!;
-  return [x + 60, y + 22];
+// Posições em tela estreita, em três colunas. Os apoios ficam acima dos
+// servidores web, para nenhuma ligação com o banco atravessar uma caixa.
+const NARROW: Record<Id, [number, number]> = {
+  cdn: [0, 0],
+  users: [110, 0],
+  workers: [220, 0],
+  cache: [0, 70],
+  lb: [110, 70],
+  one: [110, 70],
+  web: [110, 70],
+  queue: [220, 70],
+  web1: [0, 150],
+  web2: [110, 150],
+  session: [220, 150],
+  db: [55, 240],
+  primary: [0, 240],
+  replica: [110, 240],
+  s1: [0, 240],
+  s2: [110, 240],
+  s3: [220, 240],
 };
 
 export const ScaleSim = () => {
   const [step, setStep] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [diagram, width] = useWidth();
   const [title, why, cost] = STEPS[step];
   const last = STEPS.length - 1;
 
@@ -125,8 +143,26 @@ export const ScaleSim = () => {
   };
   const visible = (from: number, to: number) => from <= step && step <= to;
 
+  const narrow = width < 600;
+  const size = narrow ? 100 : 120;
+  const position = ([id, x, y]: (typeof NODES)[number]) =>
+    narrow ? NARROW[id] : ([x, y] as const);
+  const shown = NODES.filter(([, , , , from, to]) => visible(from, to));
+  const center = (id: Id) => {
+    const [x, y] = position(NODES.find(([node]) => node === id)!);
+    return [x + size / 2, y + 22];
+  };
+  // O quadro acompanha o que já apareceu, sem sobra acima e abaixo.
+  const tops = shown.map((node) => position(node)[1]);
+  const top = Math.min(...tops) - 4;
+  const height = Math.max(...tops) + 52 - top;
+  const canvas = narrow ? 322 : 780;
+
   return (
-    <Sim title="Simulador: de um servidor a milhões de usuários">
+    <Sim
+      title="De um servidor a milhões de usuários"
+      intro="Avance passo a passo e veja o que cada mudança resolve e o que ela custa."
+    >
       <div
         className="flex flex-col gap-3"
         onKeyDown={(event) => {
@@ -138,7 +174,7 @@ export const ScaleSim = () => {
           <Button disabled={step === 0} onClick={() => go(step - 1)}>
             Voltar
           </Button>
-          <Button disabled={step === last} onClick={() => go(step + 1)}>
+          <Button primary disabled={step === last} onClick={() => go(step + 1)}>
             Próximo passo
           </Button>
           <Button
@@ -157,62 +193,73 @@ export const ScaleSim = () => {
           onChange={go}
         />
       </div>
-      <Chart label={`Arquitetura no passo ${step}: ${title}`} height={350}>
-        {EDGES.filter(([, , from, to]) => visible(from, to)).map(
-          ([a, b, from]) => {
-            const [x1, y1] = center(a);
-            const [x2, y2] = center(b);
+      <div ref={diagram}>
+        <svg
+          viewBox={`-1 ${top} ${canvas} ${height}`}
+          role="img"
+          aria-label={`Arquitetura no passo ${step}: ${title}`}
+          className="mx-auto block w-full text-sm"
+          style={{ maxWidth: canvas }}
+        >
+          {EDGES.filter(([, , from, to]) => visible(from, to)).map(
+            ([a, b, from]) => {
+              const [x1, y1] = center(a);
+              const [x2, y2] = center(b);
+              return (
+                <path
+                  key={`${a}-${b}`}
+                  d={`M${x1} ${y1}L${x2} ${y2}`}
+                  stroke={
+                    from === step && step
+                      ? 'var(--sd-b)'
+                      : 'var(--site-body-muted)'
+                  }
+                  strokeWidth={from === step && step ? 2.5 : 1}
+                />
+              );
+            },
+          )}
+          {shown.map((node) => {
+            const [id, , , label, from] = node;
+            const [x, y] = position(node);
             return (
-              <path
-                key={`${a}-${b}`}
-                d={`M${x1} ${y1}L${x2} ${y2}`}
-                stroke={
-                  from === step && step
-                    ? 'var(--sd-b)'
-                    : 'var(--site-body-muted)'
-                }
-                strokeWidth={from === step && step ? 2.5 : 1}
-              />
+              <g key={id}>
+                <rect
+                  x={x}
+                  y={y}
+                  width={size}
+                  height={44}
+                  rx={6}
+                  fill="var(--site-background)"
+                  stroke={
+                    from === step && step
+                      ? 'var(--sd-b)'
+                      : 'var(--site-body-muted)'
+                  }
+                  strokeWidth={from === step && step ? 2.5 : 1}
+                />
+                <text
+                  x={x + size / 2}
+                  y={y + 27}
+                  textAnchor="middle"
+                  fontSize={narrow ? 13 : 14}
+                  fill="var(--site-foreground)"
+                >
+                  {label}
+                </text>
+              </g>
             );
-          },
-        )}
-        {NODES.filter(([, , , , from, to]) => visible(from, to)).map(
-          ([id, x, y, label, from]) => (
-            <g key={id}>
-              <rect
-                x={x}
-                y={y}
-                width={120}
-                height={44}
-                rx={6}
-                fill="var(--site-background)"
-                stroke={
-                  from === step && step
-                    ? 'var(--sd-b)'
-                    : 'var(--site-body-muted)'
-                }
-                strokeWidth={from === step && step ? 2.5 : 1}
-              />
-              <text
-                x={x + 60}
-                y={y + 27}
-                textAnchor="middle"
-                fill="var(--site-foreground)"
-              >
-                {label}
-              </text>
-            </g>
-          ),
-        )}
-      </Chart>
+          })}
+        </svg>
+      </div>
       <p className="m-0 font-mono text-xs tracking-wider uppercase">
         Passo {step} de {last}
       </p>
       <p className="m-0 font-bold text-site-foreground">{title}</p>
-      <Note>
+      <Note live={!playing}>
         <strong className="text-site-foreground">Por que:</strong> {why}
       </Note>
-      <Note>
+      <Note live={!playing}>
         <strong className="text-site-foreground">O que custa:</strong> {cost}
       </Note>
     </Sim>

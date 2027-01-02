@@ -21,7 +21,7 @@ export const StranglerSim = () => {
 
   return (
     <Sim
-      title="Simulador: estrangulando um monólito"
+      title="Estrangulando um monólito"
       intro="Um roteador fica na frente do monólito antigo. Mova as rotas para serviços novos, uma por vez; o usuário não percebe qual lado responde."
     >
       <Row>

@@ -35,12 +35,16 @@ export const SsoSim = () => {
   const [step, setStep] = useState(0);
 
   return (
-    <Sim title="Simulador: um login, dois apps">
+    <Sim
+      title="Um login, dois apps"
+      intro="Avance passo a passo para seguir o login nos dois apps."
+    >
       <Row>
         <Button disabled={step === 0} onClick={() => setStep((s) => s - 1)}>
           Voltar
         </Button>
         <Button
+          primary
           disabled={step === STEPS.length - 1}
           onClick={() => setStep((s) => s + 1)}
         >

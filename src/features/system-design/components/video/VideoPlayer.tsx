@@ -8,10 +8,17 @@ import {
   useSyncExternalStore,
 } from 'react';
 
+import { useWidth } from '../sims/chart';
 import { SimTitle, buttonClass } from '../sims/kit';
 import { faCirclePlay } from '@fortawesome/free-solid-svg-icons';
 
-import { VIDEOS, type Scene, type Video, type VideoName } from './scenes';
+import {
+  VIDEOS,
+  type Node,
+  type Scene,
+  type Video,
+  type VideoName,
+} from './scenes';
 
 const STEP = 900; // ms de cada passo da bolinha
 
@@ -46,11 +53,33 @@ const stateAt = (video: Video, index: number) => {
   return { visible, removed, labels, cut };
 };
 
-const geometry = (video: Video, id: string) => {
-  const { from, to, bend = 0 } = video.edges[id];
-  const a = video.nodes[from];
-  const b = video.nodes[to];
-  const control = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 + bend };
+type Layout = {
+  nodes: Record<string, Node>;
+  edges: Video['edges'];
+  narrow: boolean;
+};
+
+const layoutFor = (video: Video, narrow: boolean): Layout => ({
+  narrow,
+  nodes: narrow
+    ? Object.fromEntries(
+        Object.entries(video.nodes).map(([id, node]) => {
+          const [x, y] = video.narrow.nodes[id];
+          return [id, { ...node, x, y }];
+        }),
+      )
+    : video.nodes,
+  edges: video.edges,
+});
+
+const geometry = (video: Video, layout: Layout, id: string) => {
+  const { from, to, bend = 0 } = layout.edges[id];
+  const [bx, by] = layout.narrow
+    ? video.narrow.bends?.[id] ?? [0, bend]
+    : [0, bend];
+  const a = layout.nodes[from];
+  const b = layout.nodes[to];
+  const control = { x: (a.x + b.x) / 2 + bx, y: (a.y + b.y) / 2 + by };
   const at = (t: number) => ({
     x: (1 - t) ** 2 * a.x + 2 * (1 - t) * t * control.x + t ** 2 * b.x,
     y: (1 - t) ** 2 * a.y + 2 * (1 - t) * t * control.y + t ** 2 * b.y,
@@ -61,6 +90,18 @@ const geometry = (video: Video, id: string) => {
   };
 };
 
+// O quadro abraça o diagrama inteiro, para não sobrar vazio.
+const viewBox = (video: Video, layout: Layout) => {
+  const ys = [
+    ...Object.values(layout.nodes).flatMap(({ y }) => [y - 29, y + 29]),
+    ...Object.keys(layout.edges).map(
+      (id) => geometry(video, layout, id).at(0.5).y - 20,
+    ),
+  ];
+  const top = Math.min(...ys);
+  return `0 ${top} ${layout.narrow ? 340 : 640} ${Math.max(...ys) - top}`;
+};
+
 export const VideoPlayer = ({ name }: { name: VideoName }) => {
   const video = VIDEOS[name];
   const durations = useMemo(() => video.scenes.map(duration), [video]);
@@ -69,6 +110,9 @@ export const VideoPlayer = ({ name }: { name: VideoName }) => {
   const [playing, setPlaying] = useState(false);
   const [speed, setSpeed] = useState(1);
   const container = useRef<HTMLDivElement>(null);
+  const [diagram, width] = useWidth();
+  const layout = layoutFor(video, width < 520);
+  const size = layout.narrow ? 106 : 116;
   // O iPhone não tem tela cheia para elementos.
   const canFullscreen = useSyncExternalStore(
     noSubscribe,
@@ -120,28 +164,28 @@ export const VideoPlayer = ({ name }: { name: VideoName }) => {
         ) : null}
       </div>
       <div
-        role="region"
-        aria-label="Diagrama da animação"
-        tabIndex={0}
-        className="overflow-x-auto [:fullscreen_&]:min-h-0 [:fullscreen_&]:flex-1"
+        ref={diagram}
+        className="[:fullscreen_&]:min-h-0 [:fullscreen_&]:flex-1"
       >
         <svg
-          viewBox="0 0 640 340"
+          viewBox={viewBox(video, layout)}
           role="img"
           aria-label={`Diagrama animado: ${video.title}`}
-          className="w-full min-w-[36rem] cursor-pointer [:fullscreen_&]:h-full [:fullscreen_&]:min-w-0"
+          className="mx-auto block w-full cursor-pointer [:fullscreen_&]:h-full"
           fill="none"
           onClick={toggle}
         >
           {Object.entries(video.edges).map(([id, { label }]) => {
             if (!visible.has(id)) return null;
-            const { d, at } = geometry(video, id);
+            const { d, at } = geometry(video, layout, id);
             const middle = at(0.5);
-            const node = video.edges[id];
+            const node = layout.edges[id];
             // Em aresta vertical o rótulo vai ao lado, para a linha não cortá-lo.
             const vertical =
-              video.nodes[node.from].x === video.nodes[node.to].x;
+              layout.nodes[node.from].x === layout.nodes[node.to].x;
             const gone = removed.has(node.from) || removed.has(node.to);
+            const centered =
+              layout.narrow && video.narrow.centered?.includes(id);
             const stroke =
               cut === id
                 ? 'var(--sd-r)'
@@ -157,9 +201,13 @@ export const VideoPlayer = ({ name }: { name: VideoName }) => {
                   strokeDasharray={cut === id ? '6 6' : undefined}
                 />
                 <text
-                  x={middle.x + (vertical ? 8 : 0)}
-                  y={middle.y - 6}
-                  textAnchor={vertical ? 'start' : 'middle'}
+                  x={middle.x + (vertical && !centered ? 8 : 0)}
+                  y={middle.y + (centered ? 4 : -6)}
+                  textAnchor={vertical && !centered ? 'start' : 'middle'}
+                  // Contorno na cor do painel: a linha não risca o texto.
+                  paintOrder="stroke"
+                  stroke="var(--site-card)"
+                  strokeWidth={4}
                   fontSize={12}
                   fill="var(--site-body-muted)"
                 >
@@ -171,7 +219,7 @@ export const VideoPlayer = ({ name }: { name: VideoName }) => {
           {step?.split('+').map((token) => {
             const reverse = token.endsWith('<');
             const id = reverse ? token.slice(0, -1) : token;
-            const point = geometry(video, id).at(
+            const point = geometry(video, layout, id).at(
               reverse ? 1 - progress : progress,
             );
             return (
@@ -184,18 +232,20 @@ export const VideoPlayer = ({ name }: { name: VideoName }) => {
               />
             );
           })}
-          {Object.entries(video.nodes).map(([id, node]) => {
-            if (!visible.has(id)) return null;
+          {Object.entries(layout.nodes).map(([id, node]) => {
+            // O que ainda não entrou em cena fica esboçado.
+            const pending = !visible.has(id);
             const [title, detail] = labels[id]
               ? labels[id].split('|')
               : [node.label, node.detail];
             const on = highlighted.includes(id);
             return (
-              <g key={id} opacity={removed.has(id) ? 0.35 : 1}>
+              <g key={id} opacity={pending ? 0.2 : removed.has(id) ? 0.35 : 1}>
                 <rect
-                  x={node.x - 58}
+                  x={node.x - size / 2}
                   y={node.y - 25}
-                  width={116}
+                  width={size}
+                  strokeDasharray={pending ? '4 4' : undefined}
                   height={50}
                   rx={8}
                   fill="var(--site-background)"
@@ -230,7 +280,7 @@ export const VideoPlayer = ({ name }: { name: VideoName }) => {
         {scene.caption}
       </p>
       <div className="flex flex-wrap items-center gap-2 text-sm">
-        <button type="button" onClick={toggle} className={buttonClass()}>
+        <button type="button" onClick={toggle} className={buttonClass(true)}>
           {running ? 'Pausar' : time >= total ? 'Repetir' : 'Reproduzir'}
         </button>
         <div className="flex min-w-32 flex-1 gap-1">

@@ -39,7 +39,7 @@ export const RbacSim = () => {
 
   return (
     <Sim
-      title="Simulador: quem pode fazer o quê"
+      title="Quem pode fazer o quê"
       intro="Três pessoas, três papéis. Um viewer lê documentos, um editor também edita, e um admin também apaga documentos e gerencia usuários."
     >
       <Row>
