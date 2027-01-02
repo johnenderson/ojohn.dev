@@ -220,4 +220,28 @@ describe('/system-design', () => {
       cy.contains('Shard 1');
     });
   });
+
+  it('marca fichas como concluídas e lembra no navegador', () => {
+    cy.viewport(1280, 900);
+    cy.visit('/system-design/cache');
+    // Espera a hidratação: antes dela o clique não faz nada.
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(1000);
+    cy.contains('button', 'Marcar como concluída').click();
+    cy.contains('button', 'Concluída').should(
+      'have.attr',
+      'aria-pressed',
+      'true',
+    );
+    cy.reload();
+    cy.contains('aside a', 'Cache').find('[data-done]').should('exist');
+
+    cy.visit('/system-design');
+    cy.contains('1 de 30 concluídas');
+    cy.get('main h3 [data-done]').should('have.length', 1);
+    cy.on('window:confirm', () => true);
+    cy.contains('button', 'Zerar').click();
+    cy.contains('0 de 30 concluídas');
+    cy.get('[data-done]').should('not.exist');
+  });
 });

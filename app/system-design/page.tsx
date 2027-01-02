@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 
 import { Card } from '@/base/components/Card';
 import { PageTitle } from '@/base/components/PageTitle';
+import { DoneCheck, DoneProgress } from '@/features/system-design/done';
 import { TOPICS } from '@/features/system-design/topics';
 
 export const metadata: Metadata = {
@@ -41,12 +42,14 @@ export default function Page() {
         tema traz um diagrama para percorrer ou um simulador para quebrar.
       </p>
 
+      <DoneProgress slugs={TOPICS.map(({ slug }) => slug)} />
+
       {[...new Set(TOPICS.map(({ part }) => part))].map((part) => (
         <section key={part}>
           <h2 className="m-0 mb-3 text-lg font-bold text-site-foreground">
             {part}
           </h2>
-          <p className="mt-0 text-sm text-site-body">{PARTS[part]}</p>
+          <p className="mt-0 mb-3 text-sm text-site-body">{PARTS[part]}</p>
           <ul className="m-0 mb-10 grid list-none gap-3 p-0 sm:grid-cols-2">
             {TOPICS.filter((topic) => topic.part === part).map((topic) => (
               <li key={topic.slug}>
@@ -58,6 +61,7 @@ export default function Page() {
                     >
                       {topic.title}
                     </Link>
+                    <DoneCheck slug={topic.slug} />
                   </h3>
                   <p className="m-0 mt-1 text-sm leading-6 text-site-body">
                     {topic.summary}

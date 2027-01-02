@@ -14,6 +14,7 @@
   script, o texto é próprio.
 - Terceira mudança de escopo (2027-01-01): entram as perguntas frequentes (VI.1). O autor do site autorizou copiar o que está no script, segundo o John.
 - Quarta mudança de escopo (2027-01-02): entram o glossário (I.1), as aberturas de parte e os textos do script, no lugar dos textos próprios. Quiz e estudos de caso continuam fora.
+- Quinta mudança (2027-01-02, aprovada pelo autor): o leitor marca fichas como concluídas. Guardado só no `localStorage`; sem marcação automática por visita.
 
 ## Visão geral
 

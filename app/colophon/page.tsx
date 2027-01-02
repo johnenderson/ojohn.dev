@@ -419,8 +419,9 @@ const sections: Section[] = [
     content: (
       <Prose>
         <p className="m-0">
-          Sem analytics, anúncios ou cookies. Suas preferências e seus likes
-          ficam no <Code>localStorage</Code> do seu navegador.
+          Sem analytics, anúncios ou cookies. Suas preferências, seus likes e as
+          fichas de system design que você marca como concluídas ficam no{' '}
+          <Code>localStorage</Code> do seu navegador.
         </p>
         <p className="m-0">
           Quando você curte ou reage, seu IP passa pelo limite de cliques do

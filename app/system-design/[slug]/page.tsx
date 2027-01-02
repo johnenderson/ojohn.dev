@@ -60,6 +60,7 @@ import { TraceSim } from '@/features/system-design/components/sims/TraceSim';
 import { TransferSim } from '@/features/system-design/components/sims/TransferSim';
 import { WindowSim } from '@/features/system-design/components/sims/WindowSim';
 import { VideoPlayer } from '@/features/system-design/components/video/VideoPlayer';
+import { DoneButton } from '@/features/system-design/done';
 import { TOPICS, getTopic } from '@/features/system-design/topics';
 
 const TITLES = Object.fromEntries(
@@ -147,6 +148,7 @@ export default async function Page({ params }: Readonly<Props>) {
           title={topic.title}
           subtitle={topic.summary}
           meta={`${topic.origin} · ${topic.level}`}
+          action={<DoneButton slug={topic.slug} />}
         />
         <TableOfContents variant="mobile" {...toc} />
         <div className="article-body">
