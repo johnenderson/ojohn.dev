@@ -34,6 +34,22 @@ export const Timeline = () => (
         </li>
       ))}
     </ol>
+    {/* Régua dos minutos em que cada etapa começa; só com a barra deitada. */}
+    <div
+      aria-hidden="true"
+      className="relative hidden h-4 font-mono text-xs text-site-body-muted sm:block"
+    >
+      {[0, 5, 10, 25, 40].map((minute) => (
+        <span
+          key={minute}
+          className="absolute"
+          style={{ left: `${(minute / 45) * 100}%` }}
+        >
+          {minute}
+        </span>
+      ))}
+      <span className="absolute right-0">45 min</span>
+    </div>
   </Sim>
 );
 

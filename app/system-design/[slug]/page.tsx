@@ -10,6 +10,7 @@ import { PageTitle } from '@/base/components/PageTitle';
 import { Calc } from '@/features/system-design/components/Calc';
 import { DiagramLegend } from '@/features/system-design/components/DiagramLegend';
 import { Drawing } from '@/features/system-design/components/Drawing';
+import { Step } from '@/features/system-design/components/Step';
 import { Table } from '@/features/system-design/components/Table';
 import { Terms } from '@/features/system-design/components/Terms';
 import { YouTubeEmbed } from '@/features/system-design/components/YouTubeEmbed';
@@ -113,6 +114,7 @@ const FICHA_COMPONENTS = {
   table: Table,
   Terms,
   Calc,
+  Step,
   VideoPlayer,
   YouTubeEmbed,
 };
