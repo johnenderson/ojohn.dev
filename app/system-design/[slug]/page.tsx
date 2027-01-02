@@ -7,6 +7,7 @@ import { HeadingAnchors } from '@/base/article/HeadingAnchors';
 import { TableOfContents } from '@/base/article/TableOfContents/TableOfContents';
 import { MDXServer } from '@/base/components/MDX/MDXServer';
 import { PageTitle } from '@/base/components/PageTitle';
+import { Calc } from '@/features/system-design/components/Calc';
 import { DiagramLegend } from '@/features/system-design/components/DiagramLegend';
 import { Drawing } from '@/features/system-design/components/Drawing';
 import { Table } from '@/features/system-design/components/Table';
@@ -111,6 +112,7 @@ const FICHA_COMPONENTS = {
   Drawing,
   table: Table,
   Terms,
+  Calc,
   VideoPlayer,
   YouTubeEmbed,
 };
