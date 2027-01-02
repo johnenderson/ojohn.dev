@@ -5,7 +5,11 @@ import { PageWrapper } from '../components/PageWrapper';
 import { Sidebar } from '@/features/system-design/Sidebar';
 import { TOPICS } from '@/features/system-design/topics';
 
-const SIDEBAR_TOPICS = TOPICS.map(({ slug, title }) => ({ slug, title }));
+const SIDEBAR_TOPICS = TOPICS.map(({ slug, title, part }) => ({
+  slug,
+  title,
+  part,
+}));
 
 export default function Layout({
   children,

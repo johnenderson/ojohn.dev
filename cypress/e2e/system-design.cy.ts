@@ -7,6 +7,18 @@ import {
 import { simulatePool } from '../../src/features/system-design/components/sims/threadPool';
 
 const SLUGS: [string, number][] = [
+  ['anatomia-de-uma-requisicao', 1],
+  ['latencia-e-percentis', 0],
+  ['disponibilidade', 0],
+  ['carga-e-filas', 0],
+  ['modelos-de-dados', 0],
+  ['padroes-de-comunicacao', 0],
+  ['unidades-e-tamanhos', 0],
+  ['plano-de-45-minutos', 0],
+  ['conta-de-padaria', 0],
+  ['numeros-de-latencia', 0],
+  ['de-um-servidor-a-milhoes', 0],
+  ['tabela-de-tradeoffs', 0],
   ['load-balancing', 2],
   ['cache', 3],
   ['consistent-hashing', 2],
@@ -26,7 +38,7 @@ const SLUGS: [string, number][] = [
 ];
 
 describe('/system-design', () => {
-  it('abre o índice e as 16 fichas, sem indexação, com os desenhos', () => {
+  it('abre o índice e as 28 fichas, sem indexação, com os desenhos', () => {
     for (const [slug, drawings] of SLUGS) {
       cy.visit(`/system-design/${slug}`);
       cy.get('meta[name="robots"]')
@@ -35,7 +47,7 @@ describe('/system-design', () => {
       cy.get('.sd-drawing svg').should('have.length', drawings);
     }
     cy.visit('/system-design');
-    cy.get('main h2 a').should('have.length', 16);
+    cy.get('main h3 a').should('have.length', 28);
     cy.request({ url: '/system-design/nao-existe', failOnStatusCode: false })
       .its('status')
       .should('eq', 404);
@@ -159,5 +171,28 @@ describe('/system-design', () => {
     const first = addVisitors(Array<number>(64).fill(0), 0);
     expect(estimate(first)).to.eq(780);
     expect(estimate(addVisitors(first, 1000))).to.eq(1699);
+  });
+
+  it('calcula os números dos fundamentos e do método', () => {
+    cy.visit('/system-design/anatomia-de-uma-requisicao');
+    cy.contains('.sd-sim', 'para onde vai o tempo')
+      .should('contain', '100 ms (43% do total)')
+      .and('contain', '232 ms');
+    cy.visit('/system-design/disponibilidade');
+    cy.contains('.sd-sim', 'correntes e cópias').should('contain', '99,6%');
+    cy.visit('/system-design/conta-de-padaria');
+    cy.contains('.sd-sim', 'Estimador')
+      .invoke('text')
+      .should('match', /6,94\s+mil\/s/);
+    cy.visit('/system-design/de-um-servidor-a-milhoes');
+    // Espera a hidratação: antes dela o clique no botão não faz nada.
+    // eslint-disable-next-line cypress/no-unnecessary-waiting
+    cy.wait(1000);
+    cy.contains('.sd-sim', 'Passo 0 de 8').within(() => {
+      cy.contains('button', 'Próximo passo').should('not.be.disabled');
+      cy.get('[role="group"] button').last().click();
+      cy.contains('Passo 8 de 8');
+      cy.contains('Shard 1');
+    });
   });
 });

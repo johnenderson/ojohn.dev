@@ -8,8 +8,9 @@ de Arman Ajabkhani (armantik.com), sob
 mesma licença, e não a CC BY-NC-SA 4.0 do resto do site.
 
 Mudanças: tradução para o português; links ajustados; cores dos desenhos; e
-simulações e animações reescritas. Na ficha de cache, a seção sobre as
-estratégias é texto próprio.
+simulações e animações reescritas. São texto próprio: a seção sobre as estratégias de
+cache e o que os simuladores de modelos de dados, padrões de comunicação e
+escala exibem.
 
 Os componentes em `components/` são código deste site, sob a licença
 [MIT](../../../LICENSE). Foram escritos do zero, a partir do comportamento do

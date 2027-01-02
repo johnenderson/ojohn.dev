@@ -10,30 +10,70 @@ import { PageTitle } from '@/base/components/PageTitle';
 import { Drawing } from '@/features/system-design/components/Drawing';
 import { YouTubeEmbed } from '@/features/system-design/components/YouTubeEmbed';
 import { ApiPagingSim } from '@/features/system-design/components/sims/ApiPagingSim';
+import {
+  NinesChart,
+  ChainSim,
+} from '@/features/system-design/components/sims/AvailabilitySim';
 import { BloomSim } from '@/features/system-design/components/sims/BloomSim';
 import { CacheStrategies } from '@/features/system-design/components/sims/CacheStrategies';
 import { CapSim } from '@/features/system-design/components/sims/CapSim';
+import { CommSim } from '@/features/system-design/components/sims/CommSim';
+import {
+  DataModelSim,
+  RowColumnFigure,
+} from '@/features/system-design/components/sims/DataModelSim';
 import { DeploySim } from '@/features/system-design/components/sims/DeploySim';
 import { HyperLogLogSim } from '@/features/system-design/components/sims/HyperLogLogSim';
 import { LedgerSim } from '@/features/system-design/components/sims/LedgerSim';
 import { LoadBalancerSim } from '@/features/system-design/components/sims/LoadBalancerSim';
+import {
+  UtilizationSim,
+  LittleSim,
+} from '@/features/system-design/components/sims/LoadSim';
 import { LruSim } from '@/features/system-design/components/sims/LruSim';
+import {
+  Timeline,
+  EstimatorSim,
+  LatencySim,
+} from '@/features/system-design/components/sims/MethodSim';
 import { NPlusOneSim } from '@/features/system-design/components/sims/NPlusOneSim';
+import {
+  PercentileSim,
+  TailSim,
+} from '@/features/system-design/components/sims/PercentileSim';
 import { PlumbingSim } from '@/features/system-design/components/sims/PlumbingSim';
 import { QueryIndexSim } from '@/features/system-design/components/sims/QueryIndexSim';
 import { QueueSim } from '@/features/system-design/components/sims/QueueSim';
 import { RbacSim } from '@/features/system-design/components/sims/RbacSim';
+import { RequestSim } from '@/features/system-design/components/sims/RequestSim';
 import { RingSim } from '@/features/system-design/components/sims/RingSim';
+import { ScaleSim } from '@/features/system-design/components/sims/ScaleSim';
 import { SsoSim } from '@/features/system-design/components/sims/SsoSim';
 import { StranglerSim } from '@/features/system-design/components/sims/StranglerSim';
 import { ThreadPoolSim } from '@/features/system-design/components/sims/ThreadPoolSim';
 import { TokenBucketSim } from '@/features/system-design/components/sims/TokenBucketSim';
 import { TraceSim } from '@/features/system-design/components/sims/TraceSim';
+import { TransferSim } from '@/features/system-design/components/sims/TransferSim';
 import { WindowSim } from '@/features/system-design/components/sims/WindowSim';
 import { VideoPlayer } from '@/features/system-design/components/video/VideoPlayer';
 import { TOPICS, getTopic } from '@/features/system-design/topics';
 
 const FICHA_COMPONENTS = {
+  NinesChart,
+  ChainSim,
+  CommSim,
+  DataModelSim,
+  RowColumnFigure,
+  UtilizationSim,
+  LittleSim,
+  Timeline,
+  EstimatorSim,
+  LatencySim,
+  PercentileSim,
+  TailSim,
+  RequestSim,
+  ScaleSim,
+  TransferSim,
   CacheStrategies,
   CapSim,
   ApiPagingSim,

@@ -1,0 +1,17 @@
+O jeito como duas partes trocam mensagens decide a latência, a carga no servidor e o que acontece quando um lado está lento. Cinco padrões cobrem quase todo desenho.
+
+- **Síncrono:** quem chama espera a resposta. Simples, mas só é tão rápido e disponível quanto aquilo que chama.
+- **Assíncrono:** quem chama entrega o trabalho, muitas vezes por uma fila, e segue em frente. Desacopla os dois lados ao custo de um resultado que vem depois.
+- **Pull e push:** no pull, o cliente pede novidades. No push, o servidor envia quando acontece.
+- **Webhook:** um callback por HTTP: você dá uma URL a um serviço e ele chama você quando há um evento.
+- **RPC:** chamar uma função em outra máquina como se fosse local, como o gRPC faz com contratos tipados.
+- **Fan-out:** uma requisição ou evento que dispara muitas chamadas ou mensagens adiante.
+
+<CommSim />
+
+| Estilo                       | Formato                                  | Ponto forte                                                | Onde é comum                                      |
+| ---------------------------- | ---------------------------------------- | ---------------------------------------------------------- | ------------------------------------------------- |
+| **REST**                     | JSON sobre HTTP, recursos e verbos       | Universal, cacheável, fácil de depurar                     | APIs públicas e mobile                            |
+| **gRPC**                     | Protobuf sobre HTTP/2                    | Contratos tipados, streaming, compacto e rápido            | Entre serviços                                    |
+| **GraphQL**                  | Um endpoint, o cliente escolhe os campos | Sem trazer dado a mais, uma ida e volta para dado aninhado | Apps com muitas telas diferentes                  |
+| **Fila ou log de mensagens** | Mensagens em um broker                   | Desacoplamento, absorve picos, permite reprocessar         | Trabalho em segundo plano, eventos entre serviços |

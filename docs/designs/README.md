@@ -13,4 +13,4 @@ aí se decide o que atualizar, o documento ou o código.
 | Design                                     | Sobre                                                         |
 | ------------------------------------------ | ------------------------------------------------------------- |
 | [section-toggles.md](./section-toggles.md) | Seções do menu que ligam e desligam (menu, rota 404, sitemap) |
-| [system-design.md](./system-design.md)     | Seção oculta com os 16 Building Blocks traduzidos             |
+| [system-design.md](./system-design.md)     | Seção oculta de estudo traduzida do System Design Casebook    |

@@ -17,31 +17,38 @@ export default function Page() {
     <>
       <PageTitle
         title="System Design"
-        subtitle="Fichas de consulta sobre os blocos de construção de sistemas."
+        subtitle="Fichas de consulta: fundamentos, método e blocos de construção de sistemas."
       />
 
-      <ul className="m-0 mb-10 grid list-none gap-3 p-0 sm:grid-cols-2">
-        {TOPICS.map((topic) => (
-          <li key={topic.slug}>
-            <Card interactive className="group h-full p-4">
-              <h2 className="m-0 text-base font-bold text-site-foreground group-hover:text-site-primary">
-                <Link
-                  href={`/system-design/${topic.slug}`}
-                  className="text-inherit no-underline after:absolute after:-inset-4 after:z-[1]"
-                >
-                  {topic.title}
-                </Link>
-              </h2>
-              <p className="m-0 mt-1 text-sm leading-6 text-site-body">
-                {topic.summary}
-              </p>
-              <p className="m-0 mt-2 font-mono text-xs text-site-body-muted">
-                {topic.level}
-              </p>
-            </Card>
-          </li>
-        ))}
-      </ul>
+      {[...new Set(TOPICS.map(({ part }) => part))].map((part) => (
+        <section key={part}>
+          <h2 className="m-0 mb-3 text-lg font-bold text-site-foreground">
+            {part}
+          </h2>
+          <ul className="m-0 mb-10 grid list-none gap-3 p-0 sm:grid-cols-2">
+            {TOPICS.filter((topic) => topic.part === part).map((topic) => (
+              <li key={topic.slug}>
+                <Card interactive className="group h-full p-4">
+                  <h3 className="m-0 text-base font-bold text-site-foreground group-hover:text-site-primary">
+                    <Link
+                      href={`/system-design/${topic.slug}`}
+                      className="text-inherit no-underline after:absolute after:-inset-4 after:z-[1]"
+                    >
+                      {topic.title}
+                    </Link>
+                  </h3>
+                  <p className="m-0 mt-1 text-sm leading-6 text-site-body">
+                    {topic.summary}
+                  </p>
+                  <p className="m-0 mt-2 font-mono text-xs text-site-body-muted">
+                    {topic.level}
+                  </p>
+                </Card>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
 
       <p className="text-sm text-site-body-muted">
         Baseado no{' '}

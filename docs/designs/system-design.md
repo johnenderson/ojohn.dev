@@ -6,6 +6,12 @@
 - **Mudança de escopo (2027-01-01, aprovada pelo autor):** simulações,
   animações e o vídeo passam a fazer parte da seção, escritos como código
   próprio.
+- **Segunda mudança de escopo (2027-01-01, aprovada pelo autor):** entram as
+  partes I (Fundamentos), II (Método), III (Escala) e a VI.2 (tabela de
+  trade-offs), na mesma branch. Ficam de fora os estudos de caso e o que só
+  existe no script da fonte: o glossário (I.1), as perguntas frequentes (VI.1)
+  e o quiz (VI.3). Onde um simulador novo exibe prosa que na fonte está no
+  script, o texto é próprio.
 
 ## Visão geral
 

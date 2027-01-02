@@ -1,0 +1,18 @@
+Todo banco de dados é construído em torno de um formato de dado e de poucos padrões de acesso. Escolha o formato que combina com o jeito como você lê, e o resto do desenho fica mais fácil.
+
+- **Transação:** um grupo de leituras e escritas que dá certo ou falha como uma unidade.
+- **ACID:** atômica (tudo ou nada), consistente (as regras valem), isolada (como se fosse uma por vez), durável (sobrevive a quedas).
+- **Índice:** uma estrutura ordenada, em geral uma B-tree, que acha linhas sem varrer a tabela. Acelera a leitura e atrasa a escrita.
+- **OLTP e OLAP:** muitas leituras e escritas transacionais pequenas, contra grandes varreduras analíticas sobre o histórico.
+- **Esquema:** a estrutura declarada do dado. Nos bancos relacionais é imposta na escrita; em muitos NoSQL, interpretada na leitura.
+- **Write-ahead log:** as mudanças são acrescentadas a um log antes de serem aplicadas, para que uma queda possa ser reprocessada. A replicação e o change data capture leem o mesmo log.
+
+<DataModelSim />
+
+<RowColumnFigure />
+
+| Tipo de armazenamento | O que é                                                        | Use para                                                    | Exemplos                        |
+| --------------------- | -------------------------------------------------------------- | ----------------------------------------------------------- | ------------------------------- |
+| **Bloco**             | Um volume de disco cru ligado a uma máquina                    | Arquivos de banco, leitura e escrita de baixa latência      | AWS EBS, SSD local              |
+| **Arquivo**           | Pastas e arquivos compartilhados pela rede                     | Diretórios compartilhados, sistemas legados                 | NFS, AWS EFS                    |
+| **Objeto**            | Um espaço plano de blobs imutáveis buscados por chave via HTTP | Imagens, vídeo, backups, data lakes; barato e muito durável | Amazon S3, Google Cloud Storage |

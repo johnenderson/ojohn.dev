@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation';
 export type SidebarTopic = {
   slug: string;
   title: string;
+  part: string;
 };
 
 const itemClass = (active: boolean) =>
@@ -17,29 +18,35 @@ const itemClass = (active: boolean) =>
 
 export const Sidebar = ({ topics }: { topics: SidebarTopic[] }) => {
   const pathname = usePathname();
-  const links = [
-    { href: '/system-design', title: 'Índice' },
-    ...topics.map(({ slug, title }) => ({
-      href: `/system-design/${slug}`,
-      title,
-    })),
-  ];
+  const parts = [...new Set(topics.map(({ part }) => part))];
+
+  const item = (href: string, title: string) => (
+    <li key={href} className="m-0">
+      <Link
+        href={href}
+        aria-current={pathname === href ? 'page' : undefined}
+        className={itemClass(pathname === href)}
+      >
+        {title}
+      </Link>
+    </li>
+  );
 
   const nav = (
     <nav aria-label="Fichas de system design">
-      <ul className="m-0 list-none p-0">
-        {links.map(({ href, title }) => (
-          <li key={href} className="m-0">
-            <Link
-              href={href}
-              aria-current={pathname === href ? 'page' : undefined}
-              className={itemClass(pathname === href)}
-            >
-              {title}
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <ul className="m-0 list-none p-0">{item('/system-design', 'Índice')}</ul>
+      {parts.map((part) => (
+        <div key={part}>
+          <p className="m-0 mt-4 mb-1 pl-3 font-mono text-xs tracking-wider text-site-body-muted uppercase">
+            {part}
+          </p>
+          <ul className="m-0 list-none p-0">
+            {topics
+              .filter((topic) => topic.part === part)
+              .map(({ slug, title }) => item(`/system-design/${slug}`, title))}
+          </ul>
+        </div>
+      ))}
     </nav>
   );
 
