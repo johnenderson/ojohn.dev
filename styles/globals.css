@@ -1089,15 +1089,15 @@ article h3:hover .heading-anchor,
  * `--prose-font-size`. Com `rem` o texto ficava preso ao root e o seletor de
  * tamanho de fonte das preferências não tinha efeito nos artigos.
  */
-article.post p:not(header *),
-article.post li:not(header *) {
+article.post p:not(header *, .sd-sim *),
+article.post li:not(header *, .sd-sim *) {
   color: var(--site-body);
   font-weight: 400;
   font-size: 1em;
   line-height: 1.75;
 }
 
-article.post p:not(header *) {
+article.post p:not(header *, .sd-sim *) {
   margin-top: 1.25rem;
   margin-bottom: 1.25rem;
   text-align: left;
@@ -1105,27 +1105,27 @@ article.post p:not(header *) {
 }
 
 /* Restore list markers removed by Tailwind's preflight reset. */
-article.post ul:not(header *) {
+article.post ul:not(header *, .sd-sim *) {
   list-style: disc outside;
   margin-top: 1rem;
   margin-bottom: 1.25rem;
   padding-left: 1.5rem;
 }
 
-article.post ol:not(header *) {
+article.post ol:not(header *, .sd-sim *) {
   list-style: decimal outside;
   margin-top: 1rem;
   margin-bottom: 1.25rem;
   padding-left: 1.5rem;
 }
 
-article.post li:not(header *) {
+article.post li:not(header *, .sd-sim *) {
   margin-top: 0.35rem;
   margin-bottom: 0.35rem;
   padding-left: 0.25rem;
 }
 
-article.post li:not(header *)::marker {
+article.post li:not(header *, .sd-sim *)::marker {
   color: var(--site-primary);
 }
 
@@ -1936,13 +1936,27 @@ html.light .article-hero::after {
   font-weight: 500;
 }
 
+/* /system-design: com o TOC ao lado, a seção fica mais larga que .content. */
+@media (min-width: 1280px) {
+  .content.sd-shell {
+    max-width: min(80rem, 100% - 3rem);
+  }
+}
+
 /* Desenhos de /system-design: traço (s*), texto (t*) e ponto (d*) por cor.
    O sufixo l marca o traço claro. */
-.sd-drawing {
+.sd-drawing,
+.sd-sim {
   --sd-b: #4c9be8;
   --sd-g: #3fae74;
   --sd-r: #e5676b;
   --sd-o: #d99a2b;
+  --sd-p: #a78bfa;
+  --sd-t: #2dd4bf;
+}
+.sd-drawing svg {
+  width: 100%;
+  min-width: 30rem;
 }
 .sd-drawing path {
   fill: none;
@@ -1992,4 +2006,36 @@ html.light .article-hero::after {
 .sd-drawing .to,
 .sd-drawing .do {
   fill: var(--sd-o);
+}
+
+/* Simulações e animações de /system-design. */
+html.light :is(.sd-drawing, .sd-sim) {
+  --sd-b: #1d66b0;
+  --sd-g: #1f7a4d;
+  --sd-r: #b4353b;
+  --sd-o: #8a5d0a;
+  --sd-p: #6d4fd1;
+  --sd-t: #0f766e;
+}
+.sd-sim {
+  accent-color: var(--site-primary);
+  color-scheme: dark;
+}
+html.light .sd-sim {
+  color-scheme: light;
+}
+.sd-sim :is(select, input:not([type='checkbox'], [type='range']), textarea) {
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--site-border);
+  border-radius: 0.375rem;
+  background: var(--site-background);
+  color: var(--site-foreground);
+}
+.sd-sim input[type='range'] {
+  min-height: 1.5rem;
+}
+.sd-sim :focus-visible {
+  outline: 2px solid var(--site-primary);
+  outline-offset: 2px;
 }

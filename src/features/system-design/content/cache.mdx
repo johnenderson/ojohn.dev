@@ -1,100 +1,69 @@
-## Visão geral
+Um cache guarda uma cópia dos dados quentes em memória, para que a maioria das leituras pule o caminho lento. Funciona porque o tráfego real é concentrado: uma pequena parte das chaves recebe a maioria das requisições.
 
-O cache guarda em memória uma cópia dos dados quentes, para que a maioria das leituras pule o caminho lento. Funciona porque o tráfego real é concentrado: poucas chaves recebem a maior parte das requisições.
+<VideoPlayer name="cache" />
 
-Há cache em toda camada: navegador, CDN, gateway, cache de aplicação (Redis, Memcached) e o buffer do próprio banco. Em entrevista, "adicionar cache" costuma significar o de aplicação, e a pergunta seguinte é sempre: como o dado entra e como o dado velho sai?
+Há cache em todas as camadas: o navegador, a CDN, o API gateway, um cache de aplicação como Redis ou Memcached e o buffer pool do próprio banco de dados. Em entrevistas, “adicionar um cache” geralmente significa um cache de aplicação, e a pergunta seguinte é sempre a mesma: como o dado entra e como o dado velho sai?
 
 ## Estratégias
 
-- **Cache-aside (carga sob demanda):** a aplicação consulta o cache e, se não achar, lê o banco e preenche o cache. Só o que é pedido fica guardado, e a queda do cache apenas deixa as leituras lentas. Na escrita, atualize o banco e apague a chave. É como a maioria usa Redis e Memcached.
-- **Write-through:** a escrita passa pelo cache e vai ao banco na mesma operação. A leitura seguinte já vê o valor novo, com escrita mais lenta.
-- **Write-back:** a escrita fica no cache e vai ao banco depois. É rápida, mas perde dados se o cache cair antes.
+- **Cache-aside:** quem cuida do cache é a aplicação. Na leitura, ela procura a chave; se não estiver lá, busca no banco, guarda uma cópia no cache e responde. Na escrita, grava no banco e remove a chave, para que a próxima leitura traga o valor novo.
+- **Write-through:** a aplicação grava por meio do cache, que repassa ao banco antes de confirmar. Os dois ficam iguais, ao custo de uma escrita mais demorada e de ocupar memória com chaves que talvez ninguém leia.
+- **Write-back (ou write-behind):** a escrita é confirmada assim que entra no cache, e o banco é atualizado depois, em lotes. As escritas ficam rápidas, mas o que ainda não foi para o banco se perde se o cache cair. Aceitável para contadores; arriscado para pedidos e pagamentos.
+
+<CacheStrategies />
 
 ## Políticas de descarte
 
-- **LRU** descarta a chave usada há mais tempo. É o padrão em quase todo lugar.
+- **LRU** descarta a chave usada há mais tempo. O padrão em quase todo lugar.
 - **LFU** descarta a usada com menos frequência. Melhor quando a popularidade é estável.
-- **TTL** expira a chave após um tempo. É a rede de segurança contra dado velho.
+- **TTL** expira as chaves depois de um tempo fixo. Sua rede de segurança contra dado velho.
+
+Acompanhe as duas políticas, uma chamada por vez, no [guia LRU and LFU Cache](https://armantik.com/lab/lru-lfu-cache.html) (em inglês).
 
 ## Falhas para citar
 
-- **Stampede:** uma chave quente expira e milhares de requisições vão ao banco. Deixe uma recarregar enquanto as outras esperam, e varie os TTLs.
-- **Chave quente:** uma chave sobrecarrega um nó. Replique com sufixos (`key#1` a `key#8`) ou mantenha um pequeno cache local.
-- **Leitura velha:** atualize o banco primeiro e só então apague a chave.
+- **Stampede.** Uma chave quente expira e milhares de requisições atingem o banco de uma vez. Deixe uma requisição recarregar enquanto as outras esperam, e adicione um jitter aleatório aos TTLs.
+- **Chave quente.** Uma chave sobrecarrega um nó do cache. Replique-a sob sufixos (`key#1` a `key#8`) ou mantenha um pequeno cache local em cada servidor.
+- **Leituras velhas.** Atualize o banco primeiro, depois apague a chave do cache.
 
 ## No quadro
 
-### Cache-aside
+Cache-aside passo a passo, por que um cache pequeno funciona com o tráfego do simulador abaixo e o stampede das falhas acima.
 
-A aplicação consulta o cache e, se não achar, lê o banco e preenche.
+### 1. Cache-aside
 
-<Drawing id="cache-1" caption="Cache-aside" />
+**Diga:** a aplicação consulta o cache e, se não encontra, lê o banco e preenche o cache ela mesma.
 
-1. A aplicação pede `user:42` ao cache, que não tem.
-2. Ela lê o banco e grava no cache com TTL.
-3. Na escrita, atualiza o banco e apaga a chave; a próxima leitura carrega o valor novo.
+<Drawing id="cache-aside" caption="Cache-aside" />
 
-**A pegadinha:** a primeira leitura de cada chave é lenta, e uma escrita no meio dos passos pode deixar cópia velha até o TTL. Nunca cacheie sem TTL.
+1. A aplicação pede `user:42` ao cache. Não está lá: um miss.
+2. A própria aplicação lê o banco e guarda `user:42` no cache com um TTL.
+3. Numa escrita, atualize o banco primeiro, depois apague a chave. A próxima leitura dá miss e carrega o valor novo.
 
-### Por que um cache pequeno funciona
+**A pegadinha:** a primeira leitura de cada chave é lenta, e uma escrita no meio dos passos pode deixar uma cópia velha até o TTL acabar. O TTL é a rede de segurança, então nunca use cache sem um.
 
-O tráfego é concentrado: poucas chaves levam a maioria das requisições.
+### 2. Por que um cache pequeno funciona
 
-<Drawing id="cache-2" caption="Tráfego concentrado contra tráfego uniforme" />
+**Diga:** o tráfego real é concentrado, então poucas chaves levam a maioria das requisições.
 
-1. No tráfego concentrado, A recebe 30% e B 20%: metade em duas chaves.
-2. Um cache de 4 com A, B, C e D atende 70%.
-3. Com oito chaves igualmente populares, quaisquer 4 atendem no máximo 50%.
+<Drawing id="cache-skew" caption="Por que um cache pequeno funciona" />
 
-**A pegadinha:** LRU só mantém as quentes se elas voltarem sempre. Uma varredura que toca cada chave uma vez as expulsa; LFU ou TTL por chave protegem.
+1. No tráfego concentrado do simulador, A recebe 30% das requisições e B, 20%: metade do tráfego em duas chaves.
+2. Um cache de 4 que guarda A, B, C e D consegue servir 70% das requisições.
+3. Com oito chaves igualmente populares, quaisquer 4 servem no máximo 50%.
 
-### Stampede
+**A pegadinha:** o LRU só mantém as chaves quentes se elas voltarem com frequência. Uma varredura que toca cada chave uma vez expulsa todas elas; LFU ou um TTL por chave protege contra isso.
 
-Quando uma chave quente expirar, deixe uma requisição recarregar e as outras esperarem.
+### 3. Stampede
 
-<Drawing id="cache-3" caption="Stampede e o lock por chave" />
+**Diga:** quando uma chave quente expira, deixe uma requisição recarregá-la enquanto as outras esperam.
 
-1. A chave expira e todas as requisições daquele instante consultam o banco.
-2. Em vez disso, a primeira pega um lock e recarrega; as demais esperam ou recebem a cópia antiga.
-3. Uma variação aleatória no TTL evita que chaves quentes expirem juntas.
+<Drawing id="cache-stampede" caption="Stampede" />
 
-**A pegadinha:** o lock precisa de timeout. Se quem o segura morrer, ninguém recarrega e todos esperam.
+1. Uma chave quente expira. Toda requisição que chega nesse momento dá miss, e todas consultam o banco.
+2. Em vez disso, a primeira requisição pega um lock e recarrega a chave; as outras esperam um momento ou recebem a cópia antiga.
+3. Adicione um jitter aleatório aos TTLs para que as chaves quentes não expirem todas no mesmo segundo.
 
-## Em Java
+**A pegadinha:** o lock precisa de um timeout. Se a requisição que recarrega morrer segurando o lock, ninguém recarrega a chave e todos esperam.
 
-```java title="ProdutoService.java"
-@Cacheable(cacheNames = "produto", sync = true)
-public Produto buscar(Long id) {
-  return repository.findById(id).orElseThrow();
-}
-
-@CacheEvict(cacheNames = "produto", key = "#produto.id")
-public void atualizar(Produto produto) {
-  repository.save(produto);
-}
-```
-
-`sync = true` faz só uma thread calcular o valor enquanto as outras esperam. É recurso opcional do provedor de cache, e vale dentro de uma instância, não no cluster.
-
-## Valores iniciais
-
-Não existe TTL padrão bom: pergunte por quanto tempo o dado errado é aceitável. Some uma variação aleatória para as chaves não expirarem juntas.
-
-No Redis, defina `maxmemory` e a política de descarte. Para cache de uso geral, a documentação sugere `allkeys-lru` como boa escolha inicial.
-
-## Checklist
-
-- O que acontece se o cache estiver vazio ou fora do ar?
-- A invalidação roda depois do commit?
-- A chave inclui tudo que muda a resposta, como idioma ou perfil?
-- Meço a taxa de acerto?
-
-## Na prática
-
-_A preencher: um caso que vivi, o que quebrou e o que mudei._
-
-## Fontes
-
-- [Spring: anotações de cache](https://docs.spring.io/spring-framework/reference/integration/cache/annotations.html)
-- [Redis: políticas de descarte](https://redis.io/docs/latest/develop/reference/eviction/)
-- [Caffeine: eficiência](https://github.com/ben-manes/caffeine/wiki/Efficiency)
+<LruSim />

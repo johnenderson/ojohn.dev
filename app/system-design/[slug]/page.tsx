@@ -4,15 +4,60 @@ import type { Metadata } from 'next';
 
 import { CodeCopyButtons } from '@/base/article/CodeCopyButtons';
 import { HeadingAnchors } from '@/base/article/HeadingAnchors';
+import { TableOfContents } from '@/base/article/TableOfContents/TableOfContents';
 import { MDXServer } from '@/base/components/MDX/MDXServer';
 import { PageTitle } from '@/base/components/PageTitle';
-import { CircuitBreakerSim } from '@/features/system-design/components/CircuitBreakerSim';
 import { Drawing } from '@/features/system-design/components/Drawing';
+import { YouTubeEmbed } from '@/features/system-design/components/YouTubeEmbed';
+import { ApiPagingSim } from '@/features/system-design/components/sims/ApiPagingSim';
+import { BloomSim } from '@/features/system-design/components/sims/BloomSim';
+import { CacheStrategies } from '@/features/system-design/components/sims/CacheStrategies';
+import { CapSim } from '@/features/system-design/components/sims/CapSim';
+import { DeploySim } from '@/features/system-design/components/sims/DeploySim';
+import { HyperLogLogSim } from '@/features/system-design/components/sims/HyperLogLogSim';
+import { LedgerSim } from '@/features/system-design/components/sims/LedgerSim';
+import { LoadBalancerSim } from '@/features/system-design/components/sims/LoadBalancerSim';
+import { LruSim } from '@/features/system-design/components/sims/LruSim';
+import { NPlusOneSim } from '@/features/system-design/components/sims/NPlusOneSim';
+import { PlumbingSim } from '@/features/system-design/components/sims/PlumbingSim';
+import { QueryIndexSim } from '@/features/system-design/components/sims/QueryIndexSim';
+import { QueueSim } from '@/features/system-design/components/sims/QueueSim';
+import { RbacSim } from '@/features/system-design/components/sims/RbacSim';
+import { RingSim } from '@/features/system-design/components/sims/RingSim';
+import { SsoSim } from '@/features/system-design/components/sims/SsoSim';
+import { StranglerSim } from '@/features/system-design/components/sims/StranglerSim';
+import { ThreadPoolSim } from '@/features/system-design/components/sims/ThreadPoolSim';
+import { TokenBucketSim } from '@/features/system-design/components/sims/TokenBucketSim';
+import { TraceSim } from '@/features/system-design/components/sims/TraceSim';
+import { WindowSim } from '@/features/system-design/components/sims/WindowSim';
+import { VideoPlayer } from '@/features/system-design/components/video/VideoPlayer';
 import { TOPICS, getTopic } from '@/features/system-design/topics';
 
 const FICHA_COMPONENTS = {
-  CircuitBreakerSim,
+  CacheStrategies,
+  CapSim,
+  ApiPagingSim,
+  TraceSim,
+  LedgerSim,
+  PlumbingSim,
+  StranglerSim,
+  WindowSim,
+  DeploySim,
+  RbacSim,
+  SsoSim,
+  BloomSim,
+  HyperLogLogSim,
+  QueryIndexSim,
+  NPlusOneSim,
+  LoadBalancerSim,
+  LruSim,
+  QueueSim,
+  RingSim,
+  ThreadPoolSim,
+  TokenBucketSim,
   Drawing,
+  VideoPlayer,
+  YouTubeEmbed,
 };
 
 type Props = {
@@ -40,38 +85,50 @@ export default async function Page({ params }: Readonly<Props>) {
   const topic = getTopic((await params).slug);
   if (!topic) notFound();
 
+  const toc = { label: 'Nesta ficha', breakpoint: 'xl' } as const;
+
   return (
-    <article key={topic.slug} className="post max-w-[44rem]">
-      <PageTitle
-        title={topic.title}
-        subtitle={topic.summary}
-        meta={`${topic.group} · ${topic.status}`}
-      />
-      <div className="article-body">
-        <MDXServer source={topic.source} extraComponents={FICHA_COMPONENTS} />
-      </div>
-      <footer className="mt-12 border-t border-site-border-subtle pt-4 text-sm text-site-body-muted">
-        Texto e desenhos traduzidos e adaptados de{' '}
-        <a
-          href={`https://armantik.com/lab/system-design-casebook.html#${topic.origin}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          System Design Casebook
-        </a>
-        , de Arman Ajabkhani, armantik.com, sob{' '}
-        <a
-          href="https://creativecommons.org/licenses/by/4.0/deed.pt-br"
-          target="_blank"
-          rel="license noopener noreferrer"
-        >
-          CC BY 4.0
-        </a>
-        . Mudanças: tradução, condensação, cores dos desenhos e acréscimos sobre
-        Java.
-      </footer>
-      <CodeCopyButtons />
-      <HeadingAnchors />
-    </article>
+    // key: o TOC só lê os títulos ao montar
+    <div key={topic.slug} className="xl:flex xl:items-start xl:gap-10">
+      <article className="post min-w-0 max-w-[44rem] flex-1">
+        <PageTitle
+          title={topic.title}
+          subtitle={topic.summary}
+          meta={`${topic.origin} · ${topic.level}`}
+        />
+        <TableOfContents variant="mobile" {...toc} />
+        <div className="article-body">
+          <MDXServer
+            source={topic.content}
+            extraComponents={FICHA_COMPONENTS}
+          />
+        </div>
+        <footer className="mt-12 border-t border-site-border-subtle pt-4 text-sm text-site-body-muted">
+          Baseado no{' '}
+          <a
+            href={`https://armantik.com/lab/system-design-casebook.html#${topic.source}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            System Design Casebook
+          </a>
+          , de Arman Ajabkhani (armantik.com), sob{' '}
+          <a
+            href="https://creativecommons.org/licenses/by/4.0/deed.pt-br"
+            target="_blank"
+            rel="license noopener noreferrer"
+          >
+            CC BY 4.0
+          </a>
+          , com mudanças: tradução; simulações e animações reescritas; links; e
+          cores dos desenhos (verde: o que funciona; vermelho: falha; laranja:
+          atenção; azul: destaque). Versão traduzida em 1º de janeiro de 2027.
+          {topic.ownText ? ` ${topic.ownText}` : null}
+        </footer>
+        <CodeCopyButtons />
+        <HeadingAnchors />
+      </article>
+      <TableOfContents {...toc} />
+    </div>
   );
 }

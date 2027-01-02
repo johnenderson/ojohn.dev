@@ -1,19 +1,21 @@
-import drawings from './drawings.json';
+import { readFileSync } from 'node:fs';
+import path from 'node:path';
+
+const DRAWINGS_DIR = path.join(
+  process.cwd(),
+  'src/features/system-design/drawings',
+);
 
 /*
- * Desenhos do System Design Casebook, de Arman Ajabkhani (armantik.com),
- * sob CC BY 4.0, com rótulos traduzidos e cores do ojohn.dev.
- * drawings.json contém só <path>, <circle>, <text> e <tspan>.
+ * Componente de servidor. Os .svg vêm do System Design Casebook (ver NOTICE.md)
+ * e contêm só path, circle, text e tspan, porque entram na página como HTML.
+ * Um id sem arquivo lança erro e derruba o build.
  */
 export const Drawing = ({ id, caption }: { id: string; caption: string }) => (
-  <figure className="my-6 overflow-x-auto">
-    <svg
-      viewBox="0 0 480 300"
-      role="img"
-      aria-label={caption}
-      className="sd-drawing w-full min-w-[30rem]"
+  <figure className="sd-drawing my-6 overflow-x-auto">
+    <div
       dangerouslySetInnerHTML={{
-        __html: drawings[id as keyof typeof drawings],
+        __html: readFileSync(path.join(DRAWINGS_DIR, `${id}.svg`), 'utf8'),
       }}
     />
     <figcaption className="text-center text-sm text-site-body-muted">

@@ -1,91 +1,54 @@
-## Visão geral
+O monitoramento diz que algo está errado. A observabilidade permite perguntar por quê, sobre falhas que ninguém previu, olhando de fora um sistema em execução.
 
-Monitoramento diz que algo está errado. Observabilidade permite perguntar por quê, sobre falhas que ninguém previu, olhando de fora um sistema em execução.
+Um serviço emite três tipos de sinal. Métricas são números baratos ao longo do tempo que respondem “está saudável?”. Logs são registros detalhados de eventos individuais. Traces seguem uma requisição por todos os serviços que ela toca. A força de verdade vem de juntá-los: o mesmo trace ID na linha de log, no span e ao lado do pico no gráfico.
 
-Um serviço emite três sinais. **Métricas** são números baratos ao longo do tempo que respondem "está saudável?". **Logs** são registros detalhados de eventos. **Traces** seguem uma requisição por todos os serviços. A força está em juntá-los pelo mesmo trace ID.
-
-## Conceitos
-
-- **Logging:** registre eventos importantes de forma estruturada (JSON), com trace ID, e amostre os ruidosos: logs são o sinal mais caro.
-- **Métricas:** requisições por segundo, taxa de erro, p99, profundidade de fila. Baratas, mostram o quê, raramente o porquê.
-- **Tracing distribuído:** cada serviço registra um span (início, duração, pai), e eles formam uma árvore que mostra onde o tempo foi.
-- **Correlation ID:** criado na entrada, passado em toda chamada (cabeçalho `traceparent`) e gravado em todo log.
-- **Monitoramento:** sinais conhecidos contra o esperado: latência, tráfego, erros e saturação, mais sondas externas.
-- **Alertas:** acorde alguém quando o usuário sofre ou vai sofrer. Alerte sintomas, como o error budget queimando, não toda causa.
-- **Banco de séries temporais:** feito para números com horário. Prometheus e InfluxDB.
-
-| Sinal    | Responde                            | Custo                             | Ferramentas                  |
-| -------- | ----------------------------------- | --------------------------------- | ---------------------------- |
-| Métricas | Está saudável? Quanto, quão rápido? | Barato e fixo por série           | Prometheus, CloudWatch       |
-| Logs     | O que aconteceu neste evento?       | Caro em volume; amostre e expire  | Loki, Elasticsearch          |
-| Traces   | Onde esta requisição gastou tempo?  | Intermediário, em geral amostrado | OpenTelemetry, Jaeger, Tempo |
+- **Observabilidade:** o quanto você consegue entender o que um sistema está fazendo a partir do que ele emite, incluindo falhas para as quais ninguém montou um dashboard.
+- **Logging:** escrever um registro de cada evento importante. Faça-o estruturado (JSON com nomes de campo fixos), inclua o trace ID e amostre os barulhentos: logs são o sinal mais caro de guardar.
+- **Métricas:** números contados ou medidos ao longo do tempo: requisições por segundo, taxa de erro, latência p99, profundidade de fila. Baratas de guardar e rápidas de plotar, mas mostram o que aconteceu, raramente o porquê.
+- **Tracing distribuído:** seguir uma requisição entre serviços. Cada serviço registra um span (início, duração, pai), e os spans se juntam em uma árvore que mostra para onde o tempo foi.
+- **Correlation ID:** um ID criado onde a requisição entra, repassado em cada chamada num cabeçalho como `traceparent` e escrito em toda linha de log, para você achar tudo que uma requisição tocou.
+- **Monitoramento:** vigiar sinais conhecidos contra expectativas: dashboards para os golden signals (latência, tráfego, erros, saturação) e sondas que testam o serviço de fora.
+- **Alertas:** acionar uma pessoa quando os usuários estão sendo afetados, ou logo serão. Alerte em sintomas, como um error budget queimando rápido, não em toda causa, como CPU alta.
+- **Banco de séries temporais:** um armazenamento feito para números com data e hora: appends muito rápidos, compressão de valores parecidos e consultas sobre janelas de tempo. Prometheus e InfluxDB são exemplos.
 
 ## No quadro
 
-### Lendo o trace
+O simulador abaixo com os pagamentos lentos, desenhado como você faria numa entrevista: o trace de um checkout e depois como um único ID liga todas as linhas de log a ele.
 
-Alerte no que o usuário sente e deixe o trace mostrar onde o tempo foi.
+### 1. Ler o trace
 
-<Drawing id="obs-1" caption="Trace de um checkout lento" />
+**Diga:** alerte no que os usuários sentem e então deixe o trace mostrar para onde o tempo foi.
 
-1. O checkout leva 1,06 s, acima da meta de 500 ms, e o alerta dispara.
-2. Cada serviço é uma barra no trace.
-3. Pagamentos leva 930 ms, e estoque e notificações só começam depois.
+<Drawing id="ob-trace" caption="Ler o trace" />
 
-**A pegadinha:** a média de cada serviço pode parecer normal com 1 em 100 checkouts lento. Gráfico de p99, e guarde os traces lentos ao amostrar.
+1. O checkout leva 1,06 s, acima da meta de 500 ms, então o alerta dispara.
+2. Cada serviço é uma barra no trace: quando começou e quanto tempo levou.
+3. Pagamentos leva 930 ms, e estoque e notificações só começam depois dele. Essa é a parte lenta.
 
-### Um ID une os sinais
+**A pegadinha:** a média de cada serviço pode parecer normal enquanto um em cada cem checkouts está lento. Plote o p99, não a média, e guarde os traces das requisições lentas quando fizer amostragem.
 
-Crie um ID na borda, passe em toda chamada e grave em todo log.
+### 2. Um ID junta os sinais
 
-<Drawing id="obs-2" caption="O mesmo trace ID em todos os serviços" />
+**Diga:** crie um ID na borda, passe-o em cada chamada e escreva-o em toda linha de log.
 
-1. O gateway cria o trace ID do checkout.
-2. Ele segue no `traceparent` até pedidos, pagamentos e estoque.
-3. Uma busca pelo ID encontra tudo que aquele checkout fez.
+<Drawing id="ob-id" caption="Um ID junta os sinais" />
 
-**A pegadinha:** o ID se perde no primeiro salto que descarta o cabeçalho, e mensagens em fila também precisam dele.
+1. O gateway cria o trace `4bf92f3577b34da6` para o checkout.
+2. Ele passa o ID num cabeçalho `traceparent` para pedidos, que o passa para pagamentos e estoque.
+3. Cada serviço escreve o ID nas suas linhas de log, então uma busca encontra tudo que esse checkout fez.
+
+**A pegadinha:** o ID se perde no primeiro salto que descarta o cabeçalho, e mensagens em fila também precisam dele. Coloque-o nos cabeçalhos da mensagem, ou os logs do consumidor começam uma história nova.
+
+<TraceSim />
+
+| Sinal        | Responde                                 | Custo                            | Ferramentas comuns           |
+| ------------ | ---------------------------------------- | -------------------------------- | ---------------------------- |
+| **Métricas** | Está saudável? Quanto, quão rápido?      | Barato e fixo por série          | Prometheus, CloudWatch       |
+| **Logs**     | O que exatamente aconteceu neste evento? | Caro em volume; amostre e expire | Loki, Elasticsearch          |
+| **Traces**   | Onde esta requisição gastou o tempo?     | No meio; geralmente amostrado    | OpenTelemetry, Jaeger, Tempo |
 
 ## Na entrevista
 
-- Cite os quatro sinais que vai acompanhar e um ou dois alertas ligados ao SLO.
-- Diga como o ID viaja: criado na borda, em toda chamada e mensagem, em toda linha de log.
-- Cuidado com cardinalidade: métrica rotulada por usuário cria milhões de séries. Detalhe por usuário vai em log e trace.
-
-## Em Java
-
-```yaml title="application.yml"
-management:
-  tracing:
-    sampling:
-      probability: 0.1
-  metrics:
-    distribution:
-      percentiles-histogram:
-        http.server.requests: true
-```
-
-Com o Micrometer Tracing, o Spring Boot já inclui `traceId` e `spanId` nos logs. A propagação entre serviços usa o cabeçalho `traceparent`, do W3C.
-
-Publique histograma quando for agregar percentis entre instâncias: a média de p99 de cada instância não é o p99 do serviço.
-
-## Valores iniciais
-
-O Spring Boot amostra 10% das requisições por padrão. Comece pelos quatro sinais do livro de SRE do Google: **latência, tráfego, erros e saturação**.
-
-## Checklist
-
-- Do alerta, chego ao trace e dele aos logs?
-- O contexto atravessa fila, agendamento e thread assíncrona?
-- Os alertas levam a uma ação?
-- Algum log grava senha, token ou dado pessoal?
-
-## Na prática
-
-_A preencher: um caso que vivi, o que quebrou e o que mudei._
-
-## Fontes
-
-- [Spring Boot: tracing](https://docs.spring.io/spring-boot/reference/actuator/tracing.html) e [métricas](https://docs.spring.io/spring-boot/reference/actuator/metrics.html)
-- [W3C Trace Context](https://www.w3.org/TR/trace-context/)
-- [Google SRE: monitorando sistemas distribuídos](https://sre.google/sre-book/monitoring-distributed-systems/)
+- Diga quais golden signals você plotaria para o serviço principal (latência, tráfego, erros, saturação) e o um ou dois alertas ligados ao SLO dele.
+- Diga como o ID da requisição viaja: criado na borda, passado num cabeçalho em cada chamada e em cada mensagem na fila, escrito em toda linha de log.
+- Cuidado com a cardinalidade: uma métrica rotulada por ID de usuário cria milhões de séries. Detalhe por usuário vai em logs e traces.

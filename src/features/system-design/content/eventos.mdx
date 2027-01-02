@@ -1,88 +1,55 @@
-## Visão geral
+Em vez de se chamarem e esperarem, os serviços anunciam o que aconteceu e deixam quem se interessar reagir. Levando mais longe, a própria lista de eventos vira a fonte da verdade.
 
-Em vez de se chamarem e esperar, os serviços anunciam o que aconteceu e quem se interessar reage. Levado adiante, o próprio registro dos eventos vira a fonte da verdade.
+Num sistema orientado a requisições, o serviço de pedidos chama a cobrança, depois o envio, depois o e-mail, e falha se qualquer um deles estiver fora. Num orientado a eventos, ele publica `OrderPlaced` e segue em frente, e cada consumidor reage no próprio tempo. Os serviços deixam de precisar saber uns dos outros, ao preço de consistência eventual e de fluxos mais difíceis de acompanhar.
 
-Num sistema orientado a requisições, o serviço de pedidos chama cobrança, envio e e-mail, e falha se um deles estiver fora. Num orientado a eventos, publica `OrderPlaced` e segue. Os serviços deixam de precisar se conhecer, ao preço de consistência eventual e fluxos mais difíceis de acompanhar.
-
-## Conceitos
-
-- **Evento:** um fato já ocorrido, nomeado no passado (`PaymentFailed`) e imutável. Comando pede; evento relata.
-- **Event sourcing:** guardar toda mudança como evento num log só de inclusão. O estado atual é o resultado de reaplicá-los.
-- **Snapshot:** estado salvo após um evento, para reconstruir só a partir dali.
-- **CQRS:** um modelo recebe escritas e valida regras; modelos de leitura respondem consultas, cada um no formato da sua tela.
-- **View materializada:** resultado pré-calculado e mantido em dia, como saldo por conta.
-
-| Abordagem              | Fonte da verdade               | Bom em                                | Parte difícil                         |
-| ---------------------- | ------------------------------ | ------------------------------------- | ------------------------------------- |
-| Linhas (CRUD)          | A linha atual                  | Leituras e escritas simples           | Não há histórico                      |
-| Eventos como mensagens | O banco de cada serviço        | Baixo acoplamento                     | Consistência eventual; seguir o fluxo |
-| Event sourcing         | O log de eventos               | Histórico, auditoria, novas visões    | Replays, snapshots, versões antigas   |
-| CQRS                   | Modelo de escrita e de leitura | Leituras moldadas e escaladas à parte | Leitura atrasa em relação à escrita   |
+- **Evento:** um fato sobre algo que já aconteceu, nomeado no passado (`OrderPlaced`, `PaymentFailed`) e nunca alterado depois. Um comando pede algo; um evento relata.
+- **Arquitetura orientada a eventos:** serviços conversam publicando eventos em um log ou broker e reagindo aos eventos dos outros, em vez de se chamarem diretamente.
+- **Event sourcing:** guardar cada mudança como um evento em um log só de acréscimo e tratar esse log como a fonte da verdade. O estado atual é o que você obtém reprocessando os eventos.
+- **Snapshot:** o estado salvo depois de um certo evento, para que uma reconstrução reprocesse só os eventos posteriores em vez da história inteira.
+- **CQRS:** Command Query Responsibility Segregation: um modelo recebe as escritas (comandos) e verifica as regras; modelos de leitura separados respondem às consultas, cada um no formato da sua tela.
+- **Visão materializada:** um resultado pré-calculado mantido atualizado conforme os dados mudam, como o saldo por conta ou os pedidos por dia. No CQRS, os modelos de leitura são visões materializadas construídas a partir dos eventos.
 
 ## No quadro
 
-### Chamar e esperar, ou anunciar
+O fluxo de pedidos acima e a conta bancária do simulador abaixo, desenhados como você os faria numa entrevista: primeiro por que um evento em vez de uma chamada, depois o log como fonte da verdade.
 
-Fazer um pedido não deveria exigir cobrança, envio e e-mail no ar ao mesmo tempo.
+### 1. Chamar e esperar, ou anunciar
 
-<Drawing
-  id="events-1"
-  caption="Chamadas encadeadas contra publicação de evento"
-/>
+**Diga:** fazer um pedido não deveria exigir que cobrança, envio e e-mail estejam no ar no mesmo momento.
 
-1. Com requisições, pedidos chama um por vez e espera.
-2. Envio está fora: o pedido falha e o e-mail não sai.
-3. Com eventos, grava `OrderPlaced` no log e responde na hora.
-4. Cada consumidor lê no seu tempo; envio alcança quando voltar.
+<Drawing id="events-calls" caption="Chamar e esperar, ou anunciar" />
 
-**A pegadinha:** a entrega é pelo menos uma vez, então todo consumidor precisa ser idempotente, e a história de um pedido fica espalhada.
+1. Orientado a requisições: pedidos chama cobrança, depois envio, depois e-mail, e espera cada um.
+2. O envio está fora, então o pedido inteiro falha, e o e-mail nunca roda.
+3. Orientado a eventos: pedidos acrescenta `OrderPlaced` ao log e responde ao usuário na hora.
+4. Cobrança, envio e e-mail leem o log cada um no próprio tempo. O envio se atualiza a partir do último offset quando volta.
 
-### O log é a verdade
+**A pegadinha:** a entrega é at least once, então todo consumidor precisa ser idempotente, e a história de um pedido agora está espalhada por quatro serviços.
 
-Guarde o que aconteceu e calcule o presente reaplicando.
+### 2. O log é a verdade
 
-<Drawing id="events-2" caption="Conta bancária como lista de eventos" />
+**Diga:** guarde o que aconteceu e descubra o que vale agora reprocessando.
 
-1. Eventos: conta aberta, depósito de 100, saque de 30, depósito de 50.
-2. O saldo não é guardado: reaplicando, dá 120.
-3. Um novo depósito de 50 é validado e anexado; o log diz 170.
-4. Até o projetor rodar, a tela ainda mostra 120.
+<Drawing id="events-log" caption="O log é a verdade" />
 
-**A pegadinha:** o atraso do modelo de leitura é o preço do CQRS. Decida quais telas toleram um saldo de instantes atrás.
+1. Toda mudança é um evento acrescentado ao log: Aberta, Depositado 100, Sacado 30, Depositado 50.
+2. O saldo não está guardado em lugar nenhum: reprocesse os eventos desde o 0 e obtenha 120.
+3. Depositar 50 é verificado pelo lado de escrita e acrescentado. O log agora diz 170.
+4. Um projetor lê os eventos novos para o modelo de leitura que as telas consultam. Até ele rodar, elas ainda mostram 120.
+
+**A pegadinha:** o modelo de leitura fica 1 evento atrás até o projetor rodar. Esse atraso é o preço do CQRS, então decida quais telas podem mostrar um saldo de um instante atrás.
+
+<LedgerSim />
+
+| Abordagem                  | Fonte da verdade                        | Boa em                                                                   | Parte difícil                                                                 |
+| -------------------------- | --------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------- |
+| **Linhas simples (CRUD)**  | A linha atual                           | Leituras e escritas simples                                              | Sem histórico, a não ser que você o adicione                                  |
+| **Eventos como mensagens** | O banco de cada serviço                 | Baixo acoplamento, cada consumidor escala sozinho                        | Consistência eventual; seguir um fluxo entre serviços                         |
+| **Event sourcing**         | O log de eventos                        | Histórico completo, auditorias, novas visões a partir de eventos antigos | Reprocessamentos, snapshots e formatos antigos de evento legíveis para sempre |
+| **CQRS**                   | Um modelo de escrita mais os de leitura | Leituras moldadas por tela e escaladas à parte das escritas              | Modelos de leitura atrasam em relação às escritas                             |
 
 ## Na entrevista
 
-- Use eventos quando vários times reagem ao mesmo fato e nenhum deve atrasar os outros.
-- Diga o que acontece com consumidor fora: os eventos esperam e ele retoma do último offset.
-- Use event sourcing quando precisar do histórico em si (livros contábeis, auditoria) e assuma o custo.
-
-## Em Java
-
-```java title="PedidoService.java"
-@Transactional
-public void criar(Pedido pedido) {
-  pedidos.save(pedido);
-  outbox.save(OutboxEvent.de("pedido", pedido.getId(), "PedidoCriado", pedido));
-}
-```
-
-Um processo separado lê a tabela e publica. O Debezium faz isso a partir do log do banco. A publicação ainda pode repetir, então o consumidor continua precisando ser idempotente.
-
-Em uma **saga**, cada serviço faz sua transação local e há uma ação que compensa cada passo. Coreografia serve para fluxos curtos; um orquestrador ajuda quando há muitos passos.
-
-## Checklist
-
-- O evento descreve um fato no passado?
-- Como o esquema evolui?
-- Qual é a compensação de cada passo, e se ela falhar?
-- Alguém consegue responder em que ponto o processo está?
-
-## Na prática
-
-_A preencher: um caso que vivi, o que quebrou e o que mudei._
-
-## Fontes
-
-- [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html) e [saga](https://microservices.io/patterns/data/saga.html)
-- [Debezium: outbox event router](https://debezium.io/documentation/reference/stable/transformations/outbox-event-router.html)
-- [Fowler: CQRS](https://martinfowler.com/bliki/CQRS.html) e [event sourcing](https://martinfowler.com/eaaDev/EventSourcing.html)
+- Use eventos quando vários times reagem ao mesmo fato (um pedido feito) e nenhum deles deve atrasar os outros.
+- Diga o que acontece quando um consumidor está fora: os eventos esperam no log, e ele se atualiza a partir do último offset. Torne os consumidores idempotentes, porque a entrega é at least once.
+- Recorra a event sourcing quando você precisa da própria história (livros-razão, auditorias, carrinhos) e diga o custo: reprocessamentos, snapshots e esquemas de evento versionados.

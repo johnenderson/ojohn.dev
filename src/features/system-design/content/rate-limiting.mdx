@@ -1,84 +1,48 @@
-## Visão geral
+Um rate limiter limita quantas requisições um cliente pode fazer dentro de uma janela. Ele protege os serviços de abuso e de clientes bem-intencionados presos em laços de retry, e mantém os custos previsíveis.
 
-O rate limiter limita quantas requisições um cliente faz numa janela. Protege contra abuso e contra clientes bem-intencionados presos em retry, e mantém os custos previsíveis.
-
-## Algoritmos
-
-| Algoritmo                     | Como funciona                                                          | Ponto forte                   | Ponto fraco                     |
-| ----------------------------- | ---------------------------------------------------------------------- | ----------------------------- | ------------------------------- |
-| Token bucket                  | Fichas repostas a uma taxa até a capacidade; cada requisição gasta uma | Permite rajada, pouca memória | Dois parâmetros para ajustar    |
-| Leaky bucket                  | Requisições entram numa fila que escoa a taxa fixa                     | Saída suave                   | Rajadas esperam ou caem         |
-| Janela fixa                   | Contador por minuto, zerado na virada                                  | O mais simples                | Passa até 2× o limite na virada |
-| Log em janela deslizante      | Guarda o horário de cada requisição                                    | Exato                         | Memória cresce com o tráfego    |
-| Contador em janela deslizante | Mistura a janela atual e a anterior                                    | Preciso o bastante e barato   | Aproximado                      |
-
-## Onde roda
-
-No API gateway ou como middleware, com chave por usuário, chave de API ou IP. Os contadores ficam no Redis para todos os nós verem o mesmo número, e a verificação com o débito vai num script Lua, para dois nós não gastarem a última ficha. Recusas respondem `429` com `Retry-After`, e bons clientes recuam exponencialmente.
+<VideoPlayer name="ratelimit" />
 
 ## No quadro
 
-### Uma rajada no balde
+O simulador abaixo com as configurações iniciais, desenhado como você faria numa entrevista, depois onde o limitador roda quando há mais de um gateway.
 
-Cada requisição gasta uma ficha, e as fichas voltam a uma taxa fixa.
+### 1. Uma rajada atinge o balde
 
-<Drawing id="rate-1" caption="Token bucket recebendo uma rajada" />
+**Diga:** cada requisição gasta um token, e os tokens voltam pingando a uma taxa fixa.
 
-1. O balde guarda 5 fichas, repõe 1 por segundo e começa cheio.
-2. Chegam 10 de uma vez: 5 respondem 200.
-3. As outras 5 recebem 429 com `Retry-After: 1`.
-4. Dali em diante passa 1 por segundo.
+<Drawing id="tb-burst" caption="Uma rajada atinge o balde" />
 
-**A pegadinha:** balde grande deixa o cliente disparar após um minuto parado; pequeno pune rajadas normais, como uma tela que carrega 6 coisas.
+1. O balde comporta 5 tokens e recebe 1 token por segundo. Ele começa cheio.
+2. Chega uma rajada de 10. As 5 primeiras pegam um token cada e recebem 200.
+3. As outras 5 encontram o balde vazio e recebem 429, com Retry-After: 1 s, o tempo de um token voltar.
+4. Daí em diante o limitador deixa passar 1 requisição por segundo, a taxa de reposição.
 
-### Onde o limitador roda
+**A pegadinha:** são dois números para ajustar. Um balde grande deixa o cliente disparar forte depois de um minuto parado; um pequeno pune rajadas normais, como uma página que carrega 6 coisas de uma vez.
 
-Todos os gateways consultam o mesmo contador no Redis, em um passo atômico.
+### 2. Onde ele roda
 
-<Drawing id="rate-2" caption="Dois gateways e um contador no Redis" />
+**Diga:** todos os nós de gateway consultam o mesmo contador no Redis, em um único passo atômico.
 
-1. Duas requisições do usuário 42 caem em gateways diferentes e resta 1 ficha.
-2. Cada um verifica e debita num script Lua, então só um consegue.
-3. O outro responde 429 com `Retry-After`.
+<Drawing id="tb-where" caption="Onde o limitador roda" />
 
-**A pegadinha:** toda requisição passa a ir ao Redis, e se ele cair é preciso escolher: liberar ou recusar tudo. A maioria das APIs libera e alerta.
+1. Duas requisições do usuário 42 caem em dois nós de gateway no mesmo instante. O Redis tem 1 token para o usuário 42.
+2. Cada gateway consulta e pega o token em um script Lua, então só um deles consegue e responde 200.
+3. O outro responde 429 com um cabeçalho Retry-After, e um bom cliente recua: 1 s, 2 s, 4 s.
 
-## Em Java
+**A pegadinha:** agora toda requisição faz uma viagem até o Redis, e se o Redis cair você precisa escolher: deixar tudo passar ou rejeitar tudo. A maioria das APIs deixa o tráfego passar e dispara um alerta.
 
-```java title="LimiteFilter.java"
-Bucket bucket = Bucket.builder()
-    .addLimit(limite -> limite.capacity(20).refillGreedy(10, Duration.ofSeconds(1)))
-    .build();
+<TokenBucketSim />
 
-ConsumptionProbe tentativa = bucket.tryConsumeAndReturnRemaining(1);
-if (!tentativa.isConsumed()) {
-  long espera = TimeUnit.NANOSECONDS.toSeconds(tentativa.getNanosToWaitForRefill()) + 1;
-  response.setStatus(429);
-  response.setHeader("Retry-After", Long.toString(espera));
-  return;
-}
-```
+| Algoritmo                         | Como funciona                                                            | Ponto forte                     | Ponto fraco                                |
+| --------------------------------- | ------------------------------------------------------------------------ | ------------------------------- | ------------------------------------------ |
+| **Token bucket**                  | Tokens são repostos à taxa r até a capacidade b; cada requisição pega um | Permite rajadas, memória mínima | Dois parâmetros para ajustar               |
+| **Leaky bucket**                  | Requisições entram numa fila e escoam a uma taxa fixa                    | Saída suave e constante         | Rajadas esperam ou são descartadas         |
+| **Janela fixa**                   | Contador por minuto, zerado na virada                                    | O mais simples de construir     | 2× o limite pode passar em torno da virada |
+| **Log de janela deslizante**      | Guarda o horário de cada requisição e conta os últimos 60 s              | Exato                           | A memória cresce com o tráfego             |
+| **Contador de janela deslizante** | Combina as contagens da janela atual e da anterior pela sobreposição     | Preciso o bastante, barato      | Aproximado                                 |
 
-Esse bucket é local, um por instância. Para limite global, use o Bucket4j distribuído ou o limitador do gateway; o `RequestRateLimiter` do Spring Cloud Gateway usa Redis com `replenishRate` e `burstCapacity`.
+## Onde ele roda
 
-## Valores iniciais
+Coloque o limitador no API gateway ou como middleware, com a chave sendo o ID do usuário, a API key ou o IP. Os contadores ficam no Redis para que todos os nós do gateway vejam os mesmos números; envolva a consulta e o decremento em um script Lua (ou use `INCR` com `EXPIRE`) para que dois nós não gastem o último token ao mesmo tempo. Chamadas rejeitadas recebem `429 Too Many Requests` com um cabeçalho `Retry-After`, e clientes bem-comportados recuam exponencialmente.
 
-Parta do que o serviço aguenta medido em teste de carga, não de um número redondo. A rajada cobre o comportamento legítimo, como uma tela que dispara várias chamadas.
-
-## Checklist
-
-- O limite é por usuário, chave de API ou IP?
-- A resposta é 429 com `Retry-After`?
-- Consigo ver quem está sendo limitado?
-- O que acontece se o Redis cair?
-
-## Na prática
-
-_A preencher: um caso que vivi, o que quebrou e o que mudei._
-
-## Fontes
-
-- [Bucket4j](https://bucket4j.com/)
-- [Spring Cloud Gateway: RequestRateLimiter](https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux/gatewayfilter-factories/requestratelimiter-factory.html)
-- [Redis: INCR e o padrão de limitador](https://redis.io/docs/latest/commands/incr/)
-- [RFC 6585: status 429](https://www.rfc-editor.org/rfc/rfc6585.html)
+Para ver quatro desses algoritmos decidindo sobre o mesmo tráfego, lado a lado, abra o [Rate Limiter guide](https://armantik.com/lab/rate-limiter.html) (em inglês).

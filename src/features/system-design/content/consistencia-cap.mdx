@@ -1,87 +1,52 @@
-## Visão geral
+Quando uma partição de rede divide um sistema replicado, cada lado precisa escolher: recusar requisições que não consegue responder corretamente (consistência) ou responder com o que tem (disponibilidade). Partições acontecem em toda rede real, então a pergunta prática é de qual das duas você abre mão enquanto a partição dura.
 
-Quando uma partição de rede divide um sistema replicado, cada lado escolhe: recusar o que não consegue responder corretamente (consistência) ou responder com o que tem (disponibilidade). Partições acontecem em toda rede real; a questão é de qual abrir mão enquanto duram.
+<VideoPlayer name="cap" />
 
-## Quando escolher consistência
+## Escolha consistência (CP) quando
 
-Resposta errada é pior que nenhuma: saldo, reserva de estoque, eleição de líder, nome de usuário único. Exemplos: ZooKeeper, etcd, Spanner, um banco relacional com primário único.
+Uma resposta errada é pior que nenhuma resposta: saldo de conta, reserva de estoque, eleição de líder, nomes de usuário únicos. Exemplos: ZooKeeper, etcd, Spanner, um banco relacional com um único primário.
 
-## Quando escolher disponibilidade
+## Escolha disponibilidade (AP) quando
 
-Resposta um pouco antiga serve e ficar fora não: carrinho, curtidas, feed, DNS. Exemplos: Cassandra e DynamoDB nos modos padrão.
+Uma resposta um pouco antiga serve e ficar fora do ar não serve: carrinho de compras, contagem de curtidas, feeds, DNS. Exemplos: Cassandra e DynamoDB nos modos padrão.
 
-O **PACELC** acrescenta o dia a dia: mesmo sem partição, esperar as réplicas confirmarem custa latência. É aí que quase todo o ajuste acontece.
-
-## Modelos de consistência
-
-| Modelo               | Garantia                                           | Exemplo                                                     |
-| -------------------- | -------------------------------------------------- | ----------------------------------------------------------- |
-| Forte (linearizável) | Toda leitura vê a última escrita concluída         | Pagamentos, locks, contadores que não podem ficar negativos |
-| Ler o que escreveu   | Você vê sempre suas mudanças; outros podem atrasar | Editar perfil, comentar                                     |
-| Leituras monotônicas | O tempo nunca anda para trás entre leituras        | Fixar o usuário numa réplica                                |
-| Eventual             | Réplicas convergem se as escritas pararem          | Curtidas, visualizações, DNS                                |
+O **PACELC** acrescenta o caso do dia a dia: mesmo sem partição, esperar as réplicas confirmarem (consistência) custa latência. A maior parte do ajuste acontece aqui, não durante as raras partições.
 
 ## No quadro
 
-Duas réplicas com x = 1 e o cabo entre elas cortado.
+O simulador abaixo, desenhado como você faria numa entrevista: duas réplicas com x = 1, o cabo entre elas cortado, e então o Cliente A escreve e o Cliente B lê, uma vez em cada modo.
 
-### CP: recusar
+### 1. CP: recusar
 
-Na partição, um sistema CP prefere dizer não a deixar as réplicas divergirem.
+**Diga:** durante uma partição, um sistema CP diz não em vez de deixar as réplicas discordarem.
 
-<Drawing id="cap-1" caption="CP durante a partição" />
+<Drawing id="cap-cp" caption="CP: recusar" />
 
-1. O cliente A grava x + 1. O Nó 1 não consegue copiar e recusa.
-2. O cliente B lê x. O Nó 2 não pode garantir o valor mais novo e devolve erro.
+1. Os dois nós têm x = 1. O cabo entre eles é cortado.
+2. O Cliente A escreve x + 1. O Nó 1 não consegue copiar para o Nó 2, então rejeita a escrita.
+3. O Cliente B lê x. O Nó 2 não consegue confirmar que tem o último valor, então devolve um erro.
 
-**A pegadinha:** tudo que precisa dos dois lados falha até a rede voltar. Sistemas CP reais mantêm o lado com a maioria, por isso use número ímpar de réplicas.
+**A pegadinha:** toda requisição que precisa dos dois lados falha até a rede voltar. Sistemas CP reais mantêm funcionando o lado que tem a maioria das réplicas, então dê a eles um número ímpar de réplicas.
 
-### AP: responder mesmo assim
+### 2. AP: responder mesmo assim
 
-Na partição, um sistema AP responde com o que tem e arruma depois.
+**Diga:** durante uma partição, um sistema AP responde com o que tem e arruma depois.
 
-<Drawing id="cap-2" caption="AP durante a partição" />
+<Drawing id="cap-ap" caption="AP: responder mesmo assim" />
 
-1. O Nó 1 aceita a escrita sozinho: tem x = 2, o Nó 2 continua com 1.
-2. O cliente B recebe 1: uma resposta, porém velha.
-3. A rede volta e o Nó 2 sincroniza para 2.
+1. O Cliente A escreve x + 1. O Nó 1 aceita sozinho: o Nó 1 tem x = 2, o Nó 2 ainda tem x = 1.
+2. O Cliente B lê x no Nó 2 e recebe 1: uma resposta, mas velha.
+3. A rede volta e o Nó 2 sincroniza para x = 2.
 
-**A pegadinha:** se houve escrita nos dois lados, há duas versões para juntar. "Última escrita vence" descarta uma sem avisar; por isso carrinhos unem itens e contadores somam mudanças.
+**A pegadinha:** se clientes escreveram nos dois lados durante o corte, a volta tem duas versões para juntar. Last write wins descarta uma sem avisar, por isso carrinhos unem os itens e contadores somam as mudanças.
 
-## Em Java
+<CapSim />
 
-```java title="Conta.java"
-@Entity
-class Conta {
-  @Id Long id;
-  @Version long versao; // escrita concorrente falha em vez de sobrescrever
-  BigDecimal saldo;
-}
-```
+## Modelos de consistência, do mais forte ao mais fraco
 
-```sql
--- a condição vai no próprio UPDATE
-UPDATE estoque SET quantidade = quantidade - 1
-WHERE produto_id = 7 AND quantidade > 0;
-```
-
-## Valores iniciais
-
-O isolamento padrão do PostgreSQL é `READ COMMITTED`. Em `SERIALIZABLE`, a transação pode ser abortada (SQLSTATE `40001`) e a aplicação precisa repetir.
-
-## Checklist
-
-- Esta leitura pode vir de réplica?
-- O que o usuário vê logo depois de salvar?
-- Há leitura seguida de escrita sem proteção?
-- A repetição após conflito está implementada?
-
-## Na prática
-
-_A preencher: um caso que vivi, o que quebrou e o que mudei._
-
-## Fontes
-
-- [Kleppmann: pare de chamar bancos de CP ou AP](https://martin.kleppmann.com/2015/05/11/please-stop-calling-databases-cp-or-ap.html)
-- [Jepsen: modelos de consistência](https://jepsen.io/consistency)
-- [PostgreSQL: isolamento de transações](https://www.postgresql.org/docs/current/transaction-iso.html)
+| Modelo                       | Garantia                                                  | Exemplo de uso                                              |
+| ---------------------------- | --------------------------------------------------------- | ----------------------------------------------------------- |
+| **Forte (linearizável)**     | Toda leitura vê a última escrita concluída                | Pagamentos, locks, contadores que não podem ficar negativos |
+| **Ler as próprias escritas** | Você sempre vê as suas atualizações; outros podem atrasar | Editar o perfil, publicar um comentário                     |
+| **Leituras monotônicas**     | Você nunca vê o tempo voltar entre leituras               | Fixar um usuário em uma réplica                             |
+| **Eventual**                 | As réplicas convergem se as escritas pararem              | Contagem de curtidas, de visualizações, DNS                 |

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Cache stampede. Quando uma chave quente expira, toda requisição que chega naquele momento dá miss, e todas consultam o banco de uma vez, o que o deixa lento para todos. A correção: uma requisição pega um lock e recarrega a chave, enquanto as outras esperam um momento ou recebem a cópia antiga, então há uma consulta em vez de uma por requisição. Um jitter aleatório nos TTLs impede que as chaves quentes expirem juntas.">
+<text class="tm" font-size="14" text-anchor="start" x="16" y="22">uma chave quente expira</text>
+<circle class="dk" cx="29.3" cy="44.2" r="4" />
+<circle class="dk" cx="30.6" cy="55.6" r="4" />
+<circle class="dk" cx="29.5" cy="67.9" r="4" />
+<circle class="dk" cx="29.9" cy="79.6" r="4" />
+<circle class="dk" cx="30.5" cy="92.7" r="4" />
+<circle class="dk" cx="29.5" cy="103.3" r="4" />
+<circle class="dk" cx="29.7" cy="116.1" r="4" />
+<path class="sr" stroke-width="2.4" d="M58 50 C78.7 49.8, 98.1 53.5, 140.1 51.1 M60.1 52.4 C90.1 53.1, 120.7 53.4, 140 51.1 M140.9 50 C140.9 64, 140.2 71.5, 139.4 93.4 M141.1 52 C140.9 68, 139 82.3, 140.5 92.6 M140 90.6 C119.3 93.9, 96.4 90.8, 60.3 93.8 M140.7 91.1 C124.3 90.8, 107.4 91.2, 60.6 91.1 M58 90.2 C60.1 80.6, 60.4 67.3, 60.6 51.9 M60.4 92.4 C59.4 80.9, 61.5 69.3, 59.7 51.1" />
+<text class="tr" font-size="15" text-anchor="middle" x="100" y="77.3">cache</text>
+<path class="sr" stroke-width="2.4" d="M126.7 48L138 60.5M138.7 48L126 59.5" />
+<path class="sk" stroke-width="2.2" d="M431.4 39.3 C439.6 39.7, 449.3 42.7, 454.6 44.2 C459.9 45.7, 463.6 47, 463.2 48.5 C462.9 50, 457.9 52.1, 452.5 53.2 C447.1 54.3, 439 54.7, 431 55.1 C423 55.4, 412.7 55.6, 404.6 55.3 C396.5 55, 387.2 54.4, 382.3 53.2 C377.3 51.9, 374.7 49.3, 374.8 47.8 C375 46.2, 378.3 45.2, 383.3 43.8 C388.3 42.4, 395.5 39.9, 404.8 39.5 C414.1 39, 432.6 40.9, 439.4 41.2 C446.2 41.5, 446 41.3, 445.6 41.2 M406 40.6 C414 40.5, 425.2 41.1, 433.1 41.8 C441 42.6, 448.7 44.1, 453.5 45.1 C458.3 46.1, 462.1 46.5, 462 48 C461.8 49.5, 458 53.1, 452.9 54.3 C447.8 55.4, 439.5 54.6, 431.3 54.9 C423 55.2, 412 56.3, 403.6 56.1 C395.2 56, 385.8 55.3, 380.8 53.9 C375.8 52.6, 373.4 49.4, 373.6 47.8 C373.9 46.2, 377.2 45.6, 382.4 44.4 C387.6 43.2, 400.8 41.3, 404.9 40.6 C409 40, 406.8 40.2, 406.9 40.5" />
+<path class="sk" stroke-width="2.2" d="M371.9 48.1 C372 58.9, 372.6 66.2, 370.3 92 M372.8 49 C372.5 57.9, 372.4 66.5, 372.9 92.7 M372 92 C402.1 102.6, 431.9 101.5, 464 90.6 M371.7 91.6 C402.1 103.1, 434.2 101.7, 462.8 89.8 M466.2 91.4 C463.8 79.2, 462.1 69.8, 464.2 49.1 M464.5 90.9 C465 83, 464.9 74.7, 464.4 47.3" />
+<text class="tk" font-size="13" text-anchor="middle" x="418" y="80.5">banco</text>
+<path class="sr" stroke-width="1.4" d="M140.8 57.1 C194.7 56.3, 246.4 53.6, 367.7 50.5 M141.2 58.2 C196.5 56.9, 250.1 56, 367.3 52.4" />
+<path class="sr" stroke-width="1.4" d="M143.5 60.2 C192.6 62, 244 61.1, 368.8 59.7 M141.5 61.5 C200.7 62.7, 260.8 61.9, 367.7 59.2" />
+<path class="sr" stroke-width="1.4" d="M142.4 67 C194.2 63.1, 245.3 63.9, 366.2 65.2 M141.8 66.7 C205 64, 269.6 63.4, 368.1 65.9" />
+<path class="sr" stroke-width="1.4" d="M141.3 70 C192 72.6, 243 71.4, 367.3 74.5 M142.2 70 C211.2 70, 278.4 71.7, 368.5 72.7" />
+<path class="sr" stroke-width="1.4" d="M140.3 73 C193.5 73.7, 244.2 74.2, 368.5 79.9 M142.5 73.3 C215.5 76.2, 289 78.4, 368.9 79.5" />
+<path class="sr" stroke-width="1.4" d="M143 79.8 C195.1 79.5, 245.6 81.7, 369.6 85.4 M142.8 78.5 C219.8 82.6, 297.8 87.3, 367.4 86.2" />
+<path class="sr" stroke-width="1.4" d="M141.9 82.8 C192.9 85.2, 243.2 89.2, 367 94.7 M141.3 81.8 C226.1 86.2, 308.6 89.8, 367.8 94.9" />
+<text class="tr" font-size="12" text-anchor="middle" x="256" y="38">toda requisição dá miss: todas consultam</text>
+<text class="tr" font-size="13" text-anchor="middle" font-weight="700" x="256" y="122">o banco fica lento para todos</text>
+<path class="sm" stroke-width="1.2" d="M13 143.9 C117.6 140.8, 219.2 143.1, 466.1 145.3 M13.7 143.3 C190.1 145.7, 365.2 145.4, 466.2 146.5" />
+<circle class="dk" cx="30.2" cy="163.6" r="4" />
+<circle class="dk" cx="29.5" cy="176.3" r="4" />
+<circle class="dk" cx="30.2" cy="187.9" r="4" />
+<circle class="dk" cx="30.1" cy="199.4" r="4" />
+<circle class="dk" cx="29.3" cy="212" r="4" />
+<circle class="dk" cx="29.6" cy="223.6" r="4" />
+<circle class="dk" cx="30.2" cy="236" r="4" />
+<path class="sk" stroke-width="2.4" d="M61.7 170.7 C77.1 173.7, 97.9 173.1, 141.5 173.7 M59.9 172.3 C76.7 173.3, 94.3 173.3, 140.7 172.5 M139.7 173 C138.8 183.2, 142 190.8, 140.8 213.9 M139.2 172.2 C140.7 185.6, 140.2 197.7, 140 211.3 M141.7 210.2 C118.6 213.6, 100.3 212.8, 58.3 211.1 M139.2 212.7 C113.5 210.9, 85.5 210.3, 59.8 212.7 M60.3 213.4 C60.5 199.3, 61.7 190.8, 61.2 172.7 M59.8 212.3 C59.1 200.6, 60.6 188.2, 59.6 170.9" />
+<text class="tk" font-size="15" text-anchor="middle" x="100" y="197.3">cache</text>
+<path class="sk" stroke-width="2.2" d="M438 163.5 C445.3 164.1, 453 165, 456.8 166.4 C460.6 167.9, 462 170.7, 460.8 172.3 C459.6 173.9, 455.8 175.2, 449.6 176 C443.4 176.8, 432.4 177, 423.8 177.1 C415.2 177.2, 405.4 177.4, 397.8 176.7 C390.2 175.9, 382 173.9, 378.2 172.5 C374.3 171.1, 373.1 169.7, 374.7 168.4 C376.3 167, 382 165.3, 388.1 164.3 C394.2 163.4, 401.3 162.8, 411.3 162.7 C421.4 162.7, 441.3 163.7, 448.5 164.1 C455.7 164.4, 455.3 164.9, 454.6 164.9 M395.9 163.8 C402.7 163.1, 412.7 162.6, 421.3 162.7 C429.9 162.8, 440.9 163.3, 447.4 164.4 C453.8 165.5, 458.1 167.8, 459.9 169.4 C461.7 171, 461.3 172.9, 458.3 174.2 C455.2 175.5, 448.9 177, 441.6 177.3 C434.3 177.7, 423.4 176.4, 414.6 176.3 C405.7 176.3, 394.7 178, 388.4 177 C382 176, 378.1 172.1, 376.4 170.4 C374.6 168.8, 374.8 168.2, 377.9 167.2 C381 166.1, 392.3 164.8, 395 164 C397.7 163.2, 394.1 162.2, 394.3 162.4" />
+<path class="sk" stroke-width="2.2" d="M371.2 170.8 C370.3 179.6, 372.4 191.4, 371.7 212.1 M372.7 170.9 C372.6 181.4, 372.6 191.2, 371.4 213.9 M372 214 C401.1 223.4, 434.9 225.8, 463.9 212.4 M371.2 215.4 C402.6 223.9, 435.4 224.9, 462.7 213.4 M465.2 215.4 C462.2 203.2, 463.9 188.8, 463.9 170.8 M464.4 214.8 C462.9 200.5, 462.6 189, 464.8 169.5" />
+<text class="tk" font-size="13" text-anchor="middle" x="418" y="202.6">banco</text>
+<path class="sg" stroke-width="2.2" d="M140.3 185.7 C193.4 186.3, 246.3 188.9, 368.9 186.6 M142.9 186.1 C204.2 186.9, 265.8 187.1, 367.9 185.7" />
+<path class="sg" stroke-width="2.2" d="M368.6 185.3 C367 188.2, 363.6 189.3, 358.2 190.3 M367.6 185.6 C365.2 187.2, 363.3 188.5, 359.4 190.5" />
+<path class="sg" stroke-width="2.2" d="M367.9 186.9 C365.6 185.5, 364.3 182.8, 358.9 182 M367.8 186.3 C364.7 184.3, 362.4 183.5, 359.6 180.8" />
+<text class="tg" font-size="12" text-anchor="middle" x="256" y="178">uma requisição pega o lock e recarrega</text>
+<text class="tb" font-size="12" text-anchor="middle" x="256" y="210">o resto espera ou lê a antiga</text>
+<text class="tg" font-size="15" text-anchor="middle" font-weight="700" x="240" y="248">uma consulta em vez de uma por requisição</text>
+<text class="tk" font-size="13" text-anchor="middle" x="240" y="276">jitter nos TTLs: chaves quentes não expiram juntas</text>
+</svg>

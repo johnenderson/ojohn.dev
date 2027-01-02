@@ -1,83 +1,46 @@
-## Visão geral
+Uma fila fica entre um produtor e um consumidor para que nenhum dos dois espere pelo outro. Ela absorve picos, deixa cada lado escalar por conta própria e mantém o trabalho seguro quando um consumidor cai.
 
-A fila fica entre produtor e consumidor para que nenhum espere o outro. Absorve rajadas, deixa cada lado escalar sozinho e preserva o trabalho quando um consumidor cai.
+<VideoPlayer name="queues" />
 
 ## Dois formatos
 
-- **Fila de mensagens** (RabbitMQ, SQS): cada mensagem vai a um consumidor e é apagada após a confirmação. Boa para tarefas.
-- **Log ou stream** (Kafka, Kinesis, Pulsar): mensagens ficam por dias em partições ordenadas. Vários grupos leem no próprio offset e podem reler. Bom para eventos que vários sistemas precisam.
+**Fila de mensagens** (RabbitMQ, SQS): cada mensagem vai para um consumidor e é apagada depois de confirmada. Boa para tarefas.
+
+**Log ou stream** (Kafka, Kinesis, Pulsar): as mensagens são mantidas por dias em partições ordenadas. Vários grupos de consumidores leem cada um no próprio offset e podem reprocessar o histórico. Bom para eventos de que vários sistemas precisam.
 
 ## Garantias de entrega
 
-"No máximo uma vez" pode perder mensagens. "Pelo menos uma vez" pode duplicar e é o padrão. "Exatamente uma vez", na prática, é entrega pelo menos uma vez com consumidor idempotente que ignora IDs já processados.
+**At most once** pode perder mensagens. **At least once** pode entregar duplicatas e é o padrão usual. **Exactly once**, na prática, significa entrega at least once mais um consumidor idempotente que ignora os IDs de mensagem já processados.
 
-A ordem só vale dentro de uma partição, então particione pela chave cuja ordem importa, como `order_id`. Depois de N falhas, mande a mensagem para a fila de descarte em vez de travar a partição.
+A ordem só vale dentro de uma partição, então particione pela chave cuja ordem importa, como `order_id`. Depois de N tentativas que falharam, estacione a mensagem em uma dead letter queue em vez de travar a partição.
 
 ## No quadro
 
-### A fila absorve um pico
+O simulador abaixo com as configurações iniciais, desenhado como você faria numa entrevista, depois como um stream mantém a ordem e o que fazer com uma mensagem que continua falhando.
 
-A fila segura o que os consumidores ainda não conseguem, e o pico vira espera em vez de erro.
+### 1. Uma fila absorve um pico
 
-<Drawing id="queues-1" caption="Pico de três vezes absorvido pela fila" />
+**Diga:** a fila guarda o que os consumidores ainda não conseguem pegar, então um pico vira espera, não erro.
 
-1. Chegam 400 mensagens por segundo e seis consumidores fazem 100 cada: 600 no total.
-2. De 20 s a 35 s a chegada triplica para 1.200. A fila cresce 600 por segundo e chega a 9.000.
-3. Quem chega no auge espera 9.000 ÷ 600 = 15 s.
-4. A sobra de 200 por segundo escoa a fila, vazia aos 79 s.
+<Drawing id="queue-spike" caption="Uma fila absorve um pico" />
 
-**A pegadinha:** a fila só compra tempo. Se a chegada ficar acima de 600, ela cresce para sempre; acompanhe a profundidade e some consumidores antes.
+1. Chegam 400 mensagens por segundo. Seis consumidores pegam 100 por segundo cada: 600 ao todo.
+2. De 20 s a 35 s as chegadas triplicam para 1.200 por segundo. O backlog cresce 600 por segundo e chega a 9.000.
+3. Uma mensagem que chega no pico espera 9.000 ÷ 600 = 15 s.
+4. Depois do pico, a sobra de 200 por segundo esvazia o backlog, que zera aos 79 s.
 
-### Ordem por chave e descarte
+**A pegadinha:** uma fila só compra tempo. Se as chegadas ficarem acima de 600 por segundo, o backlog cresce para sempre, então vigie a profundidade da fila e adicione consumidores antes que a espera fique longa demais.
 
-Particione pela chave cuja ordem importa e separe a mensagem que insiste em falhar.
+### 2. Ordem por chave e dead letters
 
-<Drawing id="queues-2" caption="Partições por chave e fila de descarte" />
+**Diga:** particione pela chave cuja ordem importa e estacione a mensagem que continua falhando.
 
-1. Com `order_id` como chave, todo evento do pedido 17 vai para a partição P1.
-2. Em P1, o consumidor lê criado, pago e enviado nessa ordem. Entre partições não há ordem.
-3. A mensagem que falha 3 vezes vai para o descarte e o resto segue.
+<Drawing id="queue-order" caption="Ordem por chave e dead letters" />
 
-**A pegadinha:** a entrega é pelo menos uma vez, então "pago" pode chegar duas vezes. Guarde os IDs processados, e alguém precisa olhar o descarte.
+1. O produtor usa `order_id` como chave, então todo evento do pedido 17 vai para a mesma partição, P1.
+2. Dentro de P1, o consumidor lê criado, pago e enviado nessa ordem. Entre partições não há ordem.
+3. Uma mensagem que falha 3 vezes vai para uma dead letter queue, para o resto de P1 continuar andando.
 
-## Em Java
+**A pegadinha:** a entrega é at least once, então o consumidor pode ver o pago duas vezes. Guarde os IDs das mensagens processadas e pule as repetidas, e alguém precisa vigiar a dead letter queue.
 
-```java title="KafkaConfig.java"
-@Bean
-DefaultErrorHandler errorHandler(KafkaTemplate<Object, Object> template) {
-  var recoverer = new DeadLetterPublishingRecoverer(template);
-  return new DefaultErrorHandler(recoverer, new FixedBackOff(1000L, 2L));
-}
-```
-
-Isso dá 3 tentativas, com 1 s entre elas, e depois manda para o tópico `-dlt`. Por padrão a mensagem vai para a mesma partição, então o tópico de descarte precisa ter pelo menos o mesmo número de partições.
-
-```sql
--- consumidor idempotente: grave na mesma transação do efeito
-INSERT INTO mensagem_processada (id) VALUES (?) ON CONFLICT DO NOTHING;
--- se nenhuma linha entrou, a mensagem é repetida: não faça nada
-```
-
-## Valores iniciais
-
-Sem configuração, o Spring Kafka tenta 10 vezes sem espera e só registra o erro. Defina o tratamento antes de ir para produção.
-
-No produtor, `acks=all` e idempotência são o padrão nas versões atuais. No consumidor, `enable.auto.commit` é `true` por padrão no cliente puro; no Spring Kafka, entenda o `AckMode` em uso.
-
-## Checklist
-
-- Processar a mesma mensagem duas vezes é seguro?
-- Qual é a chave de partição, e há chave muito mais quente que as outras?
-- Quem olha o tópico de descarte, e como reprocessar?
-- Há alerta de lag?
-- Gravar no banco e publicar usam outbox?
-
-## Na prática
-
-_A preencher: um caso que vivi, o que quebrou e o que mudei._
-
-## Fontes
-
-- [Spring Kafka: tratamento de erros](https://docs.spring.io/spring-kafka/reference/kafka/annotation-error-handling.html)
-- [Kafka: configurações do produtor](https://kafka.apache.org/41/configuration/producer-configs/) e [do consumidor](https://kafka.apache.org/41/configuration/consumer-configs/)
-- [Transactional outbox](https://microservices.io/patterns/data/transactional-outbox.html)
+<QueueSim />

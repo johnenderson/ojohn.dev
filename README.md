@@ -30,3 +30,5 @@ in [DEVELOPMENT.md](./DEVELOPMENT.md).
 
 - Source code: [MIT](./LICENSE)
 - Images, text, and assets: [BY-NC-SA 4.0](./LICENSE-content)
+- Exception: the system design study pages are adapted from a CC BY 4.0 work
+  and keep that license. See [NOTICE](./src/features/system-design/NOTICE.md)

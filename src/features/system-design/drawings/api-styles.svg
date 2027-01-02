@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" role="img" aria-label="Uma tela, três estilos. Com REST o app faz 3 idas e voltas: GET /users/42, GET /users/42/orders e GET /recs?user=42. Com GraphQL envia 1 consulta com só os campos de que precisa. Entre serviços, pedidos chama pagamentos com gRPC: Protobuf sobre HTTP/2, tipado, rápido e com streaming.">
+<text class="tb" font-size="15" text-anchor="start" font-weight="700" x="16" y="24">REST</text>
+<path class="sk" stroke-width="2.4" d="M15.9 35.3 C28.6 34.5, 43.6 34, 73.9 35.1 M15.3 33.4 C30.2 33.6, 44.4 33.6, 75.3 33.8 M77.8 33.1 C75.5 52.9, 75.9 70.9, 75.3 79.6 M76.6 34.1 C76.7 48.2, 75.6 61.9, 76.6 77.2 M75.2 76 C59.9 76.2, 38.9 78.4, 14.5 76.1 M76.9 78.5 C52.6 77.8, 30.1 76.6, 16.1 77 M16.7 77.9 C15.6 68.2, 15.3 57.8, 18.1 34.1 M16.2 77.4 C15.4 67.8, 15.8 59.7, 16.8 33.1" />
+<text class="tk" font-size="14" text-anchor="middle" x="46" y="60.9">app</text>
+<path class="sb" stroke-width="1.4" d="M76.7 56.2 C95 51.2, 112.4 46.8, 149.2 33.3 M77.7 56.8 C96 50.4, 114.1 46.4, 149.8 33.5" />
+<path class="sb" stroke-width="1.4" d="M150.9 33.5 C147.4 35.2, 146.1 37.8, 143.3 42.1 M150 34 C147.7 35.6, 146.7 38.1, 143.1 40.8" />
+<path class="sb" stroke-width="1.4" d="M150.3 32.9 C147.8 32.7, 145.7 33.8, 141.1 32.1 M150.2 33.6 C147.5 33, 144.3 32.5, 140.6 31.5" />
+<text class="tb" font-size="12" text-anchor="start" x="156" y="38">GET /users/42</text>
+<path class="sb" stroke-width="1.4" d="M77.3 57.1 C96.4 58.2, 113 58.2, 148.8 54.4 M78.9 56.5 C100.8 57.2, 122.4 56.9, 149 56.9" />
+<path class="sb" stroke-width="1.4" d="M149 56 C147.6 57.6, 145.6 59.3, 141.3 61.3 M149.5 55.9 C146.8 57.9, 144.2 59.1, 141 61.1" />
+<path class="sb" stroke-width="1.4" d="M150.6 55.4 C148.6 54.8, 146.4 52.7, 141.9 50.8 M149.7 55.5 C147.4 54.7, 143.3 52.2, 141.2 51.4" />
+<text class="tb" font-size="12" text-anchor="start" x="156" y="60">GET /users/42/orders</text>
+<path class="sb" stroke-width="1.4" d="M77.9 58.1 C93.1 60.8, 109 65.1, 148.3 79.9 M77.8 56.3 C105.8 64.7, 133 73.1, 150.4 78.1" />
+<path class="sb" stroke-width="1.4" d="M149.3 78.5 C148 77.5, 145.3 78.2, 140 80.1 M150.1 77.7 C148 78.4, 145.8 78.5, 140.6 79.9" />
+<path class="sb" stroke-width="1.4" d="M150.9 77.9 C147.3 77.1, 147.3 74.1, 143.5 70 M150.3 78.4 C148.1 76.5, 147.2 75.4, 142.6 70.6" />
+<text class="tb" font-size="12" text-anchor="start" x="156" y="82">GET /recs?user=42</text>
+<text class="tb" font-size="13" text-anchor="middle" font-weight="700" x="398" y="62">3 idas e voltas</text>
+<text class="tg" font-size="15" text-anchor="start" font-weight="700" x="16" y="118">GraphQL</text>
+<path class="sk" stroke-width="2.4" d="M16.5 126.7 C29.5 128.1, 41.8 126.6, 73.9 129 M17 128.1 C31.4 127.6, 44.8 127.9, 75.6 127.3 M77.1 129.9 C74 146.1, 77.6 162.3, 77.4 172.8 M75.4 128.1 C75.5 145.2, 76.9 163.5, 76.6 172.9 M78 172.1 C60.6 172.4, 43.2 173, 17.1 170.1 M75.3 170.9 C56.3 173.3, 34.9 171.4, 15.4 171.4 M17.6 173.2 C15.6 160, 13.8 143.3, 15.8 128 M16.4 171.4 C15.5 161.8, 17.1 149.3, 15 127" />
+<text class="tk" font-size="14" text-anchor="middle" x="46" y="154.9">app</text>
+<path class="sg" stroke-width="1.8" d="M77.3 152 C96.1 149.8, 110.9 149.5, 149.2 149.2 M77.2 149.3 C97.2 149.8, 116.9 149.5, 150 149" />
+<path class="sg" stroke-width="1.8" d="M149 150.4 C147.6 150.4, 146.8 151.9, 141.5 155.7 M149.8 150.3 C147.3 151, 144.8 153, 141.5 155.3" />
+<path class="sg" stroke-width="1.8" d="M150.6 149.8 C148.4 147.9, 145.3 147.8, 142.2 145.2 M150 149.9 C146.7 148.2, 145 147, 141.7 145.5" />
+<path class="sg" stroke-width="2.4" d="M153.9 122.5 C197.3 126.5, 244.1 125.4, 348.8 122.3 M154.3 123 C219 122.8, 282.9 122.8, 349.2 124.4 M349.1 122.6 C348.6 135.4, 350.8 148.9, 348.7 179.4 M350.7 125 C350.2 138.9, 349.5 153.9, 350.2 178.2 M347.9 177.1 C287.2 175.9, 223.5 174.1, 154.4 178.7 M349.6 178.5 C302.2 180, 252.6 179, 153.1 177.6 M152.4 178 C155.3 163.5, 154.8 149.8, 152 123.1 M153.1 177.4 C154.3 161.7, 153.7 144.8, 155 122.9" />
+<text class="tg" font-size="12" text-anchor="middle" x="252" y="148.2"><tspan x="252">{ user(id: 42) { name</tspan><tspan x="252" dy="14">  orders { id } recs } }</tspan></text>
+<text class="tg" font-size="13" text-anchor="middle" font-weight="700" x="410" y="146">1 ida e volta,</text>
+<text class="tg" font-size="13" text-anchor="middle" x="410" y="164">só esses campos</text>
+<text class="to" font-size="15" text-anchor="start" font-weight="700" x="16" y="212">gRPC</text>
+<path class="sk" stroke-width="2.4" d="M68.7 201.8 C92.2 199.6, 115.9 199.7, 166.2 200.9 M70.7 200.4 C103.5 201.6, 136.2 200.9, 165.7 200.1 M164.6 198.8 C168.2 211.7, 166.8 218.8, 164 236.3 M166 199 C165 213.4, 165.4 225.5, 165.6 237.5 M167.2 239.1 C132.8 234.7, 101.2 236.7, 70.2 236.1 M165.7 237.2 C143.9 237.2, 122.2 238.1, 69 238.8 M69.8 239.8 C70.6 224.7, 68.1 213.6, 70.8 200 M70.5 237.4 C70.7 228.2, 70.6 217.3, 70.3 201.1" />
+<text class="tk" font-size="14" text-anchor="middle" x="118" y="223.9">pedidos</text>
+<path class="sk" stroke-width="2.4" d="M263.8 200.7 C286 199.6, 305.1 201, 359.5 199.2 M263.1 199.6 C297 199.7, 333.5 198.5, 358.1 199.8 M356.1 199.1 C358.5 211.5, 357.9 220.5, 359.7 237.5 M357.2 199.3 C359 208.6, 358.3 214.4, 356.9 239 M358.2 236.7 C322.3 239, 290.6 240.4, 262 237.8 M357.7 238.2 C320 237.5, 282.5 236, 261 237.7 M263.2 237.3 C261.9 229.5, 261.9 220.2, 261.3 200.8 M261.6 237.4 C263.1 230, 261.4 220.2, 261.7 201.1" />
+<text class="tk" font-size="14" text-anchor="middle" x="310" y="223.9">pagamentos</text>
+<path class="so" stroke-width="1.8" d="M168.6 211.5 C188.1 211.5, 209.9 214.1, 256.4 213.8 M167.3 213 C204.2 212.2, 237.8 212.5, 258.6 211.6" />
+<path class="so" stroke-width="1.8" d="M257.6 211.2 C256.6 214.2, 255.1 215, 249.1 216.8 M257.8 212.1 C256.3 213.2, 254.4 214.1, 249.8 216.4" />
+<path class="so" stroke-width="1.8" d="M257 212.8 C255.4 211.4, 253.7 210.6, 249.8 206.3 M258 211.7 C255.8 210.9, 253.6 209.3, 248.9 206.7" />
+<path class="so" stroke-width="1.8" d="M259.2 228.5 C238 229, 217.7 230.8, 166 228.9 M258.4 228.8 C233.9 228.7, 212.2 229.3, 167.8 229" />
+<path class="so" stroke-width="1.8" d="M168 227.7 C169 226.6, 171.1 224.8, 176.4 222.8 M168.4 228 C170.7 226.5, 172.6 225.2, 176.9 223.5" />
+<path class="so" stroke-width="1.8" d="M167.3 227.1 C170 228.4, 171.9 229.4, 177.1 233.7 M167.5 227.6 C170.6 229.3, 173.6 230.4, 177.1 233" />
+<text class="to" font-size="12" text-anchor="middle" x="214" y="254">Protobuf over HTTP/2</text>
+<text class="to" font-size="13" text-anchor="middle" x="418" y="214">tipado, rápido,</text>
+<text class="to" font-size="13" text-anchor="middle" x="418" y="232">com streaming</text>
+<text class="tk" font-size="13" text-anchor="middle" font-weight="700" x="240" y="286">REST em APIs públicas, GraphQL em muitas telas, gRPC dentro</text>
+</svg>

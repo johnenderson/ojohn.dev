@@ -342,7 +342,7 @@ const credits: Item[] = [
     translate: true,
     desc: (
       <>
-        Textos e desenhos adaptados do{' '}
+        Textos e desenhos traduzidos e adaptados do{' '}
         <A href="https://armantik.com/lab/system-design-casebook.html">
           System Design Casebook
         </A>
@@ -350,7 +350,7 @@ const credits: Item[] = [
         <A href="https://creativecommons.org/licenses/by/4.0/deed.pt-br">
           CC BY 4.0
         </A>
-        .
+        , como exceção à licença acima.
       </>
     ),
   },
@@ -425,6 +425,10 @@ const sections: Section[] = [
         <p className="m-0">
           Quando você curte ou reage, seu IP passa pelo limite de cliques do
           Upstash. No banco fica só o contador.
+        </p>
+        <p className="m-0">
+          Um vídeo do YouTube incorporado só é carregado depois do seu clique,
+          pelo domínio sem cookies. Daí em diante vale a política do YouTube.
         </p>
       </Prose>
     ),

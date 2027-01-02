@@ -1,0 +1,21 @@
+# Licença do conteúdo de system design
+
+Os textos em `content/`, os desenhos em `drawings/` e os títulos e resumos em
+`topics.ts` são adaptados do
+[System Design Casebook](https://armantik.com/lab/system-design-casebook.html),
+de Arman Ajabkhani (armantik.com), sob
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.pt-br). Seguem a
+mesma licença, e não a CC BY-NC-SA 4.0 do resto do site.
+
+Mudanças: tradução para o português; links ajustados; cores dos desenhos; e
+simulações e animações reescritas. Na ficha de cache, a seção sobre as
+estratégias é texto próprio.
+
+Os componentes em `components/` são código deste site, sob a licença
+[MIT](../../../LICENSE). Foram escritos do zero, a partir do comportamento do
+original: os scripts, os estilos e o design do Casebook não são licenciados e
+não foram copiados. Os textos que eles exibem seguem a CC BY 4.0 acima.
+
+O vídeo da ficha de microsserviços é de terceiros e é incorporado do YouTube.
+
+Versão da fonte traduzida em 1º de janeiro de 2027.

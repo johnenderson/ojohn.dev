@@ -1,76 +1,40 @@
-## Visão geral
-
-Ao espalhar dados em N servidores, é preciso uma regra que leve cada chave a um deles. A regra óbvia, `hash(chave) mod N`, remapeia quase todas as chaves quando N muda. Num cache isso vira uma enxurrada de misses; num banco, uma migração enorme.
+Quando os dados são espalhados por N servidores, você precisa de uma regra que ligue cada chave a um servidor. A regra óbvia, `hash(key) mod N`, remapeia quase todas as chaves quando N muda. Para um cluster de cache, isso significa uma enxurrada repentina de misses; para um banco de dados, uma migração enorme.
 
 ## O anel
 
-Servidores e chaves são mapeados no mesmo círculo de valores. A chave pertence ao primeiro servidor encontrado no sentido horário. Um servidor novo só tira chaves de um vizinho; um removido entrega as suas ao próximo. Em média, só 1/N das chaves se move.
+Faça o hash dos servidores e das chaves no mesmo círculo de valores. Uma chave pertence ao primeiro servidor encontrado no sentido horário. Adicionar um servidor só tira chaves de um vizinho; remover um entrega as chaves dele ao próximo. Em média, só 1/N das chaves se movem.
 
 ## Nós virtuais
 
-Com uma posição por servidor, os arcos ficam desiguais. Dê a cada servidor muitas posições (nós virtuais) e a carga se equilibra; quando um sai, suas chaves se espalham entre todos. Dynamo, Cassandra, Riak e a maioria dos caches particionados usam isso.
+Com uma posição por servidor, os arcos ficam desiguais, e alguns servidores ficam com muito mais chaves. Dê a cada servidor muitas posições (nós virtuais) e a carga se equilibra; quando um servidor sai, as chaves dele se espalham por todos os outros. Usado por Dynamo, Cassandra, Riak e a maioria dos caches com sharding.
 
 ## No quadro
 
-### Um servidor novo no anel
+O simulador abaixo, desenhado como você faria numa entrevista: as suas 48 chaves nos servidores A, B e C, e depois a entrada do servidor D, primeiro com uma posição por servidor e depois com 64.
 
-A chave vai para o próximo servidor no sentido horário, então o novo só pega o arco antes dele.
+### 1. Adicionar um servidor ao anel
 
-<Drawing id="hashing-1" caption="Anel com uma posição por servidor" />
+**Diga:** uma chave vai para o próximo servidor no sentido horário, então um servidor novo só pega o arco logo antes dele.
 
-1. 48 chaves e os servidores A, B e C no mesmo círculo.
-2. Com um ponto cada, A fica com 17 chaves, B com 7 e C com 24.
-3. D entra logo depois de A, e só 2 chaves se movem, ambas de C.
-4. Com `hash mod N`, ir de 3 para 4 servidores moveria 36.
+<Drawing id="ring-add" caption="Adicionar um servidor ao anel" />
 
-**A pegadinha:** um ponto por servidor gera arcos desiguais, e o novo tira tudo de um único vizinho.
+1. Faça o hash dos servidores e das 48 chaves no mesmo círculo. Cada chave pertence ao próximo servidor no sentido horário.
+2. Com uma posição cada, os arcos ficam desiguais: A fica com 17 chaves, B com 7 e C com 24.
+3. D entra logo depois de A. Só as chaves no arco entre A e D se movem: 2 de 48, ambas de C.
+4. Com hash mod N, passar de 3 para 4 servidores moveria 36 das 48 chaves.
 
-### Nós virtuais
+**A pegadinha:** uma posição por servidor gera arcos desiguais, então B guarda 7 chaves enquanto C guarda 24, e o servidor novo tira todas as chaves dele de um único vizinho.
 
-Dê muitos pontos a cada servidor.
+### 2. Nós virtuais
 
-<Drawing id="hashing-2" caption="64 posições por servidor" />
+**Diga:** dê a cada servidor muitas posições no anel, e a carga se equilibra.
 
-1. Cada servidor ocupa 64 pontos e recebe chaves de muitos arcos pequenos.
-2. As 48 chaves ficam A 18, B 13 e C 17, perto das 16 ideais.
-3. D entra com seus 64 pontos e pega 10 chaves dos três: 6 de C, 3 de A e 1 de B.
+<Drawing id="ring-virtual" caption="Nós virtuais" />
 
-**A pegadinha:** o anel passa a ter 64 entradas por servidor, e todos os nós precisam concordar sobre ele. Sistemas reais também dão mais pontos a servidores maiores.
+1. Cada servidor entra em 64 posições em vez de uma, então as chaves dele vêm de muitos arcos pequenos.
+2. As 48 chaves agora se dividem em A 18, B 13 e C 17, perto de 16 para cada.
+3. D entra com as próprias 64 posições e pega 10 chaves dos três servidores: 6 de C, 3 de A e 1 de B.
 
-## Em Java
+**A pegadinha:** o anel agora tem 64 entradas por servidor para guardar e consultar, e todos os nós precisam concordar sobre ele. Sistemas reais também dão pesos pelo tamanho, com mais posições para o servidor maior.
 
-```java title="Anel.java"
-final class Anel {
-  private final NavigableMap<Integer, String> pontos = new TreeMap<>();
-
-  void adicionar(String no, int virtuais) {
-    for (int i = 0; i < virtuais; i++) pontos.put(hash(no + "#" + i), no);
-  }
-
-  String donoDe(String chave) {
-    var entrada = pontos.ceilingEntry(hash(chave));
-    return (entrada != null ? entrada : pontos.firstEntry()).getValue();
-  }
-
-  private int hash(String s) {
-    return Hashing.murmur3_32_fixed().hashString(s, StandardCharsets.UTF_8).asInt();
-  }
-}
-```
-
-O Redis Cluster segue outro caminho: 16.384 hash slots distribuídos entre os nós.
-
-## Checklist
-
-- Preciso mesmo implementar, ou o produto já faz?
-- O que acontece com as chaves movidas?
-- Há chave muito mais acessada que as outras?
-
-## Na prática
-
-_A preencher: um caso que vivi, o que quebrou e o que mudei._
-
-## Fontes
-
-- [Dynamo, o artigo da Amazon](https://www.allthingsdistributed.com/files/amazon-dynamo-sosp2007.pdf)
-- [Redis Cluster: especificação](https://redis.io/docs/latest/operate/oss_and_stack/reference/cluster-spec/)
+<RingSim />

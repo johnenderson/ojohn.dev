@@ -22,10 +22,21 @@ type Heading = {
 
 type TableOfContentsProps = {
   variant?: 'desktop' | 'mobile';
+  label?: string;
+  /** Largura a partir da qual a lista lateral substitui a recolhível. */
+  breakpoint?: 'lg' | 'xl';
+};
+
+// Classes escritas por extenso para o Tailwind encontrá-las.
+const BREAKPOINT_CLASSES = {
+  lg: { desktop: 'lg:flex', mobile: 'lg:hidden' },
+  xl: { desktop: 'xl:flex', mobile: 'xl:hidden' },
 };
 
 export const TableOfContents = ({
   variant = 'desktop',
+  label = 'Nesse artigo',
+  breakpoint = 'lg',
 }: TableOfContentsProps) => {
   const [headings, setHeadings] = useState<Heading[]>([]);
   const [activeId, setActiveId] = useState<string>('');
@@ -132,9 +143,11 @@ export const TableOfContents = ({
 
   if (variant === 'mobile') {
     return (
-      <details className="mb-8 rounded-md border border-site-border-muted bg-site-card p-4 lg:hidden">
+      <details
+        className={`mb-8 rounded-md border border-site-border-muted bg-site-card p-4 ${BREAKPOINT_CLASSES[breakpoint].mobile}`}
+      >
         <summary className="cursor-pointer text-base font-semibold text-site-foreground">
-          Nesse artigo
+          {label}
         </summary>
         <div className="mt-3 flex flex-col gap-1">{links}</div>
       </details>
@@ -143,11 +156,11 @@ export const TableOfContents = ({
 
   return (
     <aside
-      className="sticky hidden h-fit w-full max-w-[13rem] xl:max-w-[16rem] shrink-0 flex-col gap-3 p-4 lg:flex"
+      className={`sticky hidden h-fit w-full max-w-[13rem] xl:max-w-[16rem] shrink-0 flex-col gap-3 p-4 ${BREAKPOINT_CLASSES[breakpoint].desktop}`}
       style={{ top: '7rem' }}
     >
       <p className="m-0 font-mono text-[0.6875rem] font-medium uppercase tracking-[0.16em] text-site-body-muted">
-        Nesse artigo
+        {label}
       </p>
       <div ref={listRef} className="relative flex flex-col gap-0.5">
         {links}
